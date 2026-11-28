@@ -1,0 +1,14 @@
+# Normalize line endings so Windows and Linux don't fight over every file.
+* text=auto eol=lf
+
+# Binary art and audio
+*.aseprite binary
+*.ase binary
+*.png binary
+*.jpg binary
+*.ogg binary
+*.ogv binary
+*.wav binary
+*.mp3 binary
+*.ttf binary
+*.otf binary
