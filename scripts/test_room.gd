@@ -13,8 +13,10 @@ extends Node2D
 
 
 func _ready() -> void:
+	if walls.is_empty():
+		return  # this room draws its walls as collision polygons in the scene instead
 	var body := StaticBody2D.new()
-	body.name = "Walls"
+	body.name = "WallRects"
 	add_child(body)
 	for rect in walls:
 		var shape := RectangleShape2D.new()

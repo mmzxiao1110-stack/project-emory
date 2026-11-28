@@ -65,6 +65,14 @@ Tag names must follow `action_direction` in lowercase, for example:
   patch. Anything that walks into it, including Claire, gets lit.
 - **Walls:** a list of rectangles on the room node that Claire can't walk into.
 
+## Test: the room turned 20°
+
+`scenes/main_angled.tscn` is a test of the bedroom turned about 20°, so the walls run
+diagonally and walking follows the room's floor (up heads toward the back wall at an angle).
+Open that scene and press **F6** (Run Current Scene) to try it; **F5** still runs the
+straight room. The angle comes from two settings on Claire, under **Room angle**:
+`room_yaw_degrees` (20) and `depth_scale` (0.643). At 0 and 1 she walks straight.
+
 ## Drawing for the angled view
 
 The game is seen from a three-quarter angle (roughly 60°, like OMORI or EarthBound), not straight down:
