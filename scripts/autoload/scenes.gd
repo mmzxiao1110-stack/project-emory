@@ -11,7 +11,7 @@ const PHASE_TINT := {
 	"morning": Color(1, 1, 1),
 	"school": Color(1, 1, 1),
 	"afternoon": Color(1.0, 0.96, 0.9),
-	"evening": Color(0.72, 0.62, 0.62),
+	"evening": Color(0.58, 0.5, 0.56),
 	"night": Color(0.42, 0.44, 0.62),
 }
 
@@ -82,10 +82,16 @@ func apply_tint(time := 0.8) -> void:
 		tint.color = c
 	else:
 		create_tween().tween_property(tint, "color", c, time)
+	# the light pictures aren't darkened by the tint (a lamp is as bright at night as by day)
+	var undo := Color(1.0 / maxf(c.r, 0.05), 1.0 / maxf(c.g, 0.05), 1.0 / maxf(c.b, 0.05))
 	if current_room != null and current_room.has_node("Sunlight"):
-		current_room.get_node("Sunlight").visible = GameState.phase in ["morning", "school", "afternoon"]
+		var sun := current_room.get_node("Sunlight") as CanvasItem
+		sun.visible = GameState.phase in ["morning", "school", "afternoon"]
+		sun.modulate = undo
 	if current_room != null and current_room.has_node("Lamplight"):
-		current_room.get_node("Lamplight").visible = GameState.phase in ["evening", "night"]
+		var lamp := current_room.get_node("Lamplight") as CanvasItem
+		lamp.visible = GameState.phase in ["evening", "night"]
+		lamp.modulate = undo
 
 
 func fade_out(time := 0.45) -> void:

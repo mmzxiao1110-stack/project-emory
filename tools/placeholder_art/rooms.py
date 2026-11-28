@@ -193,8 +193,8 @@ def downstairs():
     r.wall_z(250, 110, 200, kit.wall(H, study_p, [], along="z"))
     r.wall_x(200, 180, 310, kit.wall(H, hall_p, [kit.d_frame(250, 16, 20, 12, "landscape"), kit.d_door(272, 22, 34, color="wood")]), gaps=[(196, 218)])
     r.door_leaf("door_bathroom", 200, 220, 242, axis="x", color="pine")
-    r.wall_z(310, 0, 150, kit.wall(H, piano_p, [], along="z"), gaps=[(20, 46)])
-    r.door_leaf("door_piano", 310, 48, 72)
+    r.wall_z(310, 0, 150, kit.wall(H, piano_p, [], along="z"), gaps=[(66, 92)])     # below the piano, so it's not in the way
+    r.door_leaf("door_piano", 310, 94, 118)
     r.wall_z(310, 150, 260, kit.wall(H, foyer_p, [kit.d_frame(170, 18, 22, 14, "family")], along="z"))
     r.wall_x(150, 310, 400, kit.wall(H, foyer_p, []), gaps=[(330, 354)])
     r.door_leaf("door_foyer", 150, 356, 380, axis="x", color="pine")

@@ -80,12 +80,12 @@ position = Vector2(263, 225)
 polygon = PackedVector2Array(-19.9, -5.4, 0.8, -0.6, 0.3, 0.1, -20.3, -4.7)
 
 [node name="door_piano" type="Node2D" parent="."]
-position = Vector2(375, 162)
+position = Vector2(359, 189)
 
 [node name="Footprint" type="StaticBody2D" parent="door_piano"]
 
 [node name="Shape" type="CollisionPolygon2D" parent="door_piano/Footprint"]
-polygon = PackedVector2Array(6.8, -15.1, 7.9, -14.9, -0.3, -0.4, -1.4, -0.6)
+polygon = PackedVector2Array(7.1, -14.3, 8.2, -14.1, 0.0, 0.4, -1.1, 0.2)
 
 [node name="door_foyer" type="Node2D" parent="."]
 position = Vector2(410, 225)
@@ -469,10 +469,10 @@ polygon = PackedVector2Array(206.6, 208.8, 221.6, 212.3, 220.6, 214.2, 205.6, 21
 polygon = PackedVector2Array(242.3, 217.2, 328.7, 237.4, 327.7, 239.2, 241.3, 219.0)
 
 [node name="Wall25" type="CollisionPolygon2D" parent="Walls"]
-polygon = PackedVector2Array(395.2, 117.2, 398.0, 117.8, 391.2, 129.9, 388.4, 129.3)
+polygon = PackedVector2Array(395.2, 117.2, 398.0, 117.8, 375.5, 157.7, 372.7, 157.0)
 
 [node name="Wall26" type="CollisionPolygon2D" parent="Walls"]
-polygon = PackedVector2Array(379.5, 145.0, 382.3, 145.6, 346.7, 208.4, 343.9, 207.8)
+polygon = PackedVector2Array(363.8, 172.8, 366.6, 173.4, 346.7, 208.4, 343.9, 207.8)
 
 [node name="Wall27" type="CollisionPolygon2D" parent="Walls"]
 polygon = PackedVector2Array(343.9, 207.8, 346.7, 208.4, 309.1, 274.9, 306.3, 274.2)
