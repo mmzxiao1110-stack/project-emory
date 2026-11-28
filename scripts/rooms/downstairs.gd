@@ -39,8 +39,10 @@ func setup() -> void:
 				marie = add_npc("marie", MARIE, "marie_stove", "down")
 		else:
 			marie = add_npc("marie", MARIE, "marie_table", "down")
+			marie.sit("down")
 			if day == 2:
 				anna = add_npc("anna", ANNA, "anna_table", "down")
+				anna.sit("down")
 
 
 func on_enter(spawn: String) -> void:
@@ -181,10 +183,12 @@ func _take(item: String) -> void:
 func _sit_and_eat(meal: String) -> void:
 	lock(true)
 	await claire.walk_to(marker("claire_table") + Vector2(0, 2), 44.0)
-	claire.face("up")
 	Audio.play("chair_scrape", -8.0)
-	await wait(0.4)
-	if marie != null:
+	await claire.sit("up")
+	await wait(0.3)
+	if marie != null and marie.position.distance_to(marker("marie_table")) < 4.0:
+		marie.sit("down")
+	elif marie != null:
 		marie.face("down")
 	await say(meal + "_talk")
 	await Scenes.fade_out(0.6)
@@ -232,7 +236,7 @@ func _watch_tv() -> void:
 	# Mom has set the table
 	if marie != null:
 		marie.position = marker("marie_table")
-		marie.face("down")
+		marie.sit("down")
 	await wait(0.6)
 	await Scenes.fade_in(1.0)
 	await say("dinner_call")

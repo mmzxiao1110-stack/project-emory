@@ -24,6 +24,10 @@ import random
 import numpy as np
 from PIL import Image
 
+import sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import pixel_trees as pt  # noqa: E402
+
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 OUT = os.path.join(ROOT, "assets", "street")
 B4 = (np.array([[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]]) + 0.5) / 16.0
@@ -93,6 +97,11 @@ class Canvas:
     def save(self, name):
         os.makedirs(OUT, exist_ok=True)
         Image.fromarray(self.a).save(os.path.join(OUT, name + ".png"))
+
+
+def pt_save(name, arr):
+    os.makedirs(OUT, exist_ok=True)
+    Image.fromarray(np.clip(arr, 0, 255).astype(np.uint8), "RGBA").save(os.path.join(OUT, name + ".png"))
 
 
 def save_frames(name, frames):
@@ -459,25 +468,37 @@ FENCE_H = 19
 
 
 def fence():
-    """Black wrought-iron fence on a low stone footing, right behind the sidewalk (tiles)."""
+    """Black wrought-iron fence on a stone footing, right behind the sidewalk (tiles):
+    bars ending in sharp spear points, with taller spears on the posts."""
     cv = Canvas(32, FENCE_H)
-    iron, iron_l = "1f2124", "3a3e43"
-    cv.rect(0, FENCE_H - 3, 32, 3, "8f9088")          # stone footing
-    cv.hline(0, 32, FENCE_H - 3, "a7a89f")
-    for x in range(1, 32, 3):
-        cv.vline(x, 3, FENCE_H - 3, iron)
-        cv.px(x, 2, iron)                              # spear tips
+    iron, iron_l, iron_d = "1c1e21", "41464c", "0f1012"
+    foot = FENCE_H - 3
+    cv.rect(0, foot, 32, 3, "8f9088")                  # stone footing
+    cv.hline(0, 32, foot, "a7a89f")
+    cv.hline(0, 32, FENCE_H - 1, "74756e")
+    for x in range(1, 30, 3):
+        cv.vline(x, 4, foot, iron)
+        # spear point: a sharp diamond tip
+        cv.px(x, 0, iron_l)
         cv.px(x, 1, iron)
-        cv.px(x - 1, 3, iron)
-        cv.px(x + 1, 3, iron)
-    for y in (5, FENCE_H - 6):
+        cv.px(x - 1, 2, iron)
+        cv.px(x, 2, iron_l)
+        cv.px(x + 1, 2, iron_d)
+        cv.px(x, 3, iron)
+    for y in (5, foot - 3):                           # two rails
         cv.hline(0, 32, y, iron)
-        cv.hline(0, 32, y + 1, iron_l if y == 5 else iron)
-    # a post with a ball on top every tile
-    cv.rect(30, 1, 2, FENCE_H - 3, iron)
-    cv.rect(30, 0, 2, 1, iron_l)
-    for x in range(0, 32, 6):                          # little rings between the rails
-        cv.px(x + 2, FENCE_H - 8, iron)
+        cv.hline(0, 32, y + 1, iron_d)
+    for x in range(1, 30, 6):                          # little loops between the rails
+        cv.px(x + 1, foot - 5, iron)
+        cv.px(x + 2, foot - 6, iron)
+        cv.px(x + 2, foot - 4, iron)
+    # a post every tile, taller, with a longer spear
+    cv.rect(30, 3, 2, foot - 3, iron)
+    cv.vline(31, 3, foot, iron_d)
+    cv.px(30, 0, iron_l)
+    cv.px(31, 0, iron)
+    cv.rect(29, 1, 4, 1, iron)
+    cv.rect(30, 2, 2, 1, iron_l)
     cv.save("fence")
 
 
@@ -734,48 +755,88 @@ def home():
 
 # --------------------------------------------------------------------------- moving things
 def car(name, body, roof=None, wood=False, pickup=False):
-    """A 1960s car, big because it's in front of Claire. 2 frames (wheels turning)."""
+    """A 1960s car seen from the side, big because it's in front of Claire.
+    2 frames (the wheels turning). Faces right."""
     w, h = 84, 28
-    frames = []
     b = hx(body)
-    bl = tuple(int(v * 0.78) for v in b)
-    bh = tuple(min(255, int(v * 1.15)) for v in b)
+    shade = lambda c, k: tuple(int(max(0, min(255, v * k))) for v in c)
+    b_hi, b_mid, b_lo, b_dk = shade(b, 1.18), b, shade(b, 0.82), shade(b, 0.62)
+    chrome, chrome_d = hx("e4e8ea"), hx("9aa3a8")
+    glass_t, glass_b = hx("b9d6e2"), hx("6f93a6")
+    frames = []
     for k in range(2):
         cv = Canvas(w, h)
-        # body, with tail fins at the back (left)
-        cv.rect(2, 12, w - 4, 10, b)
-        cv.hline(2, w - 2, 12, bh)
-        cv.rect(1, 10, 10, 3, b)                 # fin
-        cv.hline(1, 11, 10, bh)
-        cv.rect(w - 12, 13, 10, 2, bh)           # hood
-        cv.hline(4, w - 4, 16, bl)               # side crease
-        cv.rect(0, 19, w, 3, "c9cfd2")           # chrome bumpers and trim
-        cv.hline(2, w - 2, 15, "dfe3e5")
+        # shadow under the car
+        cv.rect(6, h - 2, w - 12, 2, (30, 30, 34))
+        # lower body: rounded ends, banded shading top to bottom
+        for y in range(11, 23):
+            inset = {11: 4, 12: 2, 13: 1}.get(y, 0) + (1 if y >= 21 else 0)
+            for x in range(1 + inset, w - 1 - inset):
+                c = b_hi if y < 13 else (b_mid if y < 17 else (b_lo if y < 20 else b_dk))
+                cv.px(x, y, c)
+        # tail fin and hood line
+        cv.rect(2, 9, 12, 2, b_mid)
+        cv.hline(2, 13, 9, b_hi)
+        cv.px(1, 10, b_mid)
+        # chrome: side spear, bumpers, rocker trim
+        cv.hline(10, w - 10, 15, chrome)
+        cv.hline(10, w - 10, 16, chrome_d)
+        cv.rect(0, 18, 4, 3, chrome)
+        cv.rect(w - 4, 18, 4, 3, chrome)
+        cv.hline(0, 4, 21, chrome_d)
+        cv.hline(w - 4, w, 21, chrome_d)
+        # lights
+        cv.rect(w - 3, 13, 2, 3, hx("fff3c4"))
+        cv.px(w - 3, 13, (255, 255, 255))
+        cv.rect(1, 12, 2, 4, hx("c4342e"))
         if wood:
-            cv.rect(8, 13, w - 22, 5, "8a5a3a")
-            cv.hline(8, w - 14, 13, "a5704a")
+            cv.rect(8, 12, w - 24, 5, hx("8a5a3a"))
+            cv.hline(8, w - 16, 12, hx("a5704a"))
+            cv.vline(30, 12, 17, hx("6b4530"))
+            cv.vline(52, 12, 17, hx("6b4530"))
+        # cabin
         if pickup:
-            cv.rect(44, 2, 24, 11, roof or body)
-            cv.rect(47, 4, 18, 7, "9cc0d0")
-            cv.rect(2, 8, 40, 5, bl)              # the bed
-            cv.hline(2, 42, 8, bh)
+            x0, x1 = 46, 68
+            cv.rect(2, 7, 42, 4, b_lo)                     # the bed
+            cv.hline(2, 44, 7, b_mid)
         else:
-            rx0, rx1 = (18, 64) if not wood else (12, 70)
-            for y in range(2, 13):
-                inset = max(0, 4 - (y - 2)) * 2
-                cv.hline(rx0 + inset, rx1 - inset // 2, y, roof or b)
-            mid = (rx0 + rx1) // 2
-            cv.rect(rx0 + 6, 5, mid - rx0 - 8, 6, "9cc0d0")
-            cv.rect(mid + 2, 5, rx1 - mid - 7, 6, "9cc0d0")
-            cv.hline(rx0 + 7, mid - 3, 5, "cfe3ea")
-        cv.rect(w - 4, 14, 3, 3, "f6efd0")      # headlight
-        cv.rect(1, 12, 2, 4, "c4342e")          # tail light
-        for wx in (16, w - 18):
-            cv.ellipse(wx, 22, 5.5, 5.5, (28, 28, 32))
-            cv.ellipse(wx, 22, 3, 3, (236, 234, 226))    # whitewalls
-            cv.ellipse(wx, 22, 1.6, 1.6, (170, 174, 178))
-            cv.px(wx + (1 if k else -1), 22 + (1 if k else -1), (90, 94, 98))
-        cv.outline()
+            x0, x1 = (18, 66) if not wood else (10, 70)
+        roofc = hx(roof) if roof else b_mid
+        for y in range(2, 11):
+            slope_f = max(0, 4 - (y - 2))
+            for x in range(x0 + slope_f * 2, x1 - slope_f):
+                cv.px(x, y, roofc)
+        cv.hline(x0 + 8, x1 - 4, 2, shade(roofc, 1.15))
+        # windows with a reflection gradient and pillars
+        pillars = [x0 + 3, (x0 + x1) // 2, x1 - 3] if not pickup else [x0 + 3, x1 - 3]
+        for y in range(4, 10):
+            slope_f = max(0, 3 - (y - 4))
+            for x in range(x0 + 3 + slope_f * 2, x1 - 3 - slope_f):
+                if any(abs(x - px_) < 1 for px_ in pillars[1:-1]):
+                    continue
+                c = glass_t if y < 6 else glass_b
+                if (x + y) % 9 == 0:
+                    c = (230, 240, 244)
+                cv.px(x, y, c)
+        cv.hline(x0 + 2, x1 - 2, 10, chrome_d)
+        # door lines and handles
+        for dxl in ((x0 + x1) // 2,):
+            cv.vline(dxl, 11, 20, b_lo)
+            cv.hline(dxl + 3, dxl + 6, 13, chrome)
+        # wheels: dark arch, tyre, whitewall, hubcap; spokes turn
+        for wx in (17, w - 18):
+            cv.ellipse(wx, 21, 7, 6, b_dk)
+            cv.ellipse(wx, 22, 6, 5.5, (24, 24, 28))
+            cv.ellipse(wx, 22, 4, 3.6, hx("ecebe4"))
+            cv.ellipse(wx, 22, 3, 2.6, (40, 40, 44))
+            cv.ellipse(wx, 22, 2, 1.6, chrome)
+            if k == 0:
+                cv.px(wx - 2, 21, chrome_d)
+                cv.px(wx + 2, 23, chrome_d)
+            else:
+                cv.px(wx + 2, 21, chrome_d)
+                cv.px(wx - 2, 23, chrome_d)
+        cv.outline((28, 24, 26))
         frames.append(cv)
     save_frames(name, frames)
 
@@ -928,15 +989,18 @@ def layouts():
     """'near' things stand on Claire's sidewalk: "at": "back" (against the fence, behind her)
     or "curb" (at the edge of the road, in front of her). 'gutter' things sit in the curb.
     'park' holds each park layer's trees, bushes and so on. 'birds' sit on the fence."""
-    def walk(length, school_x, near, gutter, birds, ducks, benches, lamps, puddles, seed=11):
+    def walk(length, school_x, near, gutter, birds, ducks, benches, lamps, puddles, seed=11, home=True, lakes=(560,)):
         park = park_layout(length, seed)
-        add_lake(park, round((560 - 120) * PARK["far"][0] + 140), ducks)
+        for lk in lakes:
+            add_lake(park, round((lk - 120) * PARK["far"][0] + 140), ducks)
         add_trail_things(park, benches, lamps, puddles)
-        clear_school(park, length, school_x)
-        clear_home(park, 60)
+        if school_x is not None:
+            clear_school(park, length, school_x)
+        if home:
+            clear_home(park, 60)
         for k in park:
             park[k].sort(key=lambda i: (i.get("z", 0), i["x"]))
-        return dict(length=length, start=60, school_x=school_x, sky="sky_morning", leaves=True,
+        return dict(length=length, start=60 if home else 30, home=home, school_x=school_x, sky="sky_morning", leaves=True,
                     clouds_speed=4, near=near, gutter=gutter, park=park, birds=birds,
                     flying_birds=[], people=[], loop=None, frozen_birds=False, still_water=False)
 
@@ -995,29 +1059,69 @@ def layouts():
     if len(oaks) > 2:
         oaks[2]["sprite"] = "tree_pine"
 
-    # Day 3: things that a careful player will definitely notice.
-    d3 = json.loads(json.dumps(d2))
-    for n in d3["near"]:
-        if n["id"] == "stop_sign":
-            n.update(sprite="sign_stop_blank", id="stop_sign_blank")
-        if n["id"] == "puddle":
-            n["sprite"] = "puddle_dark"              # it doesn't reflect the sky
-    d3["gutter"] = [{"sprite": "sewer", "x": 330, "id": "sewer"}, {"sprite": "sewer", "x": 380, "id": "sewer"}, {"sprite": "sewer", "x": 430, "id": "sewer"}]
-    d3["clouds_speed"] = -5                      # clouds drift backwards
-    d3["frozen_birds"] = True                    # birds don't move, some stuck mid-flight
-    d3["flying_birds"] = [[300, 40], [316, 36], [700, 30], [1240, 44]]
-    d3["still_water"] = True                     # the pond doesn't ripple, the ducks don't bob
-    # the same oak, four times in a row, evenly spaced
-    mid = d3["park"]["mid"]
-    s = PARK["mid"][0]
-    x0 = round((700 - 120) * s + 120)
+    # Day 3: the walk is three different stretches of street, one after the other, and things a
+    # careful player will definitely notice. Each stretch is its own scene; walking off the right
+    # edge leads into the next.
+    def day3(d):
+        d.update(clouds_speed=-5, frozen_birds=True, still_water=True)   # clouds backwards, nothing moves
+        return d
+
+    # 1: from home, past the familiar things, but wrong
+    d3a = day3(walk(
+        760, None,
+        near=[
+            {"sprite": "mailbox", "x": 190, "id": "mailbox", "at": "curb"},
+            {"sprite": "", "x": 240, "id": "park", "at": "back"},
+            {"sprite": "lamp_post", "x": 300, "id": "lamp", "at": "curb"},
+            {"sprite": "sign_elm", "x": 470, "id": "street_sign", "at": "curb"},
+            {"sprite": "puddle_dark", "x": 540, "id": "puddle", "at": "ground"},   # no sky in it
+            {"sprite": "sign_stop_blank", "x": 620, "id": "stop_sign_blank", "at": "curb"},
+            {"sprite": "lamp_post", "x": 700, "id": "lamp", "at": "curb"},
+        ],
+        gutter=[{"sprite": "sewer", "x": 330, "id": "sewer"}, {"sprite": "sewer", "x": 380, "id": "sewer"}, {"sprite": "sewer", "x": 430, "id": "sewer"}],
+        birds=[205, 213, 221, 520, 640, 648],
+        ducks=2, benches=[240, 330], lamps=[230, 300], puddles=[260], seed=11,
+    ))
+    d3a["flying_birds"] = [[300, 40], [316, 36]]
+    # 2: along the pond, where the park is too quiet
+    d3b = day3(walk(
+        760, None,
+        near=[
+            {"sprite": "bench", "x": 160, "id": "bench", "at": "back"},
+            {"sprite": "lamp_post", "x": 260, "id": "lamp", "at": "curb"},
+            {"sprite": "", "x": 360, "id": "park", "at": "back"},
+            {"sprite": "trash_can", "x": 450, "id": "trash", "at": "back"},
+            {"sprite": "hydrant", "x": 520, "id": "hydrant", "at": "curb"},
+            {"sprite": "lamp_post", "x": 620, "id": "lamp", "at": "curb"},
+        ],
+        gutter=[{"sprite": "sewer", "x": 400, "id": "sewer"}],
+        birds=[180, 188, 196, 204, 212, 220],
+        ducks=4, benches=[120, 300, 480], lamps=[200, 400], puddles=[], seed=23, home=False, lakes=(220, 600),
+    ))
+    mid = d3b["park"]["mid"]
+    x0 = round((300 - 120) * PARK["mid"][0] + 120)
     mid[:] = [i for i in mid if not (x0 - 30 < i["x"] < x0 + 4 * 48 + 10)]
-    mid += [{"sprite": "tree_oak", "x": x0 + k * 48} for k in range(4)]
+    mid += [{"sprite": "tree_oak", "x": x0 + k * 48} for k in range(4)]          # the same oak, four times
     mid.sort(key=lambda i: i["x"])
-    d3["people"] = [{"kind": "emory", "x": 1150}]   # standing in the park, behind the fence
-    d3["loop"] = {"at": 1000, "back_to": 640}      # walking past 1000 once puts you back at 640
+    d3b["flying_birds"] = [[200, 30], [214, 34], [450, 26], [470, 40]]
+    d3b["people"] = [{"kind": "emory", "x": 470}]       # standing in the park, behind the fence
+    # 3: the last stretch, up to the school
+    d3c = day3(walk(
+        700, 580,
+        near=[
+            {"sprite": "sign_elm", "x": 150, "id": "street_sign", "at": "curb"},     # Elm Street again?
+            {"sprite": "mailbox", "x": 230, "id": "mailbox", "at": "curb"},
+            {"sprite": "lamp_post", "x": 300, "id": "lamp", "at": "curb"},
+            {"sprite": "sign_school", "x": 440, "id": "school_sign", "at": "curb"},
+            {"sprite": "lamp_post", "x": 510, "id": "lamp", "at": "curb"},
+        ],
+        gutter=[{"sprite": "sewer", "x": 260, "id": "sewer"}],
+        birds=[160, 168, 360, 368, 376],
+        ducks=1, benches=[150], lamps=[220], puddles=[], seed=37, home=False, lakes=(260,),
+    ))
+    d3c["flying_birds"] = [[330, 28]]
     os.makedirs(os.path.join(ROOT, "data"), exist_ok=True)
-    json.dump({"1": d1, "2": d2, "3": d3}, open(os.path.join(ROOT, "data", "street_layouts.json"), "w"), indent=1)
+    json.dump({"1": d1, "2": d2, "3a": d3a, "3b": d3b, "3c": d3c}, open(os.path.join(ROOT, "data", "street_layouts.json"), "w"), indent=1)
 
 
 def remove_old():
@@ -1036,7 +1140,7 @@ if __name__ == "__main__":
     for i, (w, h) in enumerate([(44, 14), (36, 12), (56, 16)]):
         cloud(f"cloud_{i + 1}", w, h, i)
     # the park
-    forest_wall()
+    pt_save("park_forest", pt.forest_wall())
     park_ground()
     tufts("tufts_far", 64, 3, GREENS_3[1:], 0.25, 1)
     tufts("tufts_mid", 64, 4, GREENS_4[1:], 0.3, 2)
@@ -1046,20 +1150,21 @@ if __name__ == "__main__":
     lake()
     reeds()
     duck()
-    tree_round("tree_far_round", 26, 30, GREENS_3, 6, 1, outline=False)
-    tree_pine("tree_far_pine", 14, 34, GREENS_3, 2, outline=False)
-    bush("bush_far", 16, 8, GREENS_3, 3, outline=False)
-    tree_willow("tree_willow", 40, 36, GREENS_3, 4)
-    tree_round("tree_oak", 42, 50, GREENS_4, 10, 5)
-    tree_pine("tree_pine", 22, 52, GREENS_4, 6)
-    tree_birch("tree_birch", 28, 48, GREENS_4, 7)
-    bush("bush_mid", 20, 10, GREENS_4, 8)
-    bush("bush_a", 22, 12, GREENS_N, 9)
-    bush("bush_b", 30, 16, GREENS_N, 10)
-    fern("fern", 11)
-    plant_tall("plant_tall", 12)
+    # trees, bushes and plants: traditional 2D pixel art (pixel_trees.py)
+    pt_save("tree_far_round", pt.deciduous(26, 30, "far", trunk_h=7, seed=1))
+    pt_save("tree_far_pine", pt.pine(14, 34, "far", seed=2))
+    pt_save("bush_far", pt.bush(16, 8, "far", seed=3))
+    pt_save("tree_willow", pt.willow(40, 36, seed=4))
+    pt_save("tree_oak", pt.deciduous(42, 50, "mid", trunk_h=13, seed=5))
+    pt_save("tree_pine", pt.pine(22, 52, seed=6))
+    pt_save("tree_birch", pt.birch(28, 48, seed=7))
+    pt_save("bush_mid", pt.bush(20, 10, "mid", seed=8))
+    pt_save("bush_a", pt.bush(22, 12, seed=9))
+    pt_save("bush_b", pt.bush(30, 16, seed=10))
+    pt_save("fern", pt.fern(16, 10, seed=11))
+    pt_save("plant_tall", pt.grass_clump(12, 16, seed=12))
     rock("rock")
-    tree_round("tree_big", 70, 96, GREENS_N, 22, 13)
+    pt_save("tree_big", pt.deciduous(70, 96, "oak", trunk_h=28, seed=13))
     park_bench()
     park_lamp()
     trail_puddle()

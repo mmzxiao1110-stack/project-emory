@@ -100,7 +100,8 @@ func walk(direction: String, room_after: String) -> void:
 	Input.action_press("move_" + direction)
 	for i in 2400:
 		await wait(0.05)
-		if room().room_id == room_after or Scenes.busy:
+		# day 3's walk is three scenes; keep walking through the changes
+		if room() != null and room().room_id == room_after:
 			break
 		if i == 100:
 			await shot("street_walk")

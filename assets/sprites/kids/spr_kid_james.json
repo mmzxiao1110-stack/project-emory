@@ -1055,6 +1055,94 @@
     "h": 20
    },
    "duration": 75
+  },
+  {
+   "filename": "kid_james 48.aseprite",
+   "frame": {
+    "x": 816,
+    "y": 0,
+    "w": 17,
+    "h": 20
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 17,
+    "h": 20
+   },
+   "sourceSize": {
+    "w": 17,
+    "h": 20
+   },
+   "duration": 1000
+  },
+  {
+   "filename": "kid_james 49.aseprite",
+   "frame": {
+    "x": 833,
+    "y": 0,
+    "w": 17,
+    "h": 20
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 17,
+    "h": 20
+   },
+   "sourceSize": {
+    "w": 17,
+    "h": 20
+   },
+   "duration": 1000
+  },
+  {
+   "filename": "kid_james 50.aseprite",
+   "frame": {
+    "x": 850,
+    "y": 0,
+    "w": 17,
+    "h": 20
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 17,
+    "h": 20
+   },
+   "sourceSize": {
+    "w": 17,
+    "h": 20
+   },
+   "duration": 1000
+  },
+  {
+   "filename": "kid_james 51.aseprite",
+   "frame": {
+    "x": 867,
+    "y": 0,
+    "w": 17,
+    "h": 20
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 17,
+    "h": 20
+   },
+   "sourceSize": {
+    "w": 17,
+    "h": 20
+   },
+   "duration": 1000
   }
  ],
  "meta": {
@@ -1062,7 +1150,7 @@
   "image": "spr_kid_james.png",
   "format": "RGBA8888",
   "size": {
-   "w": 816,
+   "w": 884,
    "h": 20
   },
   "scale": "1",
@@ -1120,6 +1208,34 @@
     "name": "walk_right",
     "from": 40,
     "to": 47,
+    "direction": "forward",
+    "color": "#000000ff"
+   },
+   {
+    "name": "crouch_up",
+    "from": 48,
+    "to": 48,
+    "direction": "forward",
+    "color": "#000000ff"
+   },
+   {
+    "name": "sit_up",
+    "from": 49,
+    "to": 49,
+    "direction": "forward",
+    "color": "#000000ff"
+   },
+   {
+    "name": "crouch_down",
+    "from": 50,
+    "to": 50,
+    "direction": "forward",
+    "color": "#000000ff"
+   },
+   {
+    "name": "sit_down",
+    "from": 51,
+    "to": 51,
     "direction": "forward",
     "color": "#000000ff"
    }

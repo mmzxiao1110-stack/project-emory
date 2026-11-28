@@ -38,16 +38,13 @@ Nothing is "wrong", it's just not quite how it was. Most players won't notice.
 - The bedroom photo is now "Mom and a man". The Monet "used to have more flowers".
   The family photo: "I don't remember the lake." The book spines can't be read.
 
-**The walk to school**
-- The clouds drift the wrong way.
-- The same tree appears four times in a row in the park, evenly spaced.
-- Three drains in a row.
-- The stop sign has no letters on it.
-- The puddle doesn't reflect the sky ("There's no sky in it").
-- The pond is perfectly still and the ducks don't move.
-- The birds on the fence don't move, and a few are stuck in mid-air.
-- Part of the street repeats: walking past a certain point puts you back a stretch.
-- Someone is standing in the park behind the fence, and turns to watch you pass. (Emory.)
+**The walk to school** (three different stretches of street, one after another, about 40 seconds)
+- First stretch: the clouds drift the wrong way, three drains in a row, the stop sign has no
+  letters, the puddle doesn't reflect the sky, birds stuck in mid-air.
+- Second stretch, along the pond: the same tree four times in a row, evenly spaced; the pond is
+  perfectly still and the ducks don't move; birds frozen on the fence and in the air; someone is
+  standing in the park behind the fence and turns to watch you pass (Emory).
+- Third stretch: an ELM ST sign again, though you passed Elm Street already; more frozen birds.
 
 **At school**
 - Emory sits at the desk right next to yours, and says "That isn't your name."
@@ -61,8 +58,8 @@ Nothing is "wrong", it's just not quite how it was. Most players won't notice.
 - The house itself never changes, but it doesn't make sense either: the stairs come down into the
   kitchen, the front door is only reachable through the living room and piano room, the hall
   has a locked door to Daddy's study that doesn't lead anywhere, and the hall just stops.
-- The street: `data/street_layouts.json` (one layout per day; day 3 has `loop`, `frozen_birds`,
-  `flying_birds`, `still_water` and a negative `clouds_speed`), made by `layouts()` in
-  `tools/placeholder_art/street.py`.
+- The street: `data/street_layouts.json` (one layout per day; day 3 has three, `3a`, `3b`, `3c`,
+  with `frozen_birds`, `flying_birds`, `still_water` and a negative `clouds_speed`), made by
+  `layouts()` in `tools/placeholder_art/street.py`.
 - Dialogue changes: sections ending in `.d2` / `.d3` in `dialogue/*.txt`.
 - The classroom: `scripts/rooms/classroom.gd` (`setup`).

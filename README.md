@@ -68,16 +68,25 @@ with tags `idle_down/up/left/right` and `walk_down/up/left/right`. Export over t
 | Emory | `emory/spr_emory` |
 
 Children are 17 × 20 per frame, adults 17 × 28. The feet are at the bottom of the frame.
+Besides `idle_` and `walk_`, characters have `crouch_up`, `sit_up`, `crouch_down` and `sit_down`
+(sitting at a table or desk). Emory is a solid black figure with no idle movement.
 
-**Rooms.** Each room is a `background.png` (the floor), one `wall_NN.png` per straight stretch
-of wall, one PNG per piece of furniture and a `sunlight.png` in `assets/rooms/<room>/`.
-Replacing a PNG with one the same size swaps it in place. For a new layout, the room is
-described in `tools/placeholder_art/rooms.py` (run it to rebuild the room's art and scene); the
-story code in `scripts/rooms/` doesn't need to change.
+**Rooms.** Each angled room is drawn as one picture (`background_d1.png`; `_d2`, `_d3` when
+the room changes between days) with a depth map beside it, so walls and furniture hide people
+exactly where they stand in front of them (`shaders/occlusion.gdshader`). Two light pictures go
+over it: `sunlight_d*.png` (through the windows, daytime) and `lamplight_d*.png` (evening). All
+of these are in `assets/rooms/<room>/` and can be repainted in place (keep the size). The room
+is described in `tools/placeholder_art/rooms.py`; run it to rebuild, then relight the lamps:
 
-The ground floor (`downstairs()` in `rooms.py`) is a row of rooms side by side, each seen like
-the bedroom. Walls are listed with `wall_x` / `wall_z` (with doorways) and doors with
-`door_leaf`. Its docstring has a map.
+```
+python tools/placeholder_art/rooms.py
+node tools/pixel_lighter/light_rooms.js      # lights each lamp with Moonfell's Pixel Art Lighter
+python tools/pixel_lighter/combine.py        # adds them up into lamplight_d*.png
+```
+
+The ground floor (`downstairs()` in `rooms.py`) is a whole house plan: walls are listed with
+`wall_x` / `wall_z` (with doorways), doors with `door_leaf`, lamps with `light`. Its docstring
+has a map.
 
 **Street.** Claire walks along the park side of the road: the iron fence and the park are
 behind her, the road and its traffic in front. Every piece (trees, bushes, the pond, the fence,
@@ -90,7 +99,9 @@ it turns as you walk up to it. It's rendered by `tools/placeholder_art/school3d.
 your own flat drawing instead, save it as `school_3d.png` and set `"frames": 1, "cols": 1,
 "rows": 1` (and the size and `anchor`, the bottom middle of the front wall) in the JSON.
 Claire's house at the start of the walk works the same way (`home_3d.png`, rendered by
-`tools/placeholder_art/house3d.py`).
+`tools/placeholder_art/house3d.py`). Trees, bushes and plants everywhere come from
+`tools/placeholder_art/pixel_trees.py`. On day 3 the walk is three separate stretches of street
+(`3a`, `3b`, `3c` in the JSON).
 
 ## Swapping in your own sounds
 

@@ -2,6 +2,7 @@
  "1": {
   "length": 1180,
   "start": 60,
+  "home": true,
   "school_x": 1060,
   "sky": "sky_morning",
   "leaves": true,
@@ -486,6 +487,7 @@
  "2": {
   "length": 1680,
   "start": 60,
+  "home": true,
   "school_x": 1560,
   "sky": "sky_morning",
   "leaves": true,
@@ -1168,10 +1170,11 @@
   "frozen_birds": false,
   "still_water": false
  },
- "3": {
-  "length": 1680,
+ "3a": {
+  "length": 760,
   "start": 60,
-  "school_x": 1560,
+  "home": true,
+  "school_x": null,
   "sky": "sky_morning",
   "leaves": true,
   "clouds_speed": -5,
@@ -1184,26 +1187,20 @@
    },
    {
     "sprite": "",
-    "x": 230,
+    "x": 240,
     "id": "park",
     "at": "back"
    },
    {
     "sprite": "lamp_post",
-    "x": 360,
+    "x": 300,
     "id": "lamp",
     "at": "curb"
    },
    {
     "sprite": "sign_elm",
-    "x": 430,
-    "id": "street_sign",
-    "at": "curb"
-   },
-   {
-    "sprite": "hydrant",
     "x": 470,
-    "id": "hydrant",
+    "id": "street_sign",
     "at": "curb"
    },
    {
@@ -1213,68 +1210,14 @@
     "at": "ground"
    },
    {
-    "sprite": "trash_can",
-    "x": 610,
-    "id": "trash",
-    "at": "back"
-   },
-   {
-    "sprite": "lamp_post",
-    "x": 680,
-    "id": "lamp",
-    "at": "curb"
-   },
-   {
-    "sprite": "",
-    "x": 830,
-    "id": "park",
-    "at": "back"
-   },
-   {
     "sprite": "sign_stop_blank",
-    "x": 860,
+    "x": 620,
     "id": "stop_sign_blank",
     "at": "curb"
    },
    {
-    "sprite": "bench",
-    "x": 960,
-    "id": "bench",
-    "at": "back"
-   },
-   {
     "sprite": "lamp_post",
-    "x": 1040,
-    "id": "lamp",
-    "at": "curb"
-   },
-   {
-    "sprite": "mailbox",
-    "x": 1200,
-    "id": "mailbox",
-    "at": "curb"
-   },
-   {
-    "sprite": "trash_can",
-    "x": 1260,
-    "id": "trash",
-    "at": "back"
-   },
-   {
-    "sprite": "",
-    "x": 1320,
-    "id": "park",
-    "at": "back"
-   },
-   {
-    "sprite": "sign_school",
-    "x": 1420,
-    "id": "school_sign",
-    "at": "curb"
-   },
-   {
-    "sprite": "lamp_post",
-    "x": 1490,
+    "x": 700,
     "id": "lamp",
     "at": "curb"
    }
@@ -1357,12 +1300,6 @@
      "anim": true
     },
     {
-     "sprite": "duck",
-     "x": 294,
-     "y": -5,
-     "anim": true
-    },
-    {
      "sprite": "reeds",
      "x": 352
     },
@@ -1381,190 +1318,118 @@
     {
      "sprite": "tree_far_round",
      "x": 442
-    },
-    {
-     "sprite": "bush_far",
-     "x": 468
-    },
-    {
-     "sprite": "tree_far_round",
-     "x": 486
-    },
-    {
-     "sprite": "tree_far_round",
-     "x": 511
-    },
-    {
-     "sprite": "tree_far_round",
-     "x": 540
-    },
-    {
-     "sprite": "tree_far_pine",
-     "x": 563
-    },
-    {
-     "sprite": "tree_far_round",
-     "x": 582
-    },
-    {
-     "sprite": "bush_far",
-     "x": 607
-    },
-    {
-     "sprite": "tree_far_round",
-     "x": 629
-    },
-    {
-     "sprite": "tree_far_pine",
-     "x": 654
-    },
-    {
-     "sprite": "tree_far_round",
-     "x": 676
-    },
-    {
-     "sprite": "tree_far_round",
-     "x": 704
-    },
-    {
-     "sprite": "tree_far_round",
-     "x": 726
     }
    ],
    "mid": [
     {
-     "sprite": "tree_pine",
-     "x": -19
-    },
-    {
-     "sprite": "bush_mid",
-     "x": 4
-    },
-    {
-     "sprite": "bush_mid",
-     "x": 25
-    },
-    {
-     "sprite": "bush_mid",
-     "x": 41
+     "sprite": "tree_birch",
+     "x": -16
     },
     {
      "sprite": "tree_oak",
-     "x": 76
+     "x": 13
     },
     {
      "sprite": "tree_oak",
-     "x": 131
+     "x": 51
     },
     {
-     "sprite": "tree_pine",
-     "x": 181
-    },
-    {
-     "sprite": "tree_pine",
-     "x": 212
+     "sprite": "tree_oak",
+     "x": 97
     },
     {
      "sprite": "tree_birch",
-     "x": 257
-    },
-    {
-     "sprite": "tree_pine",
-     "x": 284
-    },
-    {
-     "sprite": "tree_birch",
-     "x": 307
-    },
-    {
-     "sprite": "tree_pine",
-     "x": 326
+     "x": 135
     },
     {
      "sprite": "tree_oak",
-     "x": 381
-    },
-    {
-     "sprite": "tree_oak",
-     "x": 429
-    },
-    {
-     "sprite": "tree_oak",
-     "x": 477
-    },
-    {
-     "sprite": "tree_oak",
-     "x": 525
-    },
-    {
-     "sprite": "tree_oak",
-     "x": 593
-    },
-    {
-     "sprite": "tree_birch",
-     "x": 600
-    },
-    {
-     "sprite": "tree_pine",
-     "x": 883
-    },
-    {
-     "sprite": "tree_pine",
-     "x": 886
+     "x": 166
     },
     {
      "sprite": "bush_mid",
-     "x": 904
+     "x": 200
+    },
+    {
+     "sprite": "tree_oak",
+     "x": 233
+    },
+    {
+     "sprite": "tree_birch",
+     "x": 273
+    },
+    {
+     "sprite": "tree_oak",
+     "x": 308
+    },
+    {
+     "sprite": "tree_oak",
+     "x": 351
+    },
+    {
+     "sprite": "tree_oak",
+     "x": 386
     },
     {
      "sprite": "tree_pine",
-     "x": 932
+     "x": 419
+    },
+    {
+     "sprite": "bush_mid",
+     "x": 442
+    },
+    {
+     "sprite": "bush_mid",
+     "x": 463
+    },
+    {
+     "sprite": "bush_mid",
+     "x": 479
+    },
+    {
+     "sprite": "tree_oak",
+     "x": 514
     }
    ],
    "trail": [
     {
-     "sprite": "fern",
-     "x": -22
-    },
-    {
-     "sprite": "plant_tall",
-     "x": -3
+     "sprite": "bush_a",
+     "x": -19
     },
     {
      "sprite": "fern",
-     "x": 17
-    },
-    {
-     "sprite": "fern",
-     "x": 40
+     "x": 20
     },
     {
      "sprite": "bush_a",
-     "x": 73
-    },
-    {
-     "sprite": "fern",
-     "x": 91
-    },
-    {
-     "sprite": "rock",
-     "x": 107
+     "x": 41
     },
     {
      "sprite": "plant_tall",
-     "x": 130
-    },
-    {
-     "sprite": "bush_a",
-     "x": 156
-    },
-    {
-     "sprite": "rock",
-     "x": 187
+     "x": 68
     },
     {
      "sprite": "fern",
-     "x": 213
+     "x": 92
+    },
+    {
+     "sprite": "plant_tall",
+     "x": 108
+    },
+    {
+     "sprite": "fern",
+     "x": 123
+    },
+    {
+     "sprite": "bush_a",
+     "x": 154
+    },
+    {
+     "sprite": "bush_a",
+     "x": 185
+    },
+    {
+     "sprite": "bush_a",
+     "x": 212
     },
     {
      "sprite": "park_lamp",
@@ -1576,6 +1441,10 @@
      "y": -1
     },
     {
+     "sprite": "fern",
+     "x": 277
+    },
+    {
      "sprite": "park_lamp",
      "x": 300
     },
@@ -1584,243 +1453,102 @@
      "x": 330
     },
     {
-     "sprite": "rock",
-     "x": 363
-    },
-    {
      "sprite": "bush_a",
-     "x": 385
-    },
-    {
-     "sprite": "park_lamp",
-     "x": 410
+     "x": 374
     },
     {
      "sprite": "fern",
-     "x": 440
-    },
-    {
-     "sprite": "bush_a",
-     "x": 466
-    },
-    {
-     "sprite": "fern",
-     "x": 483
-    },
-    {
-     "sprite": "fern",
-     "x": 507
-    },
-    {
-     "sprite": "fern",
-     "x": 539
-    },
-    {
-     "sprite": "park_bench",
-     "x": 560
+     "x": 401
     },
     {
      "sprite": "plant_tall",
-     "x": 581
-    },
-    {
-     "sprite": "park_lamp",
-     "x": 600
-    },
-    {
-     "sprite": "trail_puddle",
-     "x": 640,
-     "y": -1
+     "x": 429
     },
     {
      "sprite": "rock",
-     "x": 672
+     "x": 455
     },
     {
-     "sprite": "fern",
-     "x": 694
-    },
-    {
-     "sprite": "bush_a",
-     "x": 726
-    },
-    {
-     "sprite": "park_lamp",
-     "x": 760
-    },
-    {
-     "sprite": "fern",
-     "x": 782
+     "sprite": "rock",
+     "x": 481
     },
     {
      "sprite": "plant_tall",
-     "x": 804
+     "x": 506
     },
     {
-     "sprite": "bush_a",
-     "x": 832
+     "sprite": "fern",
+     "x": 531
+    },
+    {
+     "sprite": "fern",
+     "x": 554
     },
     {
      "sprite": "rock",
-     "x": 871
+     "x": 574
     },
     {
      "sprite": "bush_a",
-     "x": 903
-    },
-    {
-     "sprite": "bush_a",
-     "x": 944
-    },
-    {
-     "sprite": "fern",
-     "x": 1048
-    },
-    {
-     "sprite": "fern",
-     "x": 1078
-    },
-    {
-     "sprite": "rock",
-     "x": 1104
-    },
-    {
-     "sprite": "fern",
-     "x": 1121
-    },
-    {
-     "sprite": "fern",
-     "x": 1146
+     "x": 608
     }
    ],
    "near": [
     {
-     "sprite": "plant_tall",
-     "x": 246
-    },
-    {
-     "sprite": "fern",
-     "x": 270
-    },
-    {
-     "sprite": "bush_b",
-     "x": 317
-    },
-    {
-     "sprite": "fern",
-     "x": 344
-    },
-    {
-     "sprite": "fern",
-     "x": 382
+     "sprite": "bush_a",
+     "x": 262
     },
     {
      "sprite": "plant_tall",
-     "x": 401
-    },
-    {
-     "sprite": "bush_a",
-     "x": 427
-    },
-    {
-     "sprite": "bush_b",
-     "x": 455
+     "x": 295
     },
     {
      "sprite": "fern",
-     "x": 489
+     "x": 314
     },
     {
      "sprite": "plant_tall",
-     "x": 510
+     "x": 350
     },
     {
      "sprite": "bush_b",
-     "x": 541
+     "x": 383
+    },
+    {
+     "sprite": "bush_b",
+     "x": 419
     },
     {
      "sprite": "fern",
-     "x": 572
+     "x": 456
     },
     {
-     "sprite": "fern",
-     "x": 598
+     "sprite": "tree_big",
+     "x": 516
+    },
+    {
+     "sprite": "bush_b",
+     "x": 570
     },
     {
      "sprite": "plant_tall",
-     "x": 615
+     "x": 600
     },
     {
      "sprite": "bush_a",
-     "x": 647
+     "x": 627
+    },
+    {
+     "sprite": "fern",
+     "x": 646
     },
     {
      "sprite": "bush_b",
-     "x": 695
-    },
-    {
-     "sprite": "bush_a",
-     "x": 744
-    },
-    {
-     "sprite": "bush_a",
-     "x": 774
-    },
-    {
-     "sprite": "bush_a",
-     "x": 816
+     "x": 683
     },
     {
      "sprite": "plant_tall",
-     "x": 837
-    },
-    {
-     "sprite": "bush_a",
-     "x": 858
-    },
-    {
-     "sprite": "bush_b",
-     "x": 903
-    },
-    {
-     "sprite": "bush_b",
-     "x": 947
-    },
-    {
-     "sprite": "bush_a",
-     "x": 985
-    },
-    {
-     "sprite": "fern",
-     "x": 1015
-    },
-    {
-     "sprite": "plant_tall",
-     "x": 1043
-    },
-    {
-     "sprite": "bush_b",
-     "x": 1067
-    },
-    {
-     "sprite": "fern",
-     "x": 1096
-    },
-    {
-     "sprite": "bush_b",
-     "x": 1126
-    },
-    {
-     "sprite": "fern",
-     "x": 1329
-    },
-    {
-     "sprite": "bush_b",
-     "x": 1418
-    },
-    {
-     "sprite": "fern",
-     "x": 1457
+     "x": 700
     }
    ]
   },
@@ -1830,10 +1558,7 @@
    221,
    520,
    640,
-   648,
-   656,
-   870,
-   1100
+   648
   ],
   "flying_birds": [
    [
@@ -1843,26 +1568,794 @@
    [
     316,
     36
+   ]
+  ],
+  "people": [],
+  "loop": null,
+  "frozen_birds": true,
+  "still_water": true
+ },
+ "3b": {
+  "length": 760,
+  "start": 30,
+  "home": false,
+  "school_x": null,
+  "sky": "sky_morning",
+  "leaves": true,
+  "clouds_speed": -5,
+  "near": [
+   {
+    "sprite": "bench",
+    "x": 160,
+    "id": "bench",
+    "at": "back"
+   },
+   {
+    "sprite": "lamp_post",
+    "x": 260,
+    "id": "lamp",
+    "at": "curb"
+   },
+   {
+    "sprite": "",
+    "x": 360,
+    "id": "park",
+    "at": "back"
+   },
+   {
+    "sprite": "trash_can",
+    "x": 450,
+    "id": "trash",
+    "at": "back"
+   },
+   {
+    "sprite": "hydrant",
+    "x": 520,
+    "id": "hydrant",
+    "at": "curb"
+   },
+   {
+    "sprite": "lamp_post",
+    "x": 620,
+    "id": "lamp",
+    "at": "curb"
+   }
+  ],
+  "gutter": [
+   {
+    "sprite": "sewer",
+    "x": 400,
+    "id": "sewer"
+   }
+  ],
+  "park": {
+   "far": [
+    {
+     "sprite": "lake",
+     "x": 284,
+     "z": -1,
+     "anim": true
+    },
+    {
+     "sprite": "bush_far",
+     "x": -22
+    },
+    {
+     "sprite": "tree_far_round",
+     "x": 6
+    },
+    {
+     "sprite": "tree_far_pine",
+     "x": 29
+    },
+    {
+     "sprite": "tree_far_round",
+     "x": 47
+    },
+    {
+     "sprite": "tree_willow",
+     "x": 62
+    },
+    {
+     "sprite": "reeds",
+     "x": 84
+    },
+    {
+     "sprite": "reeds",
+     "x": 96
+    },
+    {
+     "sprite": "duck",
+     "x": 130,
+     "y": -5,
+     "anim": true
+    },
+    {
+     "sprite": "duck",
+     "x": 161,
+     "y": -4,
+     "anim": true
+    },
+    {
+     "sprite": "tree_willow",
+     "x": 176
+    },
+    {
+     "sprite": "reeds",
+     "x": 198
+    },
+    {
+     "sprite": "reeds",
+     "x": 210
+    },
+    {
+     "sprite": "duck",
+     "x": 244,
+     "y": -5,
+     "anim": true
+    },
+    {
+     "sprite": "duck",
+     "x": 275,
+     "y": -4,
+     "anim": true
+    },
+    {
+     "sprite": "duck",
+     "x": 306,
+     "y": -5,
+     "anim": true
+    },
+    {
+     "sprite": "duck",
+     "x": 337,
+     "y": -4,
+     "anim": true
+    },
+    {
+     "sprite": "reeds",
+     "x": 364
+    },
+    {
+     "sprite": "tree_willow",
+     "x": 388
+    },
+    {
+     "sprite": "tree_far_round",
+     "x": 413
+    },
+    {
+     "sprite": "tree_far_pine",
+     "x": 433
+    },
+    {
+     "sprite": "tree_far_pine",
+     "x": 450
+    }
    ],
+   "mid": [
+    {
+     "sprite": "bush_mid",
+     "x": -20
+    },
+    {
+     "sprite": "tree_oak",
+     "x": 12
+    },
+    {
+     "sprite": "bush_mid",
+     "x": 38
+    },
+    {
+     "sprite": "bush_mid",
+     "x": 64
+    },
+    {
+     "sprite": "bush_mid",
+     "x": 91
+    },
+    {
+     "sprite": "bush_mid",
+     "x": 114
+    },
+    {
+     "sprite": "tree_oak",
+     "x": 143
+    },
+    {
+     "sprite": "tree_oak",
+     "x": 201
+    },
+    {
+     "sprite": "tree_oak",
+     "x": 249
+    },
+    {
+     "sprite": "tree_oak",
+     "x": 297
+    },
+    {
+     "sprite": "tree_oak",
+     "x": 345
+    },
+    {
+     "sprite": "tree_oak",
+     "x": 424
+    },
+    {
+     "sprite": "bush_mid",
+     "x": 452
+    },
+    {
+     "sprite": "bush_mid",
+     "x": 475
+    },
+    {
+     "sprite": "tree_oak",
+     "x": 504
+    },
+    {
+     "sprite": "tree_oak",
+     "x": 554
+    }
+   ],
+   "trail": [
+    {
+     "sprite": "fern",
+     "x": -22
+    },
+    {
+     "sprite": "fern",
+     "x": -2
+    },
+    {
+     "sprite": "plant_tall",
+     "x": 19
+    },
+    {
+     "sprite": "plant_tall",
+     "x": 34
+    },
+    {
+     "sprite": "bush_a",
+     "x": 61
+    },
+    {
+     "sprite": "fern",
+     "x": 86
+    },
+    {
+     "sprite": "fern",
+     "x": 103
+    },
+    {
+     "sprite": "park_bench",
+     "x": 120
+    },
+    {
+     "sprite": "bush_a",
+     "x": 156
+    },
+    {
+     "sprite": "plant_tall",
+     "x": 180
+    },
+    {
+     "sprite": "park_lamp",
+     "x": 200
+    },
+    {
+     "sprite": "bush_a",
+     "x": 229
+    },
+    {
+     "sprite": "bush_a",
+     "x": 256
+    },
+    {
+     "sprite": "park_bench",
+     "x": 300
+    },
+    {
+     "sprite": "fern",
+     "x": 321
+    },
+    {
+     "sprite": "bush_a",
+     "x": 345
+    },
+    {
+     "sprite": "bush_a",
+     "x": 366
+    },
+    {
+     "sprite": "park_lamp",
+     "x": 400
+    },
+    {
+     "sprite": "fern",
+     "x": 423
+    },
+    {
+     "sprite": "bush_a",
+     "x": 453
+    },
+    {
+     "sprite": "park_bench",
+     "x": 480
+    },
+    {
+     "sprite": "plant_tall",
+     "x": 497
+    },
+    {
+     "sprite": "bush_a",
+     "x": 519
+    },
+    {
+     "sprite": "plant_tall",
+     "x": 542
+    },
+    {
+     "sprite": "bush_a",
+     "x": 569
+    },
+    {
+     "sprite": "fern",
+     "x": 597
+    }
+   ],
+   "near": [
+    {
+     "sprite": "bush_a",
+     "x": -19
+    },
+    {
+     "sprite": "plant_tall",
+     "x": -2
+    },
+    {
+     "sprite": "fern",
+     "x": 26
+    },
+    {
+     "sprite": "bush_a",
+     "x": 61
+    },
+    {
+     "sprite": "plant_tall",
+     "x": 97
+    },
+    {
+     "sprite": "bush_b",
+     "x": 124
+    },
+    {
+     "sprite": "fern",
+     "x": 159
+    },
+    {
+     "sprite": "fern",
+     "x": 187
+    },
+    {
+     "sprite": "fern",
+     "x": 217
+    },
+    {
+     "sprite": "tree_big",
+     "x": 278
+    },
+    {
+     "sprite": "tree_big",
+     "x": 384
+    },
+    {
+     "sprite": "fern",
+     "x": 454
+    },
+    {
+     "sprite": "bush_b",
+     "x": 498
+    },
+    {
+     "sprite": "plant_tall",
+     "x": 534
+    },
+    {
+     "sprite": "fern",
+     "x": 556
+    },
+    {
+     "sprite": "fern",
+     "x": 577
+    },
+    {
+     "sprite": "fern",
+     "x": 609
+    },
+    {
+     "sprite": "plant_tall",
+     "x": 630
+    },
+    {
+     "sprite": "bush_a",
+     "x": 654
+    },
+    {
+     "sprite": "fern",
+     "x": 697
+    }
+   ]
+  },
+  "birds": [
+   180,
+   188,
+   196,
+   204,
+   212,
+   220
+  ],
+  "flying_birds": [
    [
-    700,
+    200,
     30
    ],
    [
-    1240,
-    44
+    214,
+    34
+   ],
+   [
+    450,
+    26
+   ],
+   [
+    470,
+    40
    ]
   ],
   "people": [
    {
     "kind": "emory",
-    "x": 1150
+    "x": 470
    }
   ],
-  "loop": {
-   "at": 1000,
-   "back_to": 640
+  "loop": null,
+  "frozen_birds": true,
+  "still_water": true
+ },
+ "3c": {
+  "length": 700,
+  "start": 30,
+  "home": false,
+  "school_x": 580,
+  "sky": "sky_morning",
+  "leaves": true,
+  "clouds_speed": -5,
+  "near": [
+   {
+    "sprite": "sign_elm",
+    "x": 150,
+    "id": "street_sign",
+    "at": "curb"
+   },
+   {
+    "sprite": "mailbox",
+    "x": 230,
+    "id": "mailbox",
+    "at": "curb"
+   },
+   {
+    "sprite": "lamp_post",
+    "x": 300,
+    "id": "lamp",
+    "at": "curb"
+   },
+   {
+    "sprite": "sign_school",
+    "x": 440,
+    "id": "school_sign",
+    "at": "curb"
+   },
+   {
+    "sprite": "lamp_post",
+    "x": 510,
+    "id": "lamp",
+    "at": "curb"
+   }
+  ],
+  "gutter": [
+   {
+    "sprite": "sewer",
+    "x": 260,
+    "id": "sewer"
+   }
+  ],
+  "park": {
+   "far": [
+    {
+     "sprite": "lake",
+     "x": 182,
+     "z": -1,
+     "anim": true
+    },
+    {
+     "sprite": "tree_far_pine",
+     "x": -23
+    },
+    {
+     "sprite": "bush_far",
+     "x": -8
+    },
+    {
+     "sprite": "tree_far_pine",
+     "x": 11
+    },
+    {
+     "sprite": "tree_far_round",
+     "x": 33
+    },
+    {
+     "sprite": "tree_willow",
+     "x": 74
+    },
+    {
+     "sprite": "reeds",
+     "x": 96
+    },
+    {
+     "sprite": "reeds",
+     "x": 108
+    },
+    {
+     "sprite": "duck",
+     "x": 142,
+     "y": -5,
+     "anim": true
+    },
+    {
+     "sprite": "reeds",
+     "x": 262
+    },
+    {
+     "sprite": "tree_willow",
+     "x": 286
+    },
+    {
+     "sprite": "tree_far_pine",
+     "x": 304
+    },
+    {
+     "sprite": "tree_far_pine",
+     "x": 323
+    },
+    {
+     "sprite": "tree_far_pine",
+     "x": 339
+    },
+    {
+     "sprite": "tree_far_round",
+     "x": 360
+    },
+    {
+     "sprite": "tree_far_round",
+     "x": 389
+    },
+    {
+     "sprite": "tree_far_pine",
+     "x": 410
+    },
+    {
+     "sprite": "bush_far",
+     "x": 424
+    },
+    {
+     "sprite": "tree_far_pine",
+     "x": 434
+    }
+   ],
+   "mid": [
+    {
+     "sprite": "tree_pine",
+     "x": -19
+    },
+    {
+     "sprite": "tree_oak",
+     "x": 18
+    },
+    {
+     "sprite": "tree_pine",
+     "x": 48
+    },
+    {
+     "sprite": "tree_oak",
+     "x": 88
+    },
+    {
+     "sprite": "tree_oak",
+     "x": 128
+    },
+    {
+     "sprite": "tree_oak",
+     "x": 152
+    },
+    {
+     "sprite": "tree_pine",
+     "x": 445
+    },
+    {
+     "sprite": "bush_mid",
+     "x": 451
+    },
+    {
+     "sprite": "bush_mid",
+     "x": 479
+    },
+    {
+     "sprite": "tree_pine",
+     "x": 499
+    }
+   ],
+   "trail": [
+    {
+     "sprite": "fern",
+     "x": -22
+    },
+    {
+     "sprite": "fern",
+     "x": -3
+    },
+    {
+     "sprite": "bush_a",
+     "x": 15
+    },
+    {
+     "sprite": "fern",
+     "x": 52
+    },
+    {
+     "sprite": "bush_a",
+     "x": 77
+    },
+    {
+     "sprite": "rock",
+     "x": 109
+    },
+    {
+     "sprite": "bush_a",
+     "x": 131
+    },
+    {
+     "sprite": "park_bench",
+     "x": 150
+    },
+    {
+     "sprite": "bush_a",
+     "x": 182
+    },
+    {
+     "sprite": "park_lamp",
+     "x": 220
+    },
+    {
+     "sprite": "fern",
+     "x": 244
+    },
+    {
+     "sprite": "fern",
+     "x": 265
+    },
+    {
+     "sprite": "bush_a",
+     "x": 292
+    },
+    {
+     "sprite": "plant_tall",
+     "x": 313
+    },
+    {
+     "sprite": "plant_tall",
+     "x": 340
+    },
+    {
+     "sprite": "fern",
+     "x": 362
+    },
+    {
+     "sprite": "fern",
+     "x": 453
+    },
+    {
+     "sprite": "fern",
+     "x": 475
+    },
+    {
+     "sprite": "fern",
+     "x": 529
+    },
+    {
+     "sprite": "fern",
+     "x": 549
+    },
+    {
+     "sprite": "bush_a",
+     "x": 573
+    }
+   ],
+   "near": [
+    {
+     "sprite": "plant_tall",
+     "x": -24
+    },
+    {
+     "sprite": "bush_b",
+     "x": 8
+    },
+    {
+     "sprite": "bush_a",
+     "x": 49
+    },
+    {
+     "sprite": "plant_tall",
+     "x": 84
+    },
+    {
+     "sprite": "bush_a",
+     "x": 107
+    },
+    {
+     "sprite": "fern",
+     "x": 135
+    },
+    {
+     "sprite": "plant_tall",
+     "x": 168
+    },
+    {
+     "sprite": "fern",
+     "x": 187
+    },
+    {
+     "sprite": "fern",
+     "x": 217
+    },
+    {
+     "sprite": "bush_b",
+     "x": 256
+    },
+    {
+     "sprite": "bush_b",
+     "x": 379
+    },
+    {
+     "sprite": "bush_b",
+     "x": 412
+    },
+    {
+     "sprite": "plant_tall",
+     "x": 626
+    },
+    {
+     "sprite": "bush_b",
+     "x": 663
+    }
+   ]
   },
+  "birds": [
+   160,
+   168,
+   360,
+   368,
+   376
+  ],
+  "flying_birds": [
+   [
+    330,
+    28
+   ]
+  ],
+  "people": [],
+  "loop": null,
   "frozen_birds": true,
   "still_water": true
  }

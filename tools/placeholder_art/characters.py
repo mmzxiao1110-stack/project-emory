@@ -331,6 +331,57 @@ def special_frames():
     write_sheet("marie_piano", "marie", playing, tags, durations=[220, 260, 200, 300])
 
 
+def add_sitting(name, folder):
+    """Adds four poses to a finished sheet: crouch_up, sit_up (seen from behind, legs hidden by
+    the chair), crouch_down, sit_down (facing you, knees bent). Built from the idle frames."""
+    png = os.path.join(OUT, folder, f"spr_{name}.png")
+    meta = json.load(open(os.path.join(OUT, folder, f"spr_{name}.json")))
+    sheet = np.array(Image.open(png).convert("RGBA"))
+    fw, fh = meta["frames"][0]["frame"]["w"], meta["frames"][0]["frame"]["h"]
+    tags = meta["meta"]["frameTags"]
+    first = {t["name"]: t["from"] for t in tags}
+    hip = int(fh * 0.72)                # where the legs start
+    new = []
+    for facing in ("up", "down"):
+        src = sheet[:, first["idle_" + facing] * fw:(first["idle_" + facing] + 1) * fw]
+        for drop in (2, 4):             # crouching, then seated
+            f = np.zeros_like(src)
+            f[drop:hip + drop] = src[:hip]
+            legs = src[hip:]
+            if facing == "down":
+                # bent knees: keep the top and bottom rows of the legs, squashed
+                keep = max(1, legs.shape[0] - drop)
+                idx = np.linspace(0, legs.shape[0] - 1, keep).astype(int)
+                f[hip + drop:hip + drop + keep] = legs[idx][: fh - hip - drop]
+            else:
+                keep = max(0, legs.shape[0] - drop * 2)
+                if keep:
+                    f[fh - keep:] = legs[:keep]
+            new.append((f"{'crouch' if drop == 2 else 'sit'}_{facing}", f))
+    n0 = len(meta["frames"])
+    sheet = np.concatenate([sheet] + [f for _, f in new], axis=1)
+    for i, (tag, f) in enumerate(new):
+        k = n0 + i
+        meta["frames"].append({"filename": f"{name} {k}.aseprite", "frame": {"x": k * fw, "y": 0, "w": fw, "h": fh}, "rotated": False,
+                               "trimmed": False, "spriteSourceSize": {"x": 0, "y": 0, "w": fw, "h": fh}, "sourceSize": {"w": fw, "h": fh}, "duration": 1000})
+        tags.append({"name": tag, "from": k, "to": k, "direction": "forward", "color": "#000000ff"})
+    meta["meta"]["size"] = {"w": sheet.shape[1], "h": fh}
+    Image.fromarray(sheet).save(png)
+    json.dump(meta, open(os.path.join(OUT, folder, f"spr_{name}.json"), "w"), indent=1)
+
+
+def silhouette(name, folder):
+    """Emory: a solid black figure. Every animation is a single still frame (no idle motion)."""
+    png = os.path.join(OUT, folder, f"spr_{name}.png")
+    meta = json.load(open(os.path.join(OUT, folder, f"spr_{name}.json")))
+    sheet = np.array(Image.open(png).convert("RGBA"))
+    sheet[sheet[:, :, 3] > 0, :3] = 0
+    Image.fromarray(sheet).save(png)
+    for t in meta["meta"]["frameTags"]:
+        t["to"] = t["from"]
+    json.dump(meta, open(os.path.join(OUT, folder, f"spr_{name}.json"), "w"), indent=1)
+
+
 if __name__ == "__main__":
     # Claire's school dress: navy blue with a white collar (recoloured from her pyjamas)
     make("claire_dress", "claire", {"hair": ramp(*HAIR), "skin": SKIN_LIGHT, "cloth": ramp("#5a6f9e", "#4d6190", "#435683", "#3b4c76", "#35456c", "#303e63", "#2a3758", "#222d4a"),
@@ -375,3 +426,8 @@ if __name__ == "__main__":
     for (name, hair, skin, cloth, style) in kids:
         make(name, "kids", {"hair": hair, "skin": skin, "cloth": cloth, "eye": [(30, 22, 22)]}, hair_style=style)
     special_frames()
+    for (name, folder) in [("claire_dress", "claire"), ("anna", "anna"), ("marie", "marie"), ("teacher", "teacher"),
+                           ("emory", "emory")] + [(k[0], "kids") for k in kids]:
+        if os.path.exists(os.path.join(OUT, folder, f"spr_{name}.json")):
+            add_sitting(name, folder)
+    silhouette("emory", "emory")
