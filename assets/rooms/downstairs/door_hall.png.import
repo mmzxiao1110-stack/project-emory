@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://cxfqfyqcn20lg"
-path="res://.godot/imported/wall_26.png-e4a6dbff2593e2472bc11f20509800dc.ctex"
+uid="uid://5ltdf0rko6v"
+path="res://.godot/imported/door_hall.png-ed4b561115a095a904e37f5d62da9e58.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/rooms/downstairs/wall_26.png"
-dest_files=["res://.godot/imported/wall_26.png-e4a6dbff2593e2472bc11f20509800dc.ctex"]
+source_file="res://assets/rooms/downstairs/door_hall.png"
+dest_files=["res://.godot/imported/door_hall.png-ed4b561115a095a904e37f5d62da9e58.ctex"]
 
 [params]
 

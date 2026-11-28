@@ -7,7 +7,7 @@
 [ext_resource type="Script" path="res://scripts/exit_area.gd" id="5_exit"]
 [ext_resource type="Script" path="res://scripts/surface_area.gd" id="6_surface"]
 [ext_resource type="Script" path="res://scripts/day_only.gd" id="7_days"]
-[ext_resource type="Script" path="res://scripts/parallax_wall.gd" id="8_wall"]
+[ext_resource type="Script" path="res://scripts/wall.gd" id="8_wall"]
 [ext_resource type="Texture2D" path="res://assets/rooms/bedroom/wall_00.png" id="10_wall_00"]
 [ext_resource type="Texture2D" path="res://assets/rooms/bedroom/wall_01.png" id="11_wall_01"]
 [ext_resource type="Texture2D" path="res://assets/rooms/bedroom/wall_02.png" id="12_wall_02"]
@@ -30,8 +30,6 @@ script = ExtResource("1_script")
 room_size = Vector2i(207, 147)
 room_yaw_degrees = 20.0
 depth_scale = 0.6428
-floor_origin = Vector2(43.87, 45.36)
-depth_strength = 0.0022
 room_id = "bedroom"
 default_surface = "carpet"
 
@@ -46,7 +44,6 @@ script = ExtResource("8_wall")
 texture = ExtResource("10_wall_00")
 base_from = Vector2(0.18, 38.26)
 base_to = Vector2(159.92, 75.63)
-see_through = false
 
 [node name="wall_01" type="Node2D" parent="."]
 position = Vector2(6, 9)
@@ -54,7 +51,6 @@ script = ExtResource("8_wall")
 texture = ExtResource("11_wall_01")
 base_from = Vector2(4.70, 94.95)
 base_to = Vector2(37.87, 36.36)
-see_through = false
 
 [node name="wall_02" type="Node2D" parent="."]
 position = Vector2(161, 74)
@@ -62,7 +58,6 @@ script = ExtResource("8_wall")
 texture = ExtResource("12_wall_02")
 base_from = Vector2(4.75, 66.22)
 base_to = Vector2(39.63, 4.61)
-see_through = false
 
 [node name="wall_03" type="Node2D" parent="."]
 position = Vector2(6, 96)
@@ -70,7 +65,6 @@ script = ExtResource("8_wall")
 texture = ExtResource("13_wall_03")
 base_from = Vector2(0.00, 6.85)
 base_to = Vector2(12.22, 9.71)
-see_through = false
 
 [node name="wall_04" type="Node2D" parent="."]
 position = Vector2(39, 104)
@@ -78,15 +72,12 @@ script = ExtResource("8_wall")
 texture = ExtResource("14_wall_04")
 base_from = Vector2(-0.11, 6.54)
 base_to = Vector2(126.75, 36.22)
-see_through = false
 
 [node name="closet" type="Sprite2D" parent="."]
 position = Vector2(62.00, 58.00)
 texture = ExtResource("15_closet")
 centered = false
 offset = Vector2(-23.00, -45.00)
-metadata/depth_slope = 0.0000
-metadata/see_through = true
 
 [node name="Footprint" type="StaticBody2D" parent="closet"]
 
@@ -98,8 +89,6 @@ position = Vector2(48.00, 76.00)
 texture = ExtResource("16_cabinet")
 centered = false
 offset = Vector2(-19.00, -24.00)
-metadata/depth_slope = 0.0000
-metadata/see_through = false
 
 [node name="Footprint" type="StaticBody2D" parent="cabinet"]
 
@@ -111,8 +100,6 @@ position = Vector2(175.00, 114.00)
 texture = ExtResource("17_bed")
 centered = false
 offset = Vector2(-28.00, -57.00)
-metadata/depth_slope = 0.0000
-metadata/see_through = false
 
 [node name="Footprint" type="StaticBody2D" parent="bed"]
 
@@ -125,8 +112,6 @@ texture = ExtResource("18_kid_painting_garden")
 centered = false
 offset = Vector2(-7.71, -27.39)
 visible = false
-metadata/depth_slope = 0.2340
-metadata/see_through = false
 
 [node name="kid_painting_mom" type="Sprite2D" parent="."]
 position = Vector2(154.71, 72.39)
@@ -134,8 +119,6 @@ texture = ExtResource("19_kid_painting_mom")
 centered = false
 offset = Vector2(-7.71, -27.39)
 visible = false
-metadata/depth_slope = 0.2340
-metadata/see_through = false
 
 [node name="kid_painting_house" type="Sprite2D" parent="."]
 position = Vector2(154.71, 72.39)
@@ -143,8 +126,6 @@ texture = ExtResource("20_kid_painting_house")
 centered = false
 offset = Vector2(-7.71, -27.39)
 visible = false
-metadata/depth_slope = 0.2340
-metadata/see_through = false
 
 [node name="Walls" type="StaticBody2D" parent="."]
 

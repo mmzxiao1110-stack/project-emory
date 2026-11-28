@@ -271,14 +271,9 @@ ANNA: Your mom makes the best mashed potatoes.
 == sideboard ==
 Mom's good plates. We only use them at Christmas.
 
-== washer ==
-The washing machine. It shakes when it spins, like it's cold.
-
 == boots ==
-Rain boots. Mine are the little red ones.
-
-== hooks ==
-Our coats. Mom's, mine, and one I don't remember.
+Rain boots by the back door. Mine are the little red ones.
+Mom's, mine, and a coat on the hook I don't remember.
 
 == hall_mirror ==
 The mirror in the hall.
@@ -288,9 +283,6 @@ The mirror in the hall. It's too high to see myself properly.
 
 == hall_picture ==
 A picture of a lake with a little boat on it.
-
-== hallway_picture ==
-A picture of the sea. Mom says Daddy liked the sea.
 
 == study_door ==
 Daddy's study. The door is always locked.
@@ -302,16 +294,16 @@ Daddy's study. I can't remember what's in there.
 There's a door here. I don't know where it goes.
 
 == hall_end ==
-The hallway just stops.
+The hall goes on a bit and then just stops.
 
 == hall_end.d2 ==
-The hallway just stops. There's a little table with an empty vase.
+The hallway just stops. Why would a hallway just stop?
 
 == hall_end.d3 ==
 The hallway just stops. Did it always just stop?
 
 == foyer_photo ==
-Mom and Daddy, before I was born.
+A photo by the front door. Mom and Daddy, before I was born.
 
 == foyer_photo.d3 ==
 Mom and a man. His face is too small to see.

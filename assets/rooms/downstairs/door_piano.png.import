@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://3o1cyt70l625"
-path="res://.godot/imported/wall_27.png-ce662ff8304414d482dc84b1dc275206.ctex"
+uid="uid://bsaw071kuurft"
+path="res://.godot/imported/door_piano.png-10da2215b003df655584ac1d424675e0.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/rooms/downstairs/wall_27.png"
-dest_files=["res://.godot/imported/wall_27.png-ce662ff8304414d482dc84b1dc275206.ctex"]
+source_file="res://assets/rooms/downstairs/door_piano.png"
+dest_files=["res://.godot/imported/door_piano.png-10da2215b003df655584ac1d424675e0.ctex"]
 
 [params]
 

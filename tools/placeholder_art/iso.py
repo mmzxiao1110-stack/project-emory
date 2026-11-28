@@ -84,6 +84,13 @@ def box(x0, x1, y0, y1, z0, z1, tex, shades=None, sides=("top", "front", "right"
     return out
 
 
+def kit_door(w, h, color="wood"):
+    """A panelled door picture, fn(a, y): a across (0..w), y up from the floor (0..h)."""
+    import kit
+    fn = kit.d_door(0, w + 3, h + 1.5, color=color)[4]
+    return lambda a, y: fn(a + 1.5, y)
+
+
 def solid(c):
     c = np.array(c, float)
     return lambda u, v, p: c
@@ -117,8 +124,7 @@ class Room:
         self.light_strength = 0.27
         self.side_h = H           # height of the visible side wall (lower for a garden fence)
         self.walls = []           # explicit walls (see wall_x / wall_z); empty = the classic box shell
-        self.areas = []           # named floor rectangles (rooms of a house), for walls that lower
-        self.depth_strength = 0.0022
+        self.door_h = 34          # height of doorways in full walls (the wall continues above them)
 
     # ---- camera
     def cam(self, p):
@@ -144,20 +150,29 @@ class Room:
         self.floors.append((x0, x1, z0, z1, tex, surface))
         self.spots.append(dict(kind="surface", name=surface, rect=(x0, x1, z0, z1)))
 
-    def wall_x(self, z, x0, x1, tex=None, h=None, gaps=(), thick=(1.5, 1.5), see_through=True, interior=True):
-        """A wall running along x at depth z (from x0 to x1), with doorway gaps [(a, b)].
+    def wall_x(self, z, x0, x1, tex=None, h=None, gaps=(), thick=(1.5, 1.5), interior=True):
+        """A wall running along x at depth z (from x0 to x1), with doorways [(a, b)].
         thick = (toward the back, toward the viewer). tex: texture of its faces (None = dark ledge)."""
-        self.walls.append(dict(axis="x", at=z, a0=x0, a1=x1, tex=tex, h=h or self.H, gaps=list(gaps), thick=thick,
-                               see_through=see_through, interior=interior))
+        self.walls.append(dict(axis="x", at=z, a0=x0, a1=x1, tex=tex, h=h or self.H, gaps=list(gaps), thick=thick, interior=interior))
 
-    def wall_z(self, x, z0, z1, tex=None, h=None, gaps=(), thick=(1.5, 1.5), see_through=True, interior=True):
-        """A wall running along z (toward the viewer) at x, from z0 to z1."""
-        self.walls.append(dict(axis="z", at=x, a0=z0, a1=z1, tex=tex, h=h or self.H, gaps=list(gaps), thick=thick,
-                               see_through=see_through, interior=interior))
+    def wall_z(self, x, z0, z1, tex=None, h=None, gaps=(), thick=(1.5, 1.5), interior=True):
+        """A wall running along z (toward the viewer) at x, from z0 to z1, with doorways [(a, b)]."""
+        self.walls.append(dict(axis="z", at=x, a0=z0, a1=z1, tex=tex, h=h or self.H, gaps=list(gaps), thick=thick, interior=interior))
 
-    def area(self, name, x0, x1, z0, z1):
-        """A room of the house. Walls on its near sides lower while Claire is inside it."""
-        self.areas.append(dict(name=name, rect=(x0, x1, z0, z1)))
+    def door_leaf(self, name, wall_at, a0, a1, axis="z", color="wood", days=None):
+        """An open door standing flat against the wall beside a doorway (a0..a1 = where it lies)."""
+        h = self.door_h
+        fn = kit_door(a1 - a0, h, color)
+        if axis == "z":
+            x0 = wall_at + 1.7
+            faces = box(x0, x0 + 1.2, 0, h, a0, a1, lambda k: (lambda u, v, p: fn(p[2] - a0, p[1])),
+                        {"top": 1.0, "front": 0.8, "right": 0.95, "left": 0.8})
+            self.prop(name, faces, (x0, x0 + 1.2, a0, a1), shadow=False, days=days)
+        else:
+            z0 = wall_at + 1.7
+            faces = box(a0, a1, 0, h, z0, z0 + 1.2, lambda k: (lambda u, v, p: fn(p[0] - a0, p[1])),
+                        {"top": 1.0, "front": 0.95, "right": 0.8, "left": 0.8})
+            self.prop(name, faces, (a0, a1, z0, z0 + 1.2), shadow=False, days=days)
 
     def partition(self, x0, z0, x1, z1, gaps=(), height=8, tex=None):
         self.partitions.append((x0, z0, x1, z1, list(gaps), height, tex))
@@ -203,24 +218,25 @@ class Room:
         if self.walls:
             return self.walls
         W, D, H, T, L = self.W, self.D, self.H, self.T, self.ledge
-        out = [dict(axis="x", at=0, a0=-T, a1=W + T, tex=self.back_tex, h=H, gaps=[], thick=(T, 0), see_through=False, interior=False)]
+        out = [dict(axis="x", at=0, a0=-T, a1=W + T, tex=self.back_tex, h=H, gaps=[], thick=(T, 0), interior=False)]
         if self.visible_side == "left":
-            out.append(dict(axis="z", at=0, a0=0, a1=D + T, tex=self.side_tex, h=self.side_h, gaps=[], thick=(T, 0), see_through=False, interior=False))
-            out.append(dict(axis="z", at=W, a0=-T, a1=D + T, tex=None, h=L, gaps=self.side_gaps, thick=(0, T), see_through=False, interior=False))
+            out.append(dict(axis="z", at=0, a0=0, a1=D + T, tex=self.side_tex, h=self.side_h, gaps=[], thick=(T, 0), interior=False))
+            out.append(dict(axis="z", at=W, a0=-T, a1=D + T, tex=None, h=L, gaps=self.side_gaps, thick=(0, T), interior=False))
         else:
-            out.append(dict(axis="z", at=W, a0=0, a1=D + T, tex=self.side_tex, h=self.side_h, gaps=[], thick=(0, T), see_through=False, interior=False))
-            out.append(dict(axis="z", at=0, a0=-T, a1=D + T, tex=None, h=L, gaps=self.side_gaps, thick=(T, 0), see_through=False, interior=False))
-        out.append(dict(axis="x", at=D, a0=-T, a1=W + T, tex=None, h=L, gaps=self.front_gaps, thick=(0, T), see_through=False, interior=False))
+            out.append(dict(axis="z", at=W, a0=0, a1=D + T, tex=self.side_tex, h=self.side_h, gaps=[], thick=(0, T), interior=False))
+            out.append(dict(axis="z", at=0, a0=-T, a1=D + T, tex=None, h=L, gaps=self.side_gaps, thick=(T, 0), interior=False))
+        out.append(dict(axis="x", at=D, a0=-T, a1=W + T, tex=None, h=L, gaps=self.front_gaps, thick=(0, T), interior=False))
         for (x0, z0, x1, z1, gaps, height, tex) in self.partitions:
             ptex = tex or (lambda k: solid(hexc("3e3350") if k == "top" else hexc("8f8068")))
             if z0 == z1:
-                out.append(dict(axis="x", at=z0, a0=x0, a1=x1, tex=ptex("front"), h=height, gaps=gaps, thick=(1.5, 1.5), see_through=height > 20, interior=True))
+                out.append(dict(axis="x", at=z0, a0=x0, a1=x1, tex=ptex("front"), h=height, gaps=gaps, thick=(1.5, 1.5), interior=True))
             else:
-                out.append(dict(axis="z", at=x0, a0=z0, a1=z1, tex=ptex("front"), h=height, gaps=gaps, thick=(1.5, 1.5), see_through=height > 20, interior=True))
+                out.append(dict(axis="z", at=x0, a0=z0, a1=z1, tex=ptex("front"), h=height, gaps=gaps, thick=(1.5, 1.5), interior=True))
         return out
 
-    def wall_runs(self):
-        """Each wall split at its doorways: dict(wall, box=(x0, x1, z0, z1), a0, a1)."""
+    def wall_runs(self, with_lintels=True):
+        """Each wall split at its doorways: dict(wall, box=(x0, x1, z0, z1), a0, a1, y0). In a full
+        wall the wall carries on above each doorway (a lintel, y0 = door height)."""
         runs = []
         for w in self.all_walls():
             cuts = [w["a0"]] + [v for g in sorted(w["gaps"]) for v in g] + [w["a1"]]
@@ -230,7 +246,11 @@ class Room:
                 if b - a < 0.5:
                     continue
                 bx = (a, b, lo, hi) if w["axis"] == "x" else (lo, hi, a, b)
-                runs.append(dict(wall=w, box=bx, a0=a, a1=b))
+                runs.append(dict(wall=w, box=bx, a0=a, a1=b, y0=0))
+            if with_lintels and w["tex"] is not None and w["h"] > self.door_h + 4:
+                for (a, b) in w["gaps"]:
+                    bx = (a, b, lo, hi) if w["axis"] == "x" else (lo, hi, a, b)
+                    runs.append(dict(wall=w, box=bx, a0=a, a1=b, y0=self.door_h))
         return runs
 
     def run_faces(self, run):
@@ -241,7 +261,7 @@ class Room:
             tex = lambda k: solid(cap if k == "top" else cap * 0.8)
             shades = {"top": 1, "front": 1, "back": 1, "left": 1, "right": 1}
         else:
-            face_tex = w["tex"]
+            face_tex = self._cased(w)
             long_faces = ("front", "back") if w["axis"] == "x" else ("left", "right")
             tex = lambda k: face_tex if k in long_faces else solid(cap if k == "top" else cap * 1.25)
             shades = {"top": 1.0, "front": 0.97, "back": 0.97, "left": 0.84, "right": 0.84}
@@ -249,7 +269,25 @@ class Room:
                 shades.update(left=1.0, right=1.0)
             else:
                 shades.update(front=1.0, back=1.0)
-        return box(x0, x1, 0, w["h"], z0, z1, tex, shades)
+        return box(x0, x1, run.get("y0", 0), w["h"], z0, z1, tex, shades)
+
+    def _cased(self, w):
+        """The wall's texture with a painted wooden frame around each doorway."""
+        base, gaps, dh = w["tex"], w["gaps"], self.door_h
+        if not gaps:
+            return base
+        trim, trim_lo = hexc("ece2cc"), hexc("cfc2a6")
+
+        def f(u, v, p):
+            a = p[0] if w["axis"] == "x" else p[2]
+            y = p[1]
+            for (g0, g1) in gaps:
+                if g0 - 2.5 <= a <= g1 + 2.5 and y < dh + 2.5:
+                    if a < g0 - 2.0 or a > g1 + 2.0 or y > dh + 2.0:
+                        return trim_lo
+                    return trim
+            return base(u, v, p)
+        return f
 
     def run_base(self, run):
         """The two floor points where the run's visible long face meets the floor."""
@@ -260,24 +298,6 @@ class Room:
             return (x0, 0, zf), (x1, 0, zf)
         xf = x1 if self.facing((1, 0, 0)) else x0
         return (xf, 0, z0), (xf, 0, z1)
-
-    def run_behind(self, run):
-        """The rooms on the hidden side of a run: while Claire is in one, the run lowers."""
-        w = run["wall"]
-        if not w["interior"]:
-            return []
-        out = []
-        for ar in self.areas:
-            ax0, ax1, az0, az1 = ar["rect"]
-            if w["axis"] == "x":
-                side = az1 if self.facing((0, 0, 1)) else az0
-                if abs(side - w["at"]) <= 3 and min(ax1, run["a1"]) - max(ax0, run["a0"]) > 2:
-                    out.append(ar["rect"])
-            else:
-                side = ax1 if self.facing((1, 0, 0)) else ax0
-                if abs(side - w["at"]) <= 3 and min(az1, run["a1"]) - max(az0, run["a0"]) > 2:
-                    out.append(ar["rect"])
-        return out
 
     # ---- lighting
     def sunlit(self, p):
@@ -310,7 +330,7 @@ class Room:
     def occlusion(self, p):
         x, z = p[0], p[2]
         d = 99.0
-        for run in self._runs_cache:
+        for run in self._floor_runs:
             x0, x1, z0, z1 = run["box"]
             dx = max(x0 - x, 0, x - x1)
             dz = max(z0 - z, 0, z - z1)
@@ -418,7 +438,8 @@ class Room:
                 os.remove(os.path.join(art_dir, f))
         self.layout()
         self._runs_cache = self.wall_runs()
-        self._sun_walls = [(r["box"][0], r["box"][1], 0, r["wall"]["h"], r["box"][2], r["box"][3]) for r in self._runs_cache if r["wall"]["interior"]]
+        self._floor_runs = self.wall_runs(with_lintels=False)
+        self._sun_walls = [(r["box"][0], r["box"][1], r["y0"], r["wall"]["h"], r["box"][2], r["box"][3]) for r in self._runs_cache if r["wall"]["interior"]]
         res_dir = res_dir or "res://" + os.path.relpath(art_dir, ROOT).replace(os.sep, "/")
         bg, ident, lit = self.render(self.shell_faces())
         bg = edges(bg, ident, 0.88)
@@ -429,10 +450,6 @@ class Room:
         canvas[m] = bg[m]
         save(canvas, os.path.join(art_dir, "background.png"))
         save(sunlight_layer(lit, self.light_strength), os.path.join(art_dir, "sunlight.png"))
-        sx_axis = np.array(self.scr((1, 0, 0))) - np.array(self.scr((0, 0, 0)))
-        sz_axis = np.array(self.scr((0, 0, 1))) - np.array(self.scr((0, 0, 0)))
-        slope_x = sx_axis[1] / sx_axis[0]
-        slope_z = sz_axis[1] / sz_axis[0] if abs(sz_axis[0]) > 1e-6 else 0.0
 
         nodes = []
         # walls: one picture per stretch between doorways
@@ -448,8 +465,7 @@ class Room:
             a, b = self.scr(pa), self.scr(pb)
             if a[0] > b[0]:
                 a, b = b, a
-            nodes.append(dict(name=name, wall=True, anchor=(sx0, sy0), base=((a[0] - sx0, a[1] - sy0), (b[0] - sx0, b[1] - sy0)),
-                              behind=self.run_behind(run), see_through=run["wall"]["see_through"] and run["wall"]["h"] > 20))
+            nodes.append(dict(name=name, wall=True, anchor=(sx0, sy0), base=((a[0] - sx0, a[1] - sy0), (b[0] - sx0, b[1] - sy0))))
         for name, prop in self.props.items():
             col, idp, _ = self.render(prop["faces"], floor_light=False)
             if col[:, :, 3].max() == 0:
@@ -462,9 +478,7 @@ class Room:
             anchor = max(corners, key=lambda c: c[1])
             anchor = (round(anchor[0]), round(anchor[1]))
             poly = [(c[0] - anchor[0], c[1] - anchor[1]) for c in corners]
-            tall = max(max(f.o[1], (f.o + f.V)[1], (f.o + f.U)[1]) for f in prop["faces"]) > 26
-            nodes.append(dict(name=name, anchor=anchor, offset=(sx0 - anchor[0], sy0 - anchor[1]), poly=poly, days=prop["days"], solid=True,
-                              slope=0.0, see_through=tall))
+            nodes.append(dict(name=name, anchor=anchor, offset=(sx0 - anchor[0], sy0 - anchor[1]), poly=poly, days=prop["days"], solid=True))
         for name, ov in self.overlays.items():
             col, idp, _ = self.render(ov["faces"], floor_light=False)
             if col[:, :, 3].max() == 0:
@@ -472,14 +486,12 @@ class Room:
             col = edges(col, idp, 0.9)
             sprite, (sx0, sy0) = crop(col)
             save(sprite, os.path.join(art_dir, f"{name}.png"))
-            # stand the picture on the floor below it, so it leans with its wall
+            # sorted by the floor below the picture (just in front of its wall), so it draws over the wall
             f0 = ov["faces"][0]
             c = f0.o + f0.U / 2 + f0.V / 2
-            along_x = abs(f0.normal[2]) > 0.5
             gx, gy = self.scr((c[0], 0, c[2]))
-            anchor = (gx, gy + 1.0)
-            nodes.append(dict(name=name, anchor=anchor, offset=(sx0 - gx, sy0 - gy - 1.0), poly=None, days=ov["days"], solid=False, overlay=True,
-                              visible=ov["visible"], slope=slope_x if along_x else slope_z, see_through=False))
+            nodes.append(dict(name=name, anchor=(gx, gy + 1.0), offset=(sx0 - gx, sy0 - gy - 1.0), poly=None, days=ov["days"], solid=False, overlay=True,
+                              visible=ov["visible"]))
         for name, bb in self.billboards.items():
             img = bb["image"]
             save(img, os.path.join(art_dir, f"{name}.png"))
@@ -491,8 +503,7 @@ class Room:
                 x0, x1, z0, z1 = bb["footprint"]
                 corners = [self.scr((x, 0, z)) for (x, z) in ((x0, z0), (x1, z0), (x1, z1), (x0, z1))]
                 poly = [(c[0] - anchor[0], c[1] - anchor[1]) for c in corners]
-            nodes.append(dict(name=name, anchor=anchor, offset=(-(w // 2), -h), poly=poly, days=bb["days"], solid=poly is not None,
-                              slope=0.0, see_through=h > 34))
+            nodes.append(dict(name=name, anchor=anchor, offset=(-(w // 2), -h), poly=poly, days=bb["days"], solid=poly is not None))
         write_scene(self, nodes, scene_path, script_path, res_dir, extra or {})
         return nodes
 
@@ -580,7 +591,7 @@ def write_scene(room, nodes, scene_path, script_path, res_dir, extra):
         ("Script", "res://scripts/exit_area.gd", "5_exit"),
         ("Script", "res://scripts/surface_area.gd", "6_surface"),
         ("Script", "res://scripts/day_only.gd", "7_days"),
-        ("Script", "res://scripts/parallax_wall.gd", "8_wall"),
+        ("Script", "res://scripts/wall.gd", "8_wall"),
     ]
     for i, n in enumerate(nodes):
         ext.append(("Texture2D", f"{res_dir}/{n['name']}.png", f"{10 + i}_{n['name']}"))
@@ -591,24 +602,16 @@ def write_scene(room, nodes, scene_path, script_path, res_dir, extra):
     L += [f"; Generated by tools/placeholder_art ({room.name}). Edit the generator, not this file.",
           f'[node name="{room.name}" type="Node2D"]', "y_sort_enabled = true", 'script = ExtResource("1_script")',
           f"room_size = Vector2i({room.size[0]}, {room.size[1]})",
-          f"room_yaw_degrees = {math.degrees(room.yaw):.1f}", f"depth_scale = {room.depth_scale:.4f}",
-          f"floor_origin = Vector2({room.offset[0]:.2f}, {room.offset[1]:.2f})", f"depth_strength = {room.depth_strength}"]
+          f"room_yaw_degrees = {math.degrees(room.yaw):.1f}", f"depth_scale = {room.depth_scale:.4f}"]
     for k, v in extra.items():
         L.append(f"{k} = {v}")
     L += ["", '[node name="Background" type="Sprite2D" parent="."]', "z_index = -10", 'texture = ExtResource("2_bg")', "centered = false", ""]
-    def rects(rs):
-        return "Array[Rect2]([" + ", ".join(f"Rect2({r[0]}, {r[2]}, {r[1] - r[0]}, {r[3] - r[2]})" for r in rs) + "])"
-
     for i, n in enumerate(nodes):
         if n.get("wall"):
             (ax, ay), (bx, by) = n["base"]
             L += [f'[node name="{n["name"]}" type="Node2D" parent="."]', f"position = Vector2({n['anchor'][0]}, {n['anchor'][1]})",
                   'script = ExtResource("8_wall")', f'texture = ExtResource("{10 + i}_{n["name"]}")',
-                  f"base_from = Vector2({ax:.2f}, {ay:.2f})", f"base_to = Vector2({bx:.2f}, {by:.2f})",
-                  f"see_through = {'true' if n['see_through'] else 'false'}"]
-            if n["behind"]:
-                L.append(f"behind = {rects(n['behind'])}")
-            L.append("")
+                  f"base_from = Vector2({ax:.2f}, {ay:.2f})", f"base_to = Vector2({bx:.2f}, {by:.2f})", ""]
             continue
         L += [f'[node name="{n["name"]}" type="Sprite2D" parent="."]', f"position = Vector2({n['anchor'][0]:.2f}, {n['anchor'][1]:.2f})",
               f'texture = ExtResource("{10 + i}_{n["name"]}")', "centered = false", f"offset = Vector2({n['offset'][0]:.2f}, {n['offset'][1]:.2f})"]
@@ -616,14 +619,13 @@ def write_scene(room, nodes, scene_path, script_path, res_dir, extra):
             L.append("visible = false")
         if n["days"]:
             L += ['script = ExtResource("7_days")', f"days = Array[int]({list(n['days'])})"]
-        L += [f"metadata/depth_slope = {n.get('slope', 0.0):.4f}", f"metadata/see_through = {'true' if n.get('see_through') else 'false'}"]
         L.append("")
         if n["poly"]:
             L += [f'[node name="Footprint" type="StaticBody2D" parent="{n["name"]}"]', "",
                   f'[node name="Shape" type="CollisionPolygon2D" parent="{n["name"]}/Footprint"]', f"polygon = {vecs(n['poly'])}", ""]
     # walls: the footprint of every stretch of wall
     L += ['[node name="Walls" type="StaticBody2D" parent="."]', ""]
-    for k, run in enumerate(room.wall_runs()):
+    for k, run in enumerate(room.wall_runs(with_lintels=False)):
         x0, x1, z0, z1 = run["box"]
         L += [f'[node name="Wall{k}" type="CollisionPolygon2D" parent="Walls"]', f"polygon = {vecs(floor_poly((x0, x1, z0, z1)))}", ""]
     # areas and markers

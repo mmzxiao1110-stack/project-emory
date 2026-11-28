@@ -9,8 +9,8 @@ Nothing is "wrong", it's just not quite how it was. Most players won't notice.
 **At home**
 - The clock in the hall hangs a little further to the right.
 - Mom's plant has moved from the piano room to the corner of the living room.
-- Looking at things: the study door ("I can't remember what's in there"), the dead-end hallway
-  now mentions the empty vase.
+- Looking at things: the study door ("I can't remember what's in there"), the end of the hall
+  ("Why would a hallway just stop?").
 - One of the kitchen chairs is turned sideways.
 - Looking at things: the family photo "was summer", Daddy "is smiling" in the bedroom photo,
   the Monet's flowers "move if I squint", there are two birds on the fence instead of one.
@@ -59,8 +59,8 @@ Nothing is "wrong", it's just not quite how it was. Most players won't notice.
 
 - Furniture and wall changes: `days` on the props/overlays in `tools/placeholder_art/rooms.py`.
 - The house itself never changes, but it doesn't make sense either: the stairs come down into the
-  kitchen, the front door is only reachable through the living room and piano room, the study
-  has no door that opens, and the long hallway is a dead end.
+  kitchen, the front door is only reachable through the living room and piano room, the hall
+  has a locked door to Daddy's study that doesn't lead anywhere, and the hall just stops.
 - The street: `data/street_layouts.json` (one layout per day; day 3 has `loop`, `frozen_birds`,
   `flying_birds`, `still_water` and a negative `clouds_speed`), made by `layouts()` in
   `tools/placeholder_art/street.py`.
