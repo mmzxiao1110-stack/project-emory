@@ -11,6 +11,10 @@ global uniform vec2 room_depth_size;
 global uniform float room_floor_y;
 
 // cos/sin of the camera's 40 degree tilt
+// the person's normal map (Pixel Art Lighter's Create Normal), so lamps light them properly
+uniform sampler2D normal_sheet : filter_nearest;
+uniform bool has_normal = false;
+
 const float COT = 1.19175;
 const float TAN = 0.83910;
 
@@ -35,6 +39,9 @@ void fragment() {
 				discard;
 			}
 		}
+	}
+	if (has_normal) {
+		NORMAL_MAP = texture(normal_sheet, UV).rgb;
 	}
 	COLOR = c;
 }

@@ -534,49 +534,32 @@ class Room:
         out[..., 3] = np.where(buf["alpha"], 255, 0)
         return out
 
-    def lamp_layer(self, buf, blockers):
-        """Lamplight for the evening: warm pools around each lamp, banded, with shadows."""
+    def lamp_maps(self, buf, blockers, falloff=1.0):
+        """One light map per lamp: how far its light reaches, stopped by walls and furniture,
+        in Pixel-Art-Lighter-style dithered bands. Light only (white = full), no art."""
         H_, W_ = buf["depth"].shape
-        out = np.zeros((H_, W_, 4))
-        if not self.lights:
-            return out
         idx = np.nonzero(buf["alpha"])
         P = buf["pos"][idx]
-        N = buf["nrm"][idx]
-        self._lamp_masks = []
-        total = np.zeros((len(P), 3))
-        level = np.zeros(len(P))
+        yy, xx = np.mgrid[0:H_, 0:W_]
+        maps = []
         for lt in self.lights:
             V = lt["p"][None, :] - P
             d = np.linalg.norm(V, axis=1) + 1e-6
-            Ld = V / d[:, None]
-            fall = np.clip(1 - d / lt["r"], 0, 1) ** 1.6
-            ndl = np.clip(np.sum(N * Ld, axis=1), 0, 1)
-            inten = fall * (0.3 + 0.7 * ndl) * lt["k"]
-            cand = np.nonzero(inten > 0.02)[0]
+            r = lt["r"] * falloff
+            fall = np.clip(1 - d / r, 0, 1) ** 1.4
+            cand = np.nonzero(fall > 0.01)[0]
             if len(cand):
                 boxes = [b for b in blockers if not (b[0] - 1 <= lt["p"][0] <= b[1] + 1 and b[2] - 1 <= lt["p"][1] <= b[3] + 1 and b[4] - 1 <= lt["p"][2] <= b[5] + 1)]
-                blocked = self._boxes_block(P[cand], Ld[cand], boxes, max_t=d[cand] - 1.0)
-                inten[cand[blocked]] *= 0.15
-            level += inten
-            total += inten[:, None] * lt["color"][None, :]
-            vis = np.zeros((H_, W_))
-            ok = np.ones(len(P))
-            if len(cand):
-                ok[cand[blocked]] = 0.15
-            vis[idx] = ok * (fall > 0)
-            self._lamp_masks.append(vis)
-        img = np.zeros((H_, W_))
-        img[idx] = level
-        col = np.zeros((H_, W_, 3))
-        col[idx] = total / np.maximum(level, 1e-6)[:, None]
-        # quantise into bands with ordered dithering between them (the pixel-art look)
-        yy, xx = np.mgrid[0:H_, 0:W_]
-        q = np.floor(np.clip(img, 0, 1.2) * 4 + B4[yy % 4, xx % 4] - 0.5) / 4
-        q = np.clip(q, 0, 1.2)
-        out[..., :3] = np.clip(col * (q * self.lamp_strength * buf["alpha"])[..., None], 0, 255)
-        out[..., 3] = 255
-        return out
+                blocked = self._boxes_block(P[cand], (V / d[:, None])[cand], boxes, max_t=d[cand] - 1.0)
+                fall[cand[blocked]] *= 0.12
+            img = np.zeros((H_, W_))
+            img[idx] = fall
+            q = np.clip(np.floor(img * 4 + B4[yy % 4, xx % 4] - 0.5) / 4, 0, 1)
+            out = np.zeros((H_, W_, 4))
+            out[..., :3] = (q * 255)[..., None]
+            out[..., 3] = 255
+            maps.append(out)
+        return maps
 
     # ---- output
     def variants(self):
@@ -640,20 +623,10 @@ class Room:
             save(encode_depth(buf), os.path.join(art_dir, f"depth_d{day}.png"))
             # light maps: only light, never art (Godot's 2D lights use them; see room_picture.gd)
             save(self.sun_layer(buf, blockers), os.path.join(art_dir, f"light_sun_d{day}.png"))
-            save(self.lamp_layer(buf, blockers), os.path.join(art_dir, f"light_lamps_d{day}.png"))
-            # for the Pixel Lighter pass (tools/pixel_lighter): albedo, screen-space normals, lamps
-            aux = os.path.join(ROOT, "build", "lighting", self.name)
-            os.makedirs(aux, exist_ok=True)
-            save(canvas, os.path.join(aux, f"albedo_d{day}.png"))
-            save(self.normal_map(buf), os.path.join(aux, f"normal_d{day}.png"))
-            for i, m in enumerate(getattr(self, "_lamp_masks", [])):
-                mm = np.zeros(m.shape + (4,))
-                mm[..., :3] = (m * 255)[..., None]
-                mm[..., 3] = 255
-                save(mm, os.path.join(aux, f"reach_{i}_d{day}.png"))
-            json.dump([dict(x=self.scr(lt["p"])[0], y=self.scr(lt["p"])[1], height=float(lt["p"][1]), radius=lt["r"],
-                            color="#%02x%02x%02x" % tuple(int(v) for v in lt["color"]), strength=lt["k"]) for lt in self.lights],
-                      open(os.path.join(aux, "lights.json"), "w"), indent=1)
+            for k, m in enumerate(self.lamp_maps(buf, blockers, LIGHTING["falloff"])):
+                save(m, os.path.join(art_dir, f"light_lamp{k}_d{day}.png"))
+            # the room's normal map, next to it (the picture itself stays plain art)
+            save(self.normal_map(buf), os.path.join(art_dir, f"background_d{day}_n.png"))
 
         nodes = []
         for name, prop in self.props.items():
@@ -719,6 +692,8 @@ def object_outline(col, buf):
 
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
+# Pixel Art Lighter settings for the lamps (tools/pixel_lighter/settings.json)
+LIGHTING = json.load(open(os.path.join(ROOT, "tools", "pixel_lighter", "settings.json")))
 
 
 def _ray_hits_box(p, d, b):
@@ -817,8 +792,17 @@ def write_scene(room, nodes, pictures, variants, scene_path, script_path, res_di
           'script = ExtResource("2_picture")', f'folder = "{res_dir}"', f"variants = {variants}", ""]
     # the lights: Godot 2D lights shaped by the light maps, over the art (which they don't change)
     cx, cy = room.size[0] / 2, room.size[1] / 2
-    L += ['[node name="Sunlight" type="PointLight2D" parent="."]', f"position = Vector2({cx}, {cy})", "energy = 1.0", ""]
-    L += ['[node name="Lamplight" type="PointLight2D" parent="."]', f"position = Vector2({cx}, {cy})", "energy = 1.0", "visible = false", ""]
+    L += ['[node name="Sunlight" type="PointLight2D" parent="."]', f"position = Vector2({cx}, {cy})", "energy = 1.0",
+          f"height = {LIGHTING['sun_height']}", ""]
+    # each lamp: a Godot light at the lamp, with Pixel Art Lighter's Brightness and Height, its
+    # reach (light_lamp<i>) centred on the room so it lines up
+    L += ['[node name="Lamplight" type="Node2D" parent="."]', "visible = false", ""]
+    for k, lt in enumerate(room.lights):
+        lx, ly = room.scr(lt["p"])
+        col = lt["color"] / 255.0
+        L += [f'[node name="Lamp{k}" type="PointLight2D" parent="Lamplight"]', f"position = Vector2({lx:.1f}, {ly:.1f})",
+              f"offset = Vector2({cx - lx:.1f}, {cy - ly:.1f})", f"color = Color({col[0]:.3f}, {col[1]:.3f}, {col[2]:.3f}, 1)",
+              f"energy = {LIGHTING['brightness'] * lt['k']:.2f}", f"height = {LIGHTING['height']}", ""]
     for i, pic in enumerate(pictures):
         L += [f'[node name="{pic["name"]}" type="Sprite2D" parent="."]', "z_index = -8", f"position = Vector2({pic['pos'][0]}, {pic['pos'][1]})",
               f'texture = ExtResource("{10 + i}_{pic["name"]}")', "centered = false", "visible = false", ""]

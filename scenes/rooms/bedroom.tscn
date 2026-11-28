@@ -31,11 +31,17 @@ variants = 1
 [node name="Sunlight" type="PointLight2D" parent="."]
 position = Vector2(103.5, 73.5)
 energy = 1.0
+height = 120
 
-[node name="Lamplight" type="PointLight2D" parent="."]
-position = Vector2(103.5, 73.5)
-energy = 1.0
+[node name="Lamplight" type="Node2D" parent="."]
 visible = false
+
+[node name="Lamp0" type="PointLight2D" parent="Lamplight"]
+position = Vector2(35.6, 51.8)
+offset = Vector2(67.9, 21.7)
+color = Color(1.000, 0.831, 0.604, 1)
+energy = 1.60
+height = 24
 
 [node name="kid_painting_garden" type="Sprite2D" parent="."]
 z_index = -8

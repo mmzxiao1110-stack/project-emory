@@ -76,20 +76,22 @@ the room changes between days) with a depth map beside it, so walls and furnitur
 exactly where they stand in front of them (`shaders/occlusion.gdshader`). The pictures have **no
 lighting in them**, so you can redraw them freely (keep the size).
 
-**Lighting** is separate from the art: each room has two Godot 2D lights, `Sunlight` (daytime,
-through the windows) and `Lamplight` (evening), shaped by light maps (`light_sun_d1.png`,
-`light_lamps_d1.png`: light only, no art). They light everything drawn under them, people
-included, and the evening tint is the darkness between the lamps. To redo the lights after
-changing a room:
+**Lighting** is done live by Godot's 2D lights, the way Moonfell's
+[Pixel Art Lighter](https://www.moonfell-rpg.com/pixel-lighter) does it: your art + a normal map
++ point lights. Your sprites are never changed.
 
-```
-python tools/placeholder_art/rooms.py         # rooms, depth maps, window light, lamp positions
-node tools/pixel_lighter/light_rooms.js       # lights each lamp with Moonfell's Pixel Art Lighter
-python tools/pixel_lighter/combine.py         # turns them into the light_lamps_d*.png light maps
-```
+- **Normal maps** sit next to each sprite as `<name>_n.png` (rooms: `background_d1_n.png`,
+  people: `spr_<name>_n.png`). For a new sprite, open Pixel Art Lighter, Albedo > Browse your
+  sprite, Normal > Create > Apply, Normal > Export, and save it as `<name>_n.png`. Or run
+  `node tools/pixel_lighter/make_normals.js path/to/sprite.png` to do it automatically. A sprite
+  without a normal map is still lit, just flat.
+- **Lamps** are `PointLight2D` nodes (`Lamplight/Lamp0`, `Lamp1`... in each room scene) with Pixel
+  Art Lighter's Brightness and Height from `tools/pixel_lighter/settings.json`. The evening
+  darkness there is the tool's Ambient. Each lamp's reach is a light map
+  (`light_lamp0_d1.png`...: light only, no art) so it doesn't shine through walls.
+- **Window light** is the `Sunlight` node, shaped by `light_sun_d1.png`, on in the daytime.
 
-You can also paint a light map yourself (white = full light, black = none), or turn a light's
-`energy` up or down on its node in the room scene.
+After changing `settings.json` or a room, run `python tools/placeholder_art/rooms.py`.
 
 The ground floor (`downstairs()` in `rooms.py`) is a whole house plan: walls are listed with
 `wall_x` / `wall_z` (with doorways), doors with `door_leaf`, lamps with `light`. Its docstring

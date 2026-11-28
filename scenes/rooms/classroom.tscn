@@ -28,11 +28,38 @@ variants = 3
 [node name="Sunlight" type="PointLight2D" parent="."]
 position = Vector2(141.5, 99.0)
 energy = 1.0
+height = 120
 
-[node name="Lamplight" type="PointLight2D" parent="."]
-position = Vector2(141.5, 99.0)
-energy = 1.0
+[node name="Lamplight" type="Node2D" parent="."]
 visible = false
+
+[node name="Lamp0" type="PointLight2D" parent="Lamplight"]
+position = Vector2(103.0, 55.0)
+offset = Vector2(38.5, 44.0)
+color = Color(0.965, 0.949, 0.894, 1)
+energy = 1.12
+height = 24
+
+[node name="Lamp1" type="PointLight2D" parent="Lamplight"]
+position = Vector2(187.6, 74.8)
+offset = Vector2(-46.1, 24.2)
+color = Color(0.965, 0.949, 0.894, 1)
+energy = 1.12
+height = 24
+
+[node name="Lamp2" type="PointLight2D" parent="Lamplight"]
+position = Vector2(82.5, 91.3)
+offset = Vector2(59.0, 7.7)
+color = Color(0.965, 0.949, 0.894, 1)
+energy = 1.12
+height = 24
+
+[node name="Lamp3" type="PointLight2D" parent="Lamplight"]
+position = Vector2(167.0, 111.1)
+offset = Vector2(-25.5, -12.1)
+color = Color(0.965, 0.949, 0.894, 1)
+energy = 1.12
+height = 24
 
 [node name="teacher_desk" type="Node2D" parent="."]
 position = Vector2(159, 115)

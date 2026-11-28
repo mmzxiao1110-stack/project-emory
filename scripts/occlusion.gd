@@ -5,14 +5,22 @@ extends RefCounted
 
 const SHADER := preload("res://shaders/occlusion.gdshader")
 
-static var _material: ShaderMaterial
+static var _materials := {}
 
 
-static func material() -> ShaderMaterial:
-	if _material == null:
-		_material = ShaderMaterial.new()
-		_material.shader = SHADER
-	return _material
+## The material for a person drawn from `sheet` (an Aseprite JSON). If the sheet has a normal
+## map next to it (spr_<name>_n.png, from Pixel Art Lighter), the lamps light them with it.
+static func material(sheet := "") -> ShaderMaterial:
+	if _materials.has(sheet):
+		return _materials[sheet]
+	var m := ShaderMaterial.new()
+	m.shader = SHADER
+	var normal_path := sheet.get_basename() + "_n.png"
+	if sheet != "" and ResourceLoader.exists(normal_path):
+		m.set_shader_parameter("normal_sheet", load(normal_path))
+		m.set_shader_parameter("has_normal", true)
+	_materials[sheet] = m
+	return m
 
 
 ## Called by the room picture: depth is the room's depth map, floor_y the screen height of
