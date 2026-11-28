@@ -33,7 +33,7 @@ resolution, on top of the pixel game. That's reserved for the 3D jumpscares and 
 assets/sprites/<character>/   Aseprite files and their sprite sheet exports
 scenes/main.tscn              The game's root: pixel screen + full-resolution overlay
 scenes/characters/            Characters (claire.tscn is the player)
-scenes/rooms/                 Rooms (test_room.tscn is a placeholder bedroom)
+scenes/rooms/                 Rooms (test_room_angled.tscn is the placeholder bedroom)
 assets/rooms/<room>/          Room art: background, furniture sprites, light layers
 tools/placeholder_art/        Scripts that generated the placeholder art (not needed to play)
 scripts/                      GDScript code
@@ -55,23 +55,26 @@ Tag names must follow `action_direction` in lowercase, for example:
 
 ## How a room is put together
 
-`scenes/rooms/test_room.tscn` shows the pattern for every room:
+`scenes/rooms/test_room_angled.tscn` shows the pattern for every room:
 
 - **Background:** one picture with the walls, floor, window and anything flat, including shadows
   that never move (under furniture, in corners).
-- **Furniture:** separate sprites, so Claire can walk behind them. Each has a **footprint**,
-  the floor area it blocks (shown in blue in the editor).
+- **Furniture:** separate sprites, so Claire can walk behind them. Each one's position is the
+  front corner of the floor it stands on, and its **Footprint** collision shape covers that floor.
 - **Light:** an extra picture drawn on top of everything with **Add** blending, like the sunlight
   patch. Anything that walks into it, including Claire, gets lit.
-- **Walls:** a list of rectangles on the room node that Claire can't walk into.
+- **Walls:** collision shapes under the **Walls** node, slanted to match the room's angle, with a
+  gap at the doorway.
 
-## Test: the room turned 20°
+## The room angle
 
-`scenes/main_angled.tscn` is a test of the bedroom turned about 20°, so the walls run
-diagonally and walking follows the room's floor (up heads toward the back wall at an angle).
-Open that scene and press **F6** (Run Current Scene) to try it; **F5** still runs the
-straight room. The angle comes from two settings on Claire, under **Room angle**:
-`room_yaw_degrees` (20) and `depth_scale` (0.643). At 0 and 1 she walks straight.
+The bedroom is turned about 20°, so the walls run diagonally and walking follows the room's
+floor: up heads toward the back wall at an angle. The angle comes from two settings on Claire,
+under **Room angle**: `room_yaw_degrees` (20) and `depth_scale` (0.643). At 0 and 1 she walks
+straight, for rooms drawn straight on.
+
+The earlier straight-on version of the room is kept in `scenes/main_straight.tscn`. Open it and
+press **F6** (Run Current Scene) to compare.
 
 ## Drawing for the angled view
 

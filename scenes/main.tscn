@@ -1,7 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://scripts/main.gd" id="1_main"]
-[ext_resource type="PackedScene" path="res://scenes/rooms/test_room.tscn" id="2_room"]
+[ext_resource type="PackedScene" path="res://scenes/rooms/test_room_angled.tscn" id="2_room"]
 [ext_resource type="PackedScene" path="res://scenes/characters/claire.tscn" id="3_claire"]
 [ext_resource type="Script" path="res://scripts/follow_camera.gd" id="4_camera"]
 
@@ -38,15 +38,17 @@ canvas_item_default_texture_filter = 0
 size = Vector2i(240, 135)
 render_target_update_mode = 4
 
-[node name="TestRoom" parent="GameView/GameViewport" instance=ExtResource("2_room")]
+[node name="Room" parent="GameView/GameViewport" instance=ExtResource("2_room")]
 
-[node name="Claire" parent="GameView/GameViewport/TestRoom" instance=ExtResource("3_claire")]
-position = Vector2(120, 100)
+[node name="Claire" parent="GameView/GameViewport/Room" instance=ExtResource("3_claire")]
+position = Vector2(114, 96)
+room_yaw_degrees = 20.0
+depth_scale = 0.643
 
 [node name="Camera" type="Camera2D" parent="GameView/GameViewport" node_paths=PackedStringArray("target", "room")]
 script = ExtResource("4_camera")
-target = NodePath("../TestRoom/Claire")
-room = NodePath("../TestRoom")
+target = NodePath("../Room/Claire")
+room = NodePath("../Room")
 
 [node name="Overlay" type="CanvasLayer" parent="."]
 layer = 10
