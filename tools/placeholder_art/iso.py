@@ -122,7 +122,7 @@ class Room:
         self.spots = []           # dict(kind, name, rect/x,z, extra)
         self.wall_faces = []      # extra faces drawn into the background (rugs, wall cabinets)
         self.shadow_boxes = []    # boxes that block sunlight and darken the floor around them
-        self.light_strength = 0.42
+        self.light_strength = 0.8
         self.side_h = H           # height of the visible side wall (lower for a garden fence)
         self.walls = []           # explicit walls (see wall_x / wall_z); empty = the classic box shell
         self.door_h = 34          # height of doorways in full walls (the wall continues above them)
@@ -153,10 +153,12 @@ class Room:
         self.floors.append((x0, x1, z0, z1, tex, surface))
         self.spots.append(dict(kind="surface", name=surface, rect=(x0, x1, z0, z1)))
 
-    def wall_x(self, z, x0, x1, tex=None, h=None, gaps=(), thick=(1.5, 1.5), interior=True):
+    def wall_x(self, z, x0, x1, tex=None, h=None, gaps=(), thick=(1.5, 1.5), interior=True, open_top=False):
         """A wall running along x at depth z (from x0 to x1), with doorways [(a, b)].
-        thick = (toward the back, toward the viewer). tex: texture of its faces (None = dark ledge)."""
-        self.walls.append(dict(axis="x", at=z, a0=x0, a1=x1, tex=tex, h=h or self.H, gaps=list(gaps), thick=thick, interior=interior))
+        thick = (toward the back, toward the viewer). tex: texture of its faces (None = dark ledge).
+        open_top: the openings go all the way up (no beam over them), like an open-plan arch."""
+        self.walls.append(dict(axis="x", at=z, a0=x0, a1=x1, tex=tex, h=h or self.H, gaps=list(gaps), thick=thick, interior=interior,
+                               open_top=open_top))
 
     def wall_z(self, x, z0, z1, tex=None, h=None, gaps=(), thick=(1.5, 1.5), interior=True):
         """A wall running along z (toward the viewer) at x, from z0 to z1, with doorways [(a, b)]."""
@@ -250,7 +252,7 @@ class Room:
                     continue
                 bx = (a, b, lo, hi) if w["axis"] == "x" else (lo, hi, a, b)
                 runs.append(dict(wall=w, box=bx, a0=a, a1=b, y0=0))
-            if with_lintels and w["tex"] is not None and w["h"] > self.door_h + 4:
+            if with_lintels and w["tex"] is not None and w["h"] > self.door_h + 4 and not w.get("open_top"):
                 for (a, b) in w["gaps"]:
                     bx = (a, b, lo, hi) if w["axis"] == "x" else (lo, hi, a, b)
                     runs.append(dict(wall=w, box=bx, a0=a, a1=b, y0=self.door_h))

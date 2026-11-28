@@ -46,9 +46,9 @@ const URL = 'https://www.moonfell-rpg.com/pixel-lighter?v=cd8f56af83f8';
       for (let i = 0; i < lights.length; i++) {
         const L = lights[i];
         await set('light-color', L.color);
-        await set('falloff', Math.round(L.radius * 0.75));
+        await set('falloff', Math.round(L.radius * 0.9));
         await set('height', Math.round(L.height * 0.6));
-        await set('power', (1.2 * L.strength).toFixed(1));
+        await set('power', (1.8 * L.strength).toFixed(1));
         const r = await page.evaluate(() => { const c = document.getElementById('canvas'); const b = c.getBoundingClientRect(); return [c.width, c.height, b.x, b.y, b.width, b.height]; });
         await page.mouse.move(r[2] + (L.x + 0.5) * r[4] / r[0], r[3] + (L.y + 0.5) * r[5] / r[1]);
         await page.waitForTimeout(250);
