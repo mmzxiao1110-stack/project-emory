@@ -279,9 +279,9 @@ def project(p, camx):
     return F * (x - camx) / z, -F * (y - EYE) / z
 
 
-def render(faces, camx, w, h, ax, ay):
-    """Render with the front-centre-bottom point (0, 0, DS) at canvas (ax, ay)."""
-    axr, ayr = -F * camx / DS, F * EYE / DS
+def render(faces, camx, w, h, ax, ay, ds=DS):
+    """Render with the front-centre-bottom point (0, 0, ds) at canvas (ax, ay)."""
+    axr, ayr = -F * camx / ds, F * EYE / ds
     img = np.zeros((h, w, 4))
     depth = np.full((h, w), np.inf)
     cam = np.array([camx, EYE, 0.0])
@@ -331,14 +331,16 @@ def render(faces, camx, w, h, ax, ay):
     return img.astype(np.uint8)
 
 
-def main():
-    faces = school_faces()
-    sxs = list(range(SX_MIN, SX_MAX + 1, SX_STEP))
+def write_sheet(name, faces, ds, sx_min, sx_max, sx_step, path_from, path_to, path_half_width, cols=COLS):
+    """Renders the faces from every viewpoint and saves <name>.png (a grid of frames) and
+    <name>.json. ds: distance to the front wall (its bottom middle, x = 0, is the anchor);
+    sx: where that anchor is on screen, relative to the middle."""
+    sxs = list(range(sx_min, sx_max + 1, sx_step))
     # find a canvas big enough for every frame
     lo_x, hi_x, lo_y, hi_y = 1e9, -1e9, 1e9, -1e9
     for sx in sxs:
-        camx = -sx * DS / F
-        axr, ayr = -F * camx / DS, F * EYE / DS
+        camx = -sx * ds / F
+        axr, ayr = -F * camx / ds, F * EYE / ds
         for face in faces:
             for c in face.corners():
                 px, py = project(c, camx)
@@ -346,22 +348,26 @@ def main():
                 lo_y, hi_y = min(lo_y, py - ayr), max(hi_y, py - ayr)
     ax, ay = int(math.ceil(-lo_x)) + 2, int(math.ceil(-lo_y)) + 2
     w, h = ax + int(math.ceil(hi_x)) + 3, ay + int(math.ceil(hi_y)) + 3
-    rows = int(math.ceil(len(sxs) / COLS))
-    sheet = np.zeros((rows * h, COLS * w, 4), np.uint8)
+    rows = int(math.ceil(len(sxs) / cols))
+    sheet = np.zeros((rows * h, cols * w, 4), np.uint8)
     for i, sx in enumerate(sxs):
-        img = render(faces, -sx * DS / F, w, h, ax, ay)
-        r, c = divmod(i, COLS)
+        img = render(faces, -sx * ds / F, w, h, ax, ay, ds)
+        r, c = divmod(i, cols)
         sheet[r * h:(r + 1) * h, c * w:(c + 1) * w] = img
     os.makedirs(OUT, exist_ok=True)
-    Image.fromarray(sheet).save(os.path.join(OUT, "school_3d.png"))
+    Image.fromarray(sheet).save(os.path.join(OUT, name + ".png"))
     meta = {
-        "frames": len(sxs), "cols": COLS, "rows": rows, "frame_w": w, "frame_h": h,
-        "anchor": [ax, ay], "sx_min": SX_MIN, "sx_step": SX_STEP,
-        "focal": F, "eye": EYE, "fence_distance": DC, "school_distance": DS, "horizon": HORIZON,
-        "path_from": DC, "path_to": DS - 2.9, "path_half_width": 1.1,
+        "frames": len(sxs), "cols": cols, "rows": rows, "frame_w": w, "frame_h": h,
+        "anchor": [ax, ay], "sx_min": sx_min, "sx_step": sx_step,
+        "focal": F, "eye": EYE, "fence_distance": DC, "distance": ds, "horizon": HORIZON,
+        "path_from": path_from, "path_to": path_to, "path_half_width": path_half_width,
     }
-    json.dump(meta, open(os.path.join(OUT, "school_3d.json"), "w"), indent=1)
-    print("school_3d:", len(sxs), "frames of", w, "x", h)
+    json.dump(meta, open(os.path.join(OUT, name + ".json"), "w"), indent=1)
+    print(name + ":", len(sxs), "frames of", w, "x", h)
+
+
+def main():
+    write_sheet("school_3d", school_faces(), DS, SX_MIN, SX_MAX, SX_STEP, DC, DS - 2.9, 1.1)
 
 
 if __name__ == "__main__":

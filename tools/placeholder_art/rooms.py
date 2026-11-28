@@ -114,147 +114,236 @@ def bedroom():
 
 # =========================================================================== downstairs
 def downstairs():
-    W, D, H = 300, 190, 46
-    r = Room("downstairs", W, D, H=H, yaw=-20)
-    r.margin = 8
-    wood = kit.wood_floor()
-    r.floor(0, 70, 0, 100, wood, "wood")
-    r.floor(70, 180, 0, 100, kit.with_rug(wood, (88, 162, 26, 62), "persian"), "wood")
-    r.floor(180, 300, 0, 100, kit.with_rug(wood, (196, 290, 56, 92), "persian"), "wood")
-    r.floor(0, 140, 100, 190, kit.checker("tile_a", "tile_b", 8), "tile")
-    r.floor(140, 210, 100, 190, kit.checker("white", "tile_d", 5), "tile")
-    r.floor(210, 300, 100, 190, kit.with_rug(wood, (284, 300, 132, 158), "mat"), "wood")
-    # rugs are carpet underfoot
-    r.spots.append(dict(kind="surface", name="carpet", rect=(88, 162, 26, 62)))
-    r.spots.append(dict(kind="surface", name="carpet", rect=(196, 290, 56, 92)))
+    """The ground floor. The house doesn't make much sense, on purpose:
 
-    paper = kit.wallpaper(H, "wall_g", "stripe_g", "flower", "leaf")
-    r.back_tex = kit.wall(H, paper, [
-        kit.d_frame(14, 18, 22, 14, "family"),
-        kit.d_frame(104, 22, 26, 12, "landscape"),
-        kit.d_window(140, 30, 14, 22, "curtain_y"),
-        kit.d_window(214, 34, 14, 22),
-        kit.d_frame(262, 20, 22, 14, "flowers"),
-    ])
-    r.side_tex = kit.wall(H, kit.wallpaper(H, "wall_y", "stripe_y", "flower", "leaf"), [
-        kit.d_window(28, 26, 14, 20),
-        kit.d_door(132, 24, 34),
-        kit.d_hooks(162, 20, 20),
-        kit.d_rect(126, 3, 18, 5, "cream", "cream_lo"),
-    ], along="z")
-    r.side_gaps = [(150, 172)]  # back door to the garden, in the cut-away left wall
-    r.windows = [dict(wall="back", a0=140, a1=170, y0=14, y1=36), dict(wall="back", a0=214, a1=248, y0=14, y1=36)]
-    r.sun = np.array([0.25, -0.6, 0.75])
-    r.partition(0, 100, 300, 100, gaps=[(40, 62), (226, 262)])
-    r.partition(70, 0, 70, 100, gaps=[(40, 72)])
-    r.partition(180, 0, 180, 100, gaps=[(35, 70)])
-    r.partition(140, 100, 140, 190)
-    r.partition(210, 100, 210, 190, gaps=[(118, 145)])
+        +---------------+------+-----------------+-----------+
+        | KITCHEN       | HALL | LIVING ROOM     | PIANO     |
+        | stairs come   |      |                 | ROOM      |
+        | down here     |      |                 |           |
+        +----   ----+   |      +-------+---------+           |
+        | DINING        |      | BATH  | STUDY   +---   ----+
+        |               |      |       | (no     | FOYER     |
+        +--  ---------+ |      |       |  door)  |           |
+        | MUDROOM       +------+-------+---------+      front|
+        | back       <-> HALLWAY  -> doesn't go  |      door |
+        | door            anywhere             | |           |
+        +---------------------------------------+-----------+
 
-    # hall + stairs
-    f, fp = kit.stairs(8, 92, w=26, steps=9, depth=9, rise=5.0)
-    r.prop("stairs", f, fp, shadow=False)
-    f, fp = kit.bookshelf(40, 2, w=24)
-    r.prop("bookshelf", f + box(44, 48, 34, 36, 4, 7, same(solid(hexc("e8d2b8")))), fp)   # seashell on top
-    # living room
-    f, fp = kit.tv_console(100, 3)
-    r.prop("tv", f, fp)
-    f, fp = kit.sofa(92, 70, facing="back")
-    r.prop("sofa", f, fp)
-    f, fp = kit.table(104, 40, 22, 10, h=9, top="wood_hi", legs="wood_lo")
-    r.prop("coffee_table", f, fp)
-    f, fp = kit.armchair(150, 30)
-    r.prop("armchair", f, fp)
-    f, fp = kit.table(142, 66, 10, 10, h=14, top="wood_hi", legs="wood_lo")
-    r.prop("side_table", f + box(144, 150, 14, 18, 68, 72, lambda k: solid(hexc("c9a24e") if k == "top" else hexc("9b7a34"))), fp)  # music box
-    r.billboard("floor_lamp", bb.floor_lamp(), 82, 8, footprint=(78, 86, 4, 12))
-    # piano room
-    f, fp = kit.grand_piano(214, 12)
-    r.prop("piano", f, fp)
-    f, fp = kit.piano_bench(196, 23, w=8, d=16)
-    r.prop("piano_bench", f, fp)
-    r.billboard("plant", bb.potted_plant(), 290, 10, footprint=(284, 296, 4, 14), days=[1, 3])
-    r.billboard("plant_moved", bb.potted_plant(), 172, 10, footprint=(166, 178, 4, 14), days=[2])
-    # kitchen
-    f, fp = kit.counter(4, 102, 36, sink=True)
-    r.prop("sink", f, fp)
-    f, fp = kit.counter(64, 102, 20, stove=True)
-    r.prop("stove", f, fp)
-    f, fp = kit.fridge(88, 101)
-    r.prop("fridge", f, fp)
-    f, fp = kit.counter(106, 102, 32)
-    r.prop("counter", f + box(110, 116, 18, 24, 104, 109, lambda k: solid(hexc("c4524a") if k != "top" else hexc("d9675f"))), fp)  # bread tin
-    f, fp = kit.table(40, 140, 40, 22, h=16)
-    r.prop("table", f, fp)
-    f, fp = kit.chair(46, 130, "back")
-    r.prop("chair_back_left", f, fp)
-    f, fp = kit.chair(66, 130, "back")
-    r.prop("chair_back_right", f, fp)
-    f, fp = kit.chair(46, 164, "front")
-    r.prop("chair_front_left", f, fp, days=[1, 3])
-    f, fp = kit.chair(66, 164, "front")
-    r.prop("chair_front_right", f, fp)
-    f, fp = kit.chair(46, 166, "left")
-    r.prop("chair_front_left_turned", f, fp, days=[2])   # a chair left at a slightly different angle
-    # bathroom
-    f, fp = kit.toilet(150, 102)
-    r.prop("toilet", f, fp)
-    f, fp = kit.pedestal_sink(178, 102)
-    r.prop("bath_sink", f, fp)
-    f, fp = kit.bathtub(146, 168, w=44, d=18)
-    r.prop("tub", f, fp)
-    # entry
-    f, fp = kit.table(218, 104, 14, 10, h=16, top="wood_hi", legs="wood_lo")
-    r.prop("phone_table", f + box(221, 227, 16, 19, 106, 111, lambda k: solid(hexc("26222b") if k != "top" else hexc("3a3442"))), fp)
-    f, fp = kit.drawers(268, 176, w=22, d=8, h=10, base="pine")
-    r.prop("shoe_bench", f, fp)
-    r.billboard("coat_rack", bb.coat_rack(), 292, 112, footprint=(288, 296, 108, 116))
-    r.billboard("umbrellas", bb.umbrella_stand(), 290, 124, footprint=(287, 293, 121, 127))
+    To get from the stairs to the front door you go through the hall, the living room and
+    the piano room. The study has no door you can open. The second hallway is a dead end.
+    """
+    W, D, H, T = 400, 260, 46, 5
+    r = Room("downstairs", W, D, H=H, yaw=20)
+    r.margin = 10
+    wood, dark_wood = kit.wood_floor(), kit.wood_floor("wood", "wood_lo", "wood_hi", "wood_lo", plank=5, length=28)
+    # ---- floors (and the rooms, for the walls that lower when you're behind them)
+    r.floor(0, 140, 0, 95, kit.checker("tile_a", "tile_b", 8), "tile")
+    r.floor(0, 140, 95, 170, kit.with_rug(wood, (30, 96, 108, 156), "braided"), "wood")
+    r.floor(0, 140, 170, 260, kit.linoleum(), "tile")
+    r.floor(140, 180, 0, 200, kit.with_rug(wood, (148, 172, 20, 190), "persian"), "wood")
+    r.floor(140, 310, 200, 260, kit.with_rug(wood, (150, 300, 220, 242), "persian"), "wood")
+    r.floor(180, 310, 0, 110, kit.with_rug(wood, (206, 268, 30, 64), "persian"), "wood")
+    r.floor(180, 250, 110, 200, kit.checker("white", "tile_d", 5), "tile")
+    r.floor(250, 310, 110, 200, dark_wood, "wood")
+    r.floor(310, 400, 0, 150, kit.with_rug(wood, (318, 392, 64, 108), "persian"), "wood")
+    r.floor(310, 400, 150, 260, kit.with_rug(kit.checker("tile_c", "tile_b", 10), (380, 398, 206, 234), "mat"), "tile")
+    for rect in ((148, 172, 20, 190), (150, 300, 220, 242), (206, 268, 30, 64), (318, 392, 64, 108), (30, 96, 108, 156)):
+        r.spots.append(dict(kind="surface", name="carpet", rect=rect))
+    for name, rect in (("kitchen", (0, 140, 0, 95)), ("dining", (0, 140, 95, 170)), ("mudroom", (0, 140, 170, 260)),
+                       ("hall", (140, 180, 0, 200)), ("hallway", (140, 310, 200, 260)), ("living", (180, 310, 0, 110)),
+                       ("bathroom", (180, 250, 110, 200)), ("study", (250, 310, 110, 200)), ("piano", (310, 400, 0, 150)),
+                       ("foyer", (310, 400, 150, 260))):
+        r.area(name, *rect)
 
-    # day-to-day differences on the walls
+    # ---- wallpapers
+    kitchen_p = kit.wallpaper(H, "wall_y", "stripe_y", "flower", "leaf")
+    dining_p = kit.wallpaper(H, "wall_g", "stripe_g", "flower", "leaf")
+    hall_p = kit.wallpaper(H, "wall_s", "stripe_s", "wall_s", "leaf")
+    living_p = kit.wallpaper(H)
+    piano_p = kit.wallpaper(H, "wall_b", "stripe_b", "flower", "wall_b")
+    bath_p = kit.wallpaper(H, "white", "white_lo", "tile_d", "white")
+    study_p = kit.wallpaper(H, "wall_g", "stripe_g", "wall_g", "wall_g")
+    mud_p = kit.wallpaper(H, "wall_s", "stripe_s", "stripe_s", "wall_s")
+    foyer_p = kit.wallpaper(H, "wall_y", "stripe_y", "wall_y", "leaf")
     clock = lambda hands: (lambda u, v, p: kit.d_clock(0, 0, 5, hands)[4](u, 10 - v))
-    r.overlay("clock_d1", wall_face(50, 60, 30, 40, tex=clock(True)), days=[1])
-    r.overlay("clock_d2", wall_face(54, 64, 30, 40, tex=clock(True)), days=[2])
-    r.overlay("clock_d3", wall_face(50, 60, 30, 40, tex=clock(False)), days=[3])
-    r.overlay("extra_door_d3", wall_face(116, 136, 0, 34, tex=lambda u, v, p: kit.d_door(0, 20, 34)[4](u, 34 - v)), days=[3])
 
-    # interactions
-    r.interact("stairs", 8, 36, 88, 100)
-    r.interact("bookshelf", 38, 66, 6, 18)
-    r.interact("tv", 98, 132, 12, 30)
-    r.interact("sofa", 88, 142, 82, 98)
-    r.interact("armchair", 146, 174, 46, 60)
-    r.interact("music_box", 138, 156, 60, 82)
-    r.interact("family_photo", 8, 38, 0, 10)
-    r.interact("clock", 44, 70, 0, 8)
-    r.interact("extra_door", 112, 140, 0, 8)
-    r.interact("piano", 188, 280, 6, 60)
-    r.interact("plant", 280, 300, 6, 20)
-    r.interact("sink", 4, 40, 112, 124)
-    r.interact("stove", 62, 86, 112, 124)
-    r.interact("fridge", 86, 106, 112, 124)
-    r.interact("counter", 106, 138, 112, 124)
-    r.interact("table", 36, 84, 126, 176)
-    r.interact("toilet", 146, 164, 114, 128)
-    r.interact("bath_sink", 174, 192, 110, 124)
-    r.interact("tub", 146, 192, 158, 170)
-    r.interact("phone", 214, 236, 112, 124)
-    r.interact("coats", 284, 300, 104, 128)
-    r.interact("shoes", 264, 292, 166, 178)
-    r.exit("front_door", 292, 300, 132, 156)
-    r.exit("back_door", 0, 6, 150, 172)
-    r.exit("stairs_up", 8, 36, 92, 97)
-    r.spawn("stairs", 21, 96, "down")
-    r.spawn("front_door", 282, 144, "left")
-    r.spawn("back_door", 14, 161, "right")
-    r.marker("marie_stove", 74, 120)
-    r.marker("marie_table", 76, 136)
-    r.marker("anna_table", 52, 136)
-    r.marker("claire_table", 52, 172)
-    r.marker("claire_tv", 115, 34)
-    r.marker("marie_piano", 200, 31)
-    r.marker("claire_listen", 194, 70)
-    r.marker("marie_door", 270, 140)
+    # ---- outer walls: full height at the back and on the left, low at the front and right
+    r.wall_x(0, -T, 140, kit.wall(H, kitchen_p, [kit.d_window(46, 22, 22, 18)]), thick=(T, 0), interior=False, see_through=False)
+    r.wall_x(0, 140, 180, kit.wall(H, hall_p, []), thick=(T, 0), interior=False, see_through=False)
+    r.wall_x(0, 180, 310, kit.wall(H, living_p, [kit.d_frame(184, 22, 20, 14, "family"), kit.d_window(252, 14, 14, 22)]),
+             thick=(T, 0), interior=False, see_through=False)
+    r.wall_x(0, 310, W + T, kit.wall(H, piano_p, [kit.d_window(318, 14, 14, 22, "curtain_y"), kit.d_frame(362, 22, 20, 14, "flowers")]),
+             thick=(T, 0), interior=False, see_through=False)
+    r.wall_z(0, 0, 95, kit.wall(H, kitchen_p, [kit.d_rect(40, 14, 18, 10, "cream", "cream_lo")], along="z"), thick=(T, 0), interior=False, see_through=False)
+    r.wall_z(0, 95, 170, kit.wall(H, dining_p, [kit.d_window(112, 22, 16, 20), kit.d_frame(150, 14, 22, 12, "landscape")], along="z"),
+             thick=(T, 0), interior=False, see_through=False)
+    r.wall_z(0, 170, D + T, kit.wall(H, mud_p, [kit.d_door(206, 24, 34, color="pine"), kit.d_hooks(182, 20, 20)], along="z"),
+             thick=(T, 0), interior=False, see_through=False)
+    r.wall_x(D, -T, W + T, None, h=r.ledge, thick=(0, T), interior=False, see_through=False)
+    r.wall_z(W, -T, D + T, None, h=r.ledge, gaps=[(205, 235)], thick=(0, T), interior=False, see_through=False)
+
+    # ---- inside walls (full height; each lowers while you're in the room behind it)
+    r.wall_x(95, 0, 140, kit.wall(H, dining_p, []), gaps=[(8, 86)])
+    r.wall_x(170, 0, 140, kit.wall(H, mud_p, [kit.d_rect(100, 16, 24, 10, "cream", "cream_lo")]), gaps=[(14, 40)])
+    r.wall_z(140, 0, 260, kit.wall(H, hall_p, [kit.d_frame(100, 16, 22, 14, "landscape"), kit.d_mirror(150, 14, 18, 18)], along="z"),
+             gaps=[(28, 56), (212, 240)])
+    r.wall_z(180, 0, 110, kit.wall(H, living_p, [], along="z"), gaps=[(60, 88)])
+    r.wall_z(180, 110, 200, kit.wall(H, bath_p, [kit.d_mirror(150, 14, 18, 16)], along="z"))
+    r.wall_x(110, 180, 250, kit.wall(H, bath_p, []))
+    r.wall_x(110, 250, 310, kit.wall(H, study_p, [kit.d_frame(262, 18, 20, 16, "monet")]))
+    r.wall_z(250, 110, 200, kit.wall(H, study_p, [], along="z"))
+    r.wall_x(200, 180, 310, kit.wall(H, hall_p, [kit.d_frame(228, 16, 20, 12, "landscape"),
+                                                 kit.d_door(272, 22, 34, color="wood")]), gaps=[(196, 218)])
+    r.wall_z(310, 0, 150, kit.wall(H, piano_p, [], along="z"), gaps=[(20, 50)])
+    r.wall_z(310, 150, 260, kit.wall(H, foyer_p, [kit.d_frame(170, 18, 22, 14, "family")], along="z"))
+    r.wall_x(150, 310, 400, kit.wall(H, foyer_p, [kit.d_rect(368, 16, 20, 14, "cream", "gold_lo")]), gaps=[(330, 356)])
+    r.windows = [dict(wall="back", a0=46, a1=84, y0=22, y1=46), dict(wall="back", a0=252, a1=282, y0=14, y1=40),
+                 dict(wall="back", a0=318, a1=348, y0=14, y1=40), dict(wall="left", a0=112, a1=150, y0=16, y1=40)]
+    r.sun = np.array([0.35, -0.6, 0.72])
+
+    # ---- kitchen: the stairs come down here
+    f, fp = kit.stairs(4, 62, w=24, steps=7, depth=8, rise=6.3)
+    r.prop("stairs", f, fp, shadow=False)
+    f, fp = kit.counter(40, 2, 34, sink=True)
+    r.prop("sink", f, fp)
+    f, fp = kit.counter(74, 2, 20, stove=True)
+    r.prop("stove", f, fp)
+    f, fp = kit.fridge(96, 1)
+    r.prop("fridge", f, fp)
+    f, fp = kit.counter(114, 2, 24)
+    r.prop("counter", f + box(118, 124, 18, 24, 4, 9, lambda k: solid(hexc("c4524a") if k != "top" else hexc("d9675f"))), fp)  # bread tin
+
+    # ---- dining room
+    f, fp = kit.table(40, 120, 44, 22, h=16)
+    r.prop("table", f, fp)
+    f, fp = kit.chair(46, 110, "back")
+    r.prop("chair_back_left", f, fp)
+    f, fp = kit.chair(66, 110, "back")
+    r.prop("chair_back_right", f, fp)
+    f, fp = kit.chair(46, 144, "front")
+    r.prop("chair_front_left", f, fp, days=[1, 3])
+    f, fp = kit.chair(66, 144, "front")
+    r.prop("chair_front_right", f, fp)
+    f, fp = kit.chair(46, 146, "left")
+    r.prop("chair_front_left_turned", f, fp, days=[2])   # a chair left at a slightly different angle
+    f, fp = kit.drawers(108, 98, w=28, d=10, h=20)
+    r.prop("sideboard", f + box(114, 120, 20, 27, 100, 105, lambda k: solid(hexc("e8e2d0") if k == "top" else hexc("c9c2ae"))), fp)
+
+    # ---- mudroom, with the back door to the garden
+    wm = lambda k: (lambda u, v, p: hexc("3a3d48") if (k == "front" and (u - 7) ** 2 + (v - 8) ** 2 < 16) else (C["white"] if k != "top" else C["enamel"]))
+    r.prop("washer", box(104, 120, 0, 16, 174, 188, wm), (104, 120, 174, 188))
+    f, fp = kit.drawers(60, 174, w=30, d=8, h=10, base="pine")
+    r.prop("boot_bench", f + box(64, 70, 10, 16, 176, 180, same(solid(hexc("5b3b2a")))) + box(74, 80, 10, 15, 176, 180, same(solid(hexc("7a4a32")))), fp)
+
+    # ---- the hall and the dead-end hallway
+    f, fp = kit.table(290, 222, 14, 10, h=16, top="wood_hi", legs="wood_lo")
+    r.prop("hall_table", f + box(295, 299, 16, 24, 225, 229, same(solid(hexc("6f8a9a")))), fp)   # a vase with nothing in it
+
+    # ---- living room
+    f, fp = kit.tv_console(214, 3)
+    r.prop("tv", f, fp)
+    f, fp = kit.sofa(208, 72, facing="back")
+    r.prop("sofa", f, fp)
+    f, fp = kit.table(222, 42, 22, 10, h=9, top="wood_hi", legs="wood_lo")
+    r.prop("coffee_table", f, fp)
+    f, fp = kit.armchair(272, 30)
+    r.prop("armchair", f, fp)
+    f, fp = kit.table(262, 70, 10, 10, h=14, top="wood_hi", legs="wood_lo")
+    r.prop("side_table", f + box(264, 270, 14, 18, 72, 76, lambda k: solid(hexc("c9a24e") if k == "top" else hexc("9b7a34"))), fp)  # music box
+    f, fp = kit.bookshelf(284, 2, w=24)
+    r.prop("bookshelf", f + box(288, 292, 34, 36, 4, 7, same(solid(hexc("e8d2b8")))), fp)   # seashell on top
+    r.billboard("floor_lamp", bb.floor_lamp(), 194, 10, footprint=(190, 198, 6, 14))
+    r.billboard("plant_moved", bb.potted_plant(), 300, 100, footprint=(294, 306, 94, 106), days=[2])
+    # day 3: a door in the living room wall that wasn't there
+    r.overlay("extra_door_d3", side_face(18, 40, 0, 34, 181.5, lambda u, v, p: kit.d_door(0, 22, 34)[4](40 - p[2], 34 - v)), days=[3])
+
+    # ---- piano room
+    f, fp = kit.grand_piano(334, 12)
+    r.prop("piano", f, fp)
+    f, fp = kit.piano_bench(316, 23, w=8, d=16)
+    r.prop("piano_bench", f, fp)
+    r.billboard("plant", bb.potted_plant(), 392, 10, footprint=(386, 398, 4, 14), days=[1, 3])
+
+    # ---- bathroom
+    f, fp = kit.toilet(188, 112)
+    r.prop("toilet", f, fp)
+    f, fp = kit.pedestal_sink(214, 112)
+    r.prop("bath_sink", f, fp)
+    f, fp = kit.bathtub(186, 174, w=44, d=18)
+    r.prop("tub", f, fp)
+
+    # ---- the study nobody goes into
+    f, fp = kit.table(258, 124, 28, 12, h=16, top="wood_hi", legs="wood_lo")
+    r.prop("study_desk", f + box(264, 274, 16, 22, 126, 132, same(solid(hexc("3a3d48")))) + box(278, 284, 16, 17, 127, 133, same(solid(C["white"]))), fp)
+    f, fp = kit.chair(266, 140, "front", color="wood")
+    r.prop("study_chair", f, fp)
+    f, fp = kit.bookshelf(286, 112, w=22)
+    r.prop("study_shelf", f, fp)
+
+    # ---- foyer, with the front door
+    f, fp = kit.table(362, 153, 14, 10, h=16, top="wood_hi", legs="wood_lo")
+    r.prop("phone_table", f + box(365, 371, 16, 19, 155, 160, lambda k: solid(hexc("26222b") if k != "top" else hexc("3a3442"))), fp)
+    f, fp = kit.drawers(356, 244, w=26, d=8, h=10, base="pine")
+    r.prop("shoe_bench", f, fp)
+    r.billboard("coat_rack", bb.coat_rack(), 392, 170, footprint=(388, 396, 166, 174))
+    r.billboard("umbrellas", bb.umbrella_stand(), 392, 188, footprint=(389, 395, 185, 191))
+
+    # day-to-day differences on the walls (the clock in the hall)
+    r.overlay("clock_d1", wall_face(152, 162, 30, 40, tex=clock(True)), days=[1])
+    r.overlay("clock_d2", wall_face(156, 166, 30, 40, tex=clock(True)), days=[2])
+    r.overlay("clock_d3", wall_face(152, 162, 30, 40, tex=clock(False)), days=[3])
+
+    # ---- interactions
+    r.interact("stairs", 4, 32, 62, 74)
+    r.interact("sink", 40, 74, 14, 24)
+    r.interact("stove", 74, 94, 14, 24)
+    r.interact("fridge", 96, 112, 14, 24)
+    r.interact("counter", 114, 138, 14, 24)
+    r.interact("table", 36, 88, 106, 160)
+    r.interact("sideboard", 106, 138, 108, 118)
+    r.interact("washer", 100, 124, 188, 198)
+    r.interact("boots", 58, 92, 182, 192)
+    r.interact("hooks", 2, 10, 180, 204)
+    r.interact("clock", 144, 176, 2, 12)
+    r.interact("hall_mirror", 142, 150, 146, 168)
+    r.interact("hall_picture", 142, 150, 96, 122)
+    r.interact("study_door", 268, 298, 202, 212)
+    r.interact("hallway_picture", 224, 252, 202, 210)
+    r.interact("hall_end", 282, 310, 230, 260)
+    r.interact("tv", 210, 246, 14, 30)
+    r.interact("sofa", 204, 258, 84, 100)
+    r.interact("armchair", 268, 296, 46, 60)
+    r.interact("music_box", 256, 276, 64, 86)
+    r.interact("bookshelf", 282, 310, 10, 20)
+    r.interact("family_photo", 182, 206, 2, 10)
+    r.interact("extra_door", 182, 194, 16, 42)
+    r.interact("plant_moved", 290, 310, 90, 110)
+    r.interact("piano", 312, 398, 6, 60)
+    r.interact("plant", 384, 400, 8, 22)
+    r.interact("toilet", 184, 202, 124, 138)
+    r.interact("bath_sink", 210, 228, 120, 134)
+    r.interact("tub", 184, 232, 164, 176)
+    r.interact("phone", 356, 380, 162, 172)
+    r.interact("coats", 382, 400, 160, 196)
+    r.interact("shoes", 352, 386, 236, 250)
+    r.interact("foyer_photo", 312, 320, 166, 194)
+    r.exit("front_door", 394, 400, 205, 235)
+    r.exit("back_door", 0, 6, 206, 230)
+    r.exit("stairs_up", 6, 28, 62, 65)
+    r.spawn("stairs", 17, 72, "down")
+    r.spawn("front_door", 384, 220, "left")
+    r.spawn("back_door", 14, 218, "right")
+    r.marker("marie_stove", 84, 22)
+    r.marker("marie_table", 76, 116)
+    r.marker("anna_table", 52, 116)
+    r.marker("claire_table", 52, 152)
+    r.marker("claire_tv", 235, 34)
+    r.marker("marie_piano", 320, 31)
+    r.marker("claire_listen", 322, 80)
+    r.marker("marie_door", 384, 220)
+    r.marker("dining_door", 27, 164)
+    r.marker("mudroom_middle", 27, 196)
+    r.marker("back_door_in", 10, 218)
     build(r, {"room_id": '"downstairs"', "default_surface": '"wood"'})
 
 

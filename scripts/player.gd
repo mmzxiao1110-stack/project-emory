@@ -52,6 +52,7 @@ func _ready() -> void:
 	if Engine.is_editor_hint():
 		return
 	add_to_group("player")
+	sprite.material = Depth.material()
 	sprite.frame_changed.connect(_on_frame_changed)
 	_reach = _make_area("Reach", 2, 5.0)
 	_feet = _make_area("Feet", 4, 2.0)
@@ -146,6 +147,7 @@ func _physics_process(delta: float) -> void:
 	_play(("walk_" if input != Vector2.ZERO else "idle_") + facing)
 	_reach.position = (_along_floor(FACING_VECTORS[facing]) if not side_scroll else FACING_VECTORS[facing]) * 8.0 + Vector2(0, -2)
 	_prompt.visible = can_move() and nearest_interactable() != null
+	Depth.set_player_feet(global_position)
 
 
 ## Walks (ignoring input) to a position in the room. Await it: await claire.walk_to(p)

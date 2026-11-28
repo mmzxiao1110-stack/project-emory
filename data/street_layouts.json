@@ -295,37 +295,37 @@
      "x": 75
     },
     {
-     "sprite": "park_lamp",
-     "x": 110
+     "sprite": "fern",
+     "x": 102
     },
     {
      "sprite": "plant_tall",
      "x": 130
     },
     {
-     "sprite": "park_bench",
-     "x": 150
+     "sprite": "rock",
+     "x": 156
     },
     {
      "sprite": "rock",
      "x": 181
     },
     {
-     "sprite": "trail_puddle",
-     "x": 200,
-     "y": -1
-    },
-    {
-     "sprite": "fern",
-     "x": 231
+     "sprite": "plant_tall",
+     "x": 206
     },
     {
      "sprite": "park_lamp",
-     "x": 260
+     "x": 230
     },
     {
-     "sprite": "bush_a",
-     "x": 309
+     "sprite": "trail_puddle",
+     "x": 260,
+     "y": -1
+    },
+    {
+     "sprite": "park_lamp",
+     "x": 300
     },
     {
      "sprite": "park_bench",
@@ -397,38 +397,6 @@
     }
    ],
    "near": [
-    {
-     "sprite": "plant_tall",
-     "x": -24
-    },
-    {
-     "sprite": "bush_b",
-     "x": 7
-    },
-    {
-     "sprite": "plant_tall",
-     "x": 32
-    },
-    {
-     "sprite": "fern",
-     "x": 53
-    },
-    {
-     "sprite": "plant_tall",
-     "x": 81
-    },
-    {
-     "sprite": "bush_a",
-     "x": 111
-    },
-    {
-     "sprite": "tree_big",
-     "x": 167
-    },
-    {
-     "sprite": "fern",
-     "x": 227
-    },
     {
      "sprite": "fern",
      "x": 263
@@ -906,37 +874,37 @@
      "x": 91
     },
     {
-     "sprite": "park_lamp",
-     "x": 110
+     "sprite": "rock",
+     "x": 107
     },
     {
      "sprite": "plant_tall",
      "x": 130
     },
     {
-     "sprite": "park_bench",
-     "x": 150
+     "sprite": "bush_a",
+     "x": 156
     },
     {
-     "sprite": "trail_puddle",
-     "x": 200,
-     "y": -1
+     "sprite": "rock",
+     "x": 187
     },
     {
      "sprite": "fern",
-     "x": 230
+     "x": 213
     },
     {
      "sprite": "park_lamp",
-     "x": 260
+     "x": 230
     },
     {
-     "sprite": "bush_a",
-     "x": 284
+     "sprite": "trail_puddle",
+     "x": 260,
+     "y": -1
     },
     {
-     "sprite": "bush_a",
-     "x": 310
+     "sprite": "park_lamp",
+     "x": 300
     },
     {
      "sprite": "park_bench",
@@ -1053,34 +1021,6 @@
     }
    ],
    "near": [
-    {
-     "sprite": "plant_tall",
-     "x": -24
-    },
-    {
-     "sprite": "bush_a",
-     "x": 3
-    },
-    {
-     "sprite": "bush_a",
-     "x": 37
-    },
-    {
-     "sprite": "plant_tall",
-     "x": 74
-    },
-    {
-     "sprite": "fern",
-     "x": 99
-    },
-    {
-     "sprite": "tree_big",
-     "x": 147
-    },
-    {
-     "sprite": "bush_a",
-     "x": 214
-    },
     {
      "sprite": "plant_tall",
      "x": 246
@@ -1607,37 +1547,37 @@
      "x": 91
     },
     {
-     "sprite": "park_lamp",
-     "x": 110
+     "sprite": "rock",
+     "x": 107
     },
     {
      "sprite": "plant_tall",
      "x": 130
     },
     {
-     "sprite": "park_bench",
-     "x": 150
+     "sprite": "bush_a",
+     "x": 156
     },
     {
-     "sprite": "trail_puddle",
-     "x": 200,
-     "y": -1
+     "sprite": "rock",
+     "x": 187
     },
     {
      "sprite": "fern",
-     "x": 230
+     "x": 213
     },
     {
      "sprite": "park_lamp",
-     "x": 260
+     "x": 230
     },
     {
-     "sprite": "bush_a",
-     "x": 284
+     "sprite": "trail_puddle",
+     "x": 260,
+     "y": -1
     },
     {
-     "sprite": "bush_a",
-     "x": 310
+     "sprite": "park_lamp",
+     "x": 300
     },
     {
      "sprite": "park_bench",
@@ -1754,34 +1694,6 @@
     }
    ],
    "near": [
-    {
-     "sprite": "plant_tall",
-     "x": -24
-    },
-    {
-     "sprite": "bush_a",
-     "x": 3
-    },
-    {
-     "sprite": "bush_a",
-     "x": 37
-    },
-    {
-     "sprite": "plant_tall",
-     "x": 74
-    },
-    {
-     "sprite": "fern",
-     "x": 99
-    },
-    {
-     "sprite": "tree_big",
-     "x": 147
-    },
-    {
-     "sprite": "bush_a",
-     "x": 214
-    },
     {
      "sprite": "plant_tall",
      "x": 246

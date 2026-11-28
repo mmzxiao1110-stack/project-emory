@@ -1,6 +1,10 @@
 extends Room
 ## Downstairs: breakfast with Mom, show-and-tell (day 2), TV after school (day 1),
 ## Mom at the piano (day 3), dinner every evening (with Anna on day 2).
+##
+## The ground floor doesn't quite make sense: the stairs come down into the kitchen, the
+## front door is only reachable through the living room and the piano room, the study has
+## no door that opens, and the long hallway leads nowhere.
 
 const MARIE := "res://assets/sprites/marie/spr_marie.json"
 const MARIE_PIANO := "res://assets/sprites/marie/spr_marie_piano.json"
@@ -122,9 +126,9 @@ func on_exit(id: String) -> void:
 
 
 func _step_back() -> void:
-	var p := claire.position
-	var away := (Vector2(160, 110) - p).normalized() * 6.0
-	await claire.walk_to(p + away, 30.0)
+	# a small step back the way she came
+	var dir: Vector2 = {"down": Vector2.UP, "up": Vector2.DOWN, "left": Vector2.RIGHT, "right": Vector2.LEFT}[claire.facing]
+	await claire.walk_to(claire.position + dir * 6.0, 30.0)
 
 
 func _go_upstairs() -> void:
@@ -159,9 +163,11 @@ func do_action(action: String) -> void:
 			_take("piano_book")
 		"anna_leaves":
 			if anna != null:
+				# out through the mudroom and the back door, the way she came in
 				anna.set_talkable(false)
-				await anna.walk_to(marker("marie_door"), 46.0)
-				Audio.play("front_door", -8.0)
+				for m in ["dining_door", "mudroom_middle", "back_door_in"]:
+					await anna.walk_to(marker(m), 46.0)
+				Audio.play("door_open", -8.0)
 				anna.queue_free()
 				anna = null
 

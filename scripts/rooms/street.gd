@@ -27,6 +27,8 @@ const PARK_LAYERS := [
 	{"key": "near", "scale": 0.8, "base": 86, "z": -72, "tufts": "tufts_near"},
 ]
 const SCHOOL_Z := -80          # between the trees behind it and the trail in front
+const HOME_Z := -74            # between the trail behind it and the bushes in front
+const HOME_LOT := 130          # how far Claire's front yard (the picket fence) reaches past the start
 const LANES := [               # [scroll speed, bottom of the cars, draw order, direction]
 	[1.06, 116.0, 12, -1],
 	[1.16, 127.0, 20, 1],
@@ -43,9 +45,9 @@ var _emory: AnimatedSprite2D
 var _water: Array[Sprite2D] = []
 var _water_timer := 0.0
 var _lanes: Array[Parallax2D] = []
-var _school: Sprite2D
-var _school_meta: Dictionary
-var _path: Array[Polygon2D] = []
+## Things drawn in 3D from many angles (the school, Claire's house): dicts of sprite, meta,
+## the world x of their front path, and the path's slabs.
+var _persp: Array[Dictionary] = []
 
 
 func _ready() -> void:
@@ -152,15 +154,19 @@ func _build() -> void:
 			if animated:
 				s.frame = _rng.randi_range(0, 1)
 				_water.append(s)
-	# the school, set back behind the fence, and the path up to it
-	_build_school()
-	# the fence, with Claire's house at the start and the school gate at the end
+	# the school at the end, Claire's house at the start, each with a path to the sidewalk
+	_add_persp("school_3d", school_x, SCHOOL_Z)
+	_add_persp("home_3d", start, HOME_Z)
+	# the front yard's picket fence, then the park's iron fence, with the school gate at the end
 	var fence_h := _tex("fence").get_height()
-	var home := _prop(self, "home", start - 10, BACK_BASE, -58)
-	var home_right := start - 10 + home.texture.get_width() / 2.0
-	_strip(self, "fence", FENCE_Y - fence_h, home_right + 4, school_x - 15, -60)
+	var lot_end := start + HOME_LOT
+	_strip(self, "picket_fence", FENCE_Y - _tex("picket_fence").get_height(), -60, start - 9, -60)
+	_strip(self, "picket_fence", FENCE_Y - _tex("picket_fence").get_height(), start + 9, lot_end, -60)
+	for x in [start - 10, start + 10]:
+		_prop(self, "picket_post", x, FENCE_Y, -59)
+	_strip(self, "fence", FENCE_Y - fence_h, lot_end + 4, school_x - 15, -60)
 	_strip(self, "fence", FENCE_Y - fence_h, school_x + 15, length + 60, -60)
-	for x in [home_right + 2, school_x - 18, school_x + 18]:
+	for x in [lot_end + 2, school_x - 18, school_x + 18]:
 		_prop(self, "fence_pillar", x, FENCE_Y, -59)
 	_prop(self, "gate_open", school_x - 10, FENCE_Y, -59)
 	var gate_r := _prop(self, "gate_open", school_x + 10, FENCE_Y, -59)
@@ -215,12 +221,12 @@ func _build() -> void:
 	school_spawn.set_meta("facing", "left")
 	spots.add_child(school_spawn)
 	_add_spot("Exit_school", preload("res://scripts/exit_area.gd"), Rect2(school_x - 4, 86, 30, 20), {"id": "school"}, spots)
-	_add_spot("Exit_home", preload("res://scripts/exit_area.gd"), Rect2(start - 60, 86, 30, 20), {"id": "home"}, spots)
+	_add_spot("Exit_home", preload("res://scripts/exit_area.gd"), Rect2(start - 26, 86, 22, 20), {"id": "home"}, spots)
 	if layout.get("loop") != null and not going_home:
 		_add_spot("Exit_loop", preload("res://scripts/exit_area.gd"), Rect2(float(layout["loop"]["at"]), 86, 6, 20), {"id": "loop"}, spots)
 	# edges Claire can't walk past
 	var walls := StaticBody2D.new()
-	for x in [start - 70, school_x + 40]:
+	for x in [start - 40, school_x + 40]:
 		var shape := CollisionShape2D.new()
 		var r := RectangleShape2D.new()
 		r.size = Vector2(10, 60)
@@ -249,64 +255,69 @@ func _build() -> void:
 				_emory.play("idle_down")
 
 
-func _build_school() -> void:
-	_school_meta = JSON.parse_string(FileAccess.get_file_as_string(ART + "school_3d.json"))
-	_school = Sprite2D.new()
-	_school.name = "School"
-	_school.texture = _tex("school_3d")
-	_school.hframes = int(_school_meta["cols"])
-	_school.vframes = int(_school_meta["rows"])
-	_school.centered = false
-	_school.offset = -Vector2(_school_meta["anchor"][0], _school_meta["anchor"][1])
-	_school.z_index = SCHOOL_Z
-	add_child(_school)
-	# the concrete path from the gate to the school's steps, in slabs (redrawn every frame
-	# in perspective, so it lines up with the gate and with the school)
-	for i in 7:
+## Adds something drawn in 3D from many angles (school_3d.png / .json, home_3d...): its
+## front path starts at world_x on the sidewalk.
+func _add_persp(name: String, world_x: float, z: int) -> void:
+	var meta: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(ART + name + ".json"))
+	var sprite := Sprite2D.new()
+	sprite.name = name
+	sprite.texture = _tex(name)
+	sprite.hframes = int(meta["cols"])
+	sprite.vframes = int(meta["rows"])
+	sprite.centered = false
+	sprite.offset = -Vector2(meta["anchor"][0], meta["anchor"][1])
+	sprite.z_index = z
+	add_child(sprite)
+	# the concrete path from the sidewalk to the steps, in slabs (redrawn every frame in
+	# perspective, so it lines up with the gate and with the building)
+	var slabs: Array[Polygon2D] = []
+	for i in 6:
 		var slab := Polygon2D.new()
 		slab.color = Color("bdbbb3") if i % 2 == 0 else Color("b0aea6")
 		slab.z_index = -69
 		add_child(slab)
-		_path.append(slab)
-	_update_school()
+		slabs.append(slab)
+	_persp.append({"sprite": sprite, "meta": meta, "x": world_x, "path": slabs})
+	_update_persp()
 
 
-## Puts the school where it should be for the camera, picks the frame drawn from that angle
-## and redraws the path. The school is twice as far away as the fence, so it moves half as fast.
-func _update_school() -> void:
-	if _school == null:
-		return
+## Puts each 3D thing where it should be for the camera, picks the frame drawn from that
+## angle and redraws its path. Something twice as far away as the fence moves half as fast.
+func _update_persp() -> void:
 	var cam_left := -get_viewport().get_canvas_transform().origin.x
 	var centre := cam_left + SCREEN.x / 2.0
-	var focal: float = _school_meta["focal"]
-	var eye: float = _school_meta["eye"]
-	var dc: float = _school_meta["fence_distance"]
-	var ds: float = _school_meta["school_distance"]
-	var horizon: float = _school_meta["horizon"]
-	var school_x: float = layout["school_x"]
-	var sx := (school_x - centre) * dc / ds
-	var visible_now := sx < 330.0 and sx > -260.0
-	_school.visible = visible_now
-	for slab in _path:
-		slab.visible = visible_now
-	if not visible_now:
-		return
-	var i := int(roundf((sx - float(_school_meta["sx_min"])) / float(_school_meta["sx_step"])))
-	_school.frame = clampi(i, 0, int(_school_meta["frames"]) - 1)
-	_school.position = Vector2(roundf(centre + sx), roundf(horizon + focal * eye / ds))
-	# camera position in metres, relative to the school's centre line
-	var cam_m := (centre - school_x) * dc / focal
-	var hw: float = _school_meta["path_half_width"]
-	var z0: float = _school_meta["path_from"]
-	var z1: float = _school_meta["path_to"]
-	for k in _path.size():
-		var za := lerpf(z0, z1, float(k) / _path.size())
-		var zb := lerpf(z0, z1, float(k + 1) / _path.size())
-		var pts := PackedVector2Array()
-		for corner in [[-hw, za], [hw, za], [hw, zb], [-hw, zb]]:
-			var z: float = corner[1]
-			pts.append(Vector2(roundf(centre + focal * (corner[0] - cam_m) / z), roundf(horizon + focal * eye / z)))
-		_path[k].polygon = pts
+	for p in _persp:
+		var meta: Dictionary = p["meta"]
+		var sprite: Sprite2D = p["sprite"]
+		var focal: float = meta["focal"]
+		var eye: float = meta["eye"]
+		var dc: float = meta["fence_distance"]
+		var ds: float = meta["distance"]
+		var horizon: float = meta["horizon"]
+		var sx := (float(p["x"]) - centre) * dc / ds
+		var visible_now := sx < 330.0 and sx > -300.0
+		sprite.visible = visible_now
+		for slab in p["path"]:
+			slab.visible = visible_now
+		if not visible_now:
+			continue
+		var i := int(roundf((sx - float(meta["sx_min"])) / float(meta["sx_step"])))
+		sprite.frame = clampi(i, 0, int(meta["frames"]) - 1)
+		sprite.position = Vector2(roundf(centre + sx), roundf(horizon + focal * eye / ds))
+		# camera position in metres, relative to the building's centre line
+		var cam_m := (centre - float(p["x"])) * dc / focal
+		var hw: float = meta["path_half_width"]
+		var z0: float = meta["path_from"]
+		var z1: float = meta["path_to"]
+		var slabs: Array = p["path"]
+		for k in slabs.size():
+			var za := lerpf(z0, z1, float(k) / slabs.size())
+			var zb := lerpf(z0, z1, float(k + 1) / slabs.size())
+			var pts := PackedVector2Array()
+			for corner in [[-hw, za], [hw, za], [hw, zb], [-hw, zb]]:
+				var z: float = corner[1]
+				pts.append(Vector2(roundf(centre + focal * (corner[0] - cam_m) / z), roundf(horizon + focal * eye / z)))
+			(slabs[k] as Polygon2D).polygon = pts
 
 
 func _add_spot(node_name: String, script: Script, rect: Rect2, props: Dictionary, parent: Node = null) -> Area2D:
@@ -447,7 +458,7 @@ func _process(delta: float) -> void:
 	if _car_timer <= 0.0:
 		_car_timer = _rng.randf_range(3.0, 7.0)
 		_spawn_car(cam_left)
-	_update_school()
+	_update_persp()
 	# Emory, in the park on day 3, turns to keep watching her
 	if _emory != null and Scenes.claire != null:
 		var emory_screen := _emory.get_global_transform_with_canvas().origin.x
@@ -509,6 +520,11 @@ func on_exit(id: String) -> void:
 			if not going_home:
 				await say("home_turn_back")
 				return
+			# up the front path, round the side of the house to the garden
+			lock(true)
+			await claire.walk_to(Vector2(float(layout["start"]), GROUND_Y), 40.0)
+			claire.face("up")
+			lock(false)
 			Scenes.change_room("garden", "gate")
 		"loop":
 			if _looped:

@@ -506,6 +506,28 @@ def gate_open():
     cv.save("gate_open")
 
 
+def picket_fence():
+    """Claire's front yard: a white picket fence (tiles), lower than the park's."""
+    cv = Canvas(30, 13)
+    for x in range(0, 30, 5):
+        cv.rect(x + 1, 2, 3, 11, "f2efe6")
+        cv.px(x + 2, 1, "f2efe6")
+        cv.vline(x + 3, 2, 13, "d6d2c6")
+    cv.rect(0, 4, 30, 2, "e6e2d4")
+    cv.rect(0, 9, 30, 2, "e6e2d4")
+    cv.hline(0, 30, 12, "b9b2a0")
+    cv.save("picket_fence")
+
+
+def picket_post():
+    cv = Canvas(5, 16)
+    cv.rect(0, 2, 5, 14, "f2efe6")
+    cv.vline(4, 2, 16, "d6d2c6")
+    cv.rect(1, 0, 3, 2, "f2efe6")
+    cv.outline((120, 112, 100))
+    cv.save("picket_post")
+
+
 # --------------------------------------------------------------------------- ground strips (tiles)
 def sidewalk():
     cv = Canvas(32, 8)
@@ -895,6 +917,13 @@ def clear_school(park, length, school_x):
     park["mid"] += [{"sprite": "tree_oak", "x": round(cam_end * s + 120 - 175)}, {"sprite": "tree_pine", "x": round(cam_end * s + 120 + 118)}]
 
 
+def clear_home(park, start):
+    """Nothing in front of Claire's house: at the start of the walk the camera is at the
+    left end, so a thing in a layer is at its own x on screen."""
+    park["near"] = [i for i in park["near"] if not (-40 < i["x"] < start + 170)]
+    park["trail"] = [i for i in park["trail"] if not (-20 < i["x"] < start + 150 and i["sprite"] in ("park_lamp", "park_bench", "trail_puddle"))]
+
+
 def layouts():
     """'near' things stand on Claire's sidewalk: "at": "back" (against the fence, behind her)
     or "curb" (at the edge of the road, in front of her). 'gutter' things sit in the curb.
@@ -904,6 +933,7 @@ def layouts():
         add_lake(park, round((560 - 120) * PARK["far"][0] + 140), ducks)
         add_trail_things(park, benches, lamps, puddles)
         clear_school(park, length, school_x)
+        clear_home(park, 60)
         for k in park:
             park[k].sort(key=lambda i: (i.get("z", 0), i["x"]))
         return dict(length=length, start=60, school_x=school_x, sky="sky_morning", leaves=True,
@@ -929,7 +959,7 @@ def layouts():
         ],
         gutter=[{"sprite": "sewer", "x": 260, "id": "sewer"}, {"sprite": "sewer", "x": 720, "id": "sewer"}],
         birds=[205, 213, 520, 640, 648, 656, 870],
-        ducks=2, benches=[150, 330], lamps=[110, 260, 410], puddles=[200],
+        ducks=2, benches=[240, 330], lamps=[230, 300, 410], puddles=[260],
     )
     d1["people"] = [{"kind": "dog_walker", "x": 820}]
 
@@ -958,7 +988,7 @@ def layouts():
         ],
         gutter=[{"sprite": "sewer", "x": 330, "id": "sewer"}, {"sprite": "sewer", "x": 720, "id": "sewer"}, {"sprite": "sewer", "x": 1180, "id": "sewer"}],
         birds=[205, 213, 221, 520, 640, 648, 656, 870, 1100],   # one more bird at the start
-        ducks=3, benches=[150, 330, 560], lamps=[110, 260, 410, 600, 760], puddles=[200, 640],
+        ducks=3, benches=[240, 330, 560], lamps=[230, 300, 410, 600, 760], puddles=[260, 640],
     )
     # one of the oaks in the park has become a pine
     oaks = [i for i in d2["park"]["mid"] if i["sprite"] == "tree_oak"]
@@ -991,7 +1021,7 @@ def layouts():
 
 
 def remove_old():
-    for name in ("far_trees", "far_sidewalk", "utility_pole", "lawn_fence", "lawn_hedge", "school", "verge_tree_a", "verge_tree_b",
+    for name in ("far_trees", "far_sidewalk", "utility_pole", "lawn_fence", "lawn_hedge", "school", "verge_tree_a", "verge_tree_b", "home",
                  "house_mint", "house_yellow", "house_blue", "house_white", "house_salmon", "house_grey"):
         for ext in (".png", ".png.import"):
             p = os.path.join(OUT, name + ext)
@@ -1053,7 +1083,8 @@ if __name__ == "__main__":
     mailbox()
     trash_can()
     sewer()
-    home()
+    picket_fence()
+    picket_post()
     car("car_sedan", "7fa7c9", roof="f2efe6")
     car("car_wagon", "a5443e", wood=True)
     car("car_pickup", "6f8a5a", pickup=True)
@@ -1062,5 +1093,7 @@ if __name__ == "__main__":
     dog()
     layouts()
     import school3d
+    import house3d
     school3d.main()
+    house3d.main()
     print("wrote", OUT)
