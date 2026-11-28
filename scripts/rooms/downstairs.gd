@@ -3,8 +3,8 @@ extends Room
 ## Mom at the piano (day 3), dinner every evening (with Anna on day 2).
 ##
 ## The ground floor doesn't quite make sense: the stairs come down into the kitchen, the
-## front door is only reachable through the living room and the piano room, and the hall has
-## a locked door that doesn't lead anywhere and just stops.
+## front door is only reachable through the living room and the piano room, the study has
+## no door you can open, and the long hallway stops at a wall.
 
 const MARIE := "res://assets/sprites/marie/spr_marie.json"
 const MARIE_PIANO := "res://assets/sprites/marie/spr_marie_piano.json"
@@ -163,9 +163,10 @@ func do_action(action: String) -> void:
 			_take("piano_book")
 		"anna_leaves":
 			if anna != null:
-				# out through the back door, the way she came in
+				# out through the mudroom and the back door, the way she came in
 				anna.set_talkable(false)
-				await anna.walk_to(marker("back_door_in"), 46.0)
+				for m in ["dining_door", "mudroom_middle", "back_door_in"]:
+					await anna.walk_to(marker(m), 46.0)
 				Audio.play("door_open", -8.0)
 				anna.queue_free()
 				anna = null

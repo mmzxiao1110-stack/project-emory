@@ -74,3 +74,21 @@ textures/canvas_textures/default_texture_filter=0
 2d/snap/snap_2d_transforms_to_pixel=true
 2d/snap/snap_2d_vertices_to_pixel=true
 
+[shader_globals]
+
+room_depth={
+"type": "sampler2D",
+"value": ""
+}
+room_depth_on={
+"type": "float",
+"value": 0.0
+}
+room_depth_size={
+"type": "vec2",
+"value": Vector2(1, 1)
+}
+room_floor_y={
+"type": "float",
+"value": 0.0
+}

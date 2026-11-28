@@ -52,6 +52,7 @@ func _ready() -> void:
 	if Engine.is_editor_hint():
 		return
 	add_to_group("player")
+	sprite.material = Occlusion.material()
 	sprite.frame_changed.connect(_on_frame_changed)
 	_reach = _make_area("Reach", 2, 5.0)
 	_feet = _make_area("Feet", 4, 2.0)

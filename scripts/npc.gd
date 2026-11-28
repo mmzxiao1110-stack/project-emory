@@ -35,6 +35,7 @@ func _ready() -> void:
 	sprite = AnimatedSprite2D.new()
 	sprite.centered = false
 	sprite.sprite_frames = AsepriteSheet.load_frames(sheet)
+	sprite.material = Occlusion.material()
 	add_child(sprite)
 	var h := 20.0
 	if sprite.sprite_frames != null:

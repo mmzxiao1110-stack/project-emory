@@ -1,5 +1,5 @@
-extends Sprite2D
-## Shows this sprite (and its collision) only on some days of the chapter. Used for the
+extends Node2D
+## Shows this node (and its collision) only on some days of the chapter. Used for the
 ## small differences between days: a plant that moved, a clock that isn't where it was.
 
 @export var days: Array[int] = []
