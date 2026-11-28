@@ -1,0 +1,111 @@
+{
+ "frames": [
+  {
+   "filename": "marie_piano 0.aseprite",
+   "frame": {
+    "x": 0,
+    "y": 0,
+    "w": 17,
+    "h": 28
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 17,
+    "h": 28
+   },
+   "sourceSize": {
+    "w": 17,
+    "h": 28
+   },
+   "duration": 220
+  },
+  {
+   "filename": "marie_piano 1.aseprite",
+   "frame": {
+    "x": 17,
+    "y": 0,
+    "w": 17,
+    "h": 28
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 17,
+    "h": 28
+   },
+   "sourceSize": {
+    "w": 17,
+    "h": 28
+   },
+   "duration": 260
+  },
+  {
+   "filename": "marie_piano 2.aseprite",
+   "frame": {
+    "x": 34,
+    "y": 0,
+    "w": 17,
+    "h": 28
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 17,
+    "h": 28
+   },
+   "sourceSize": {
+    "w": 17,
+    "h": 28
+   },
+   "duration": 200
+  },
+  {
+   "filename": "marie_piano 3.aseprite",
+   "frame": {
+    "x": 51,
+    "y": 0,
+    "w": 17,
+    "h": 28
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 17,
+    "h": 28
+   },
+   "sourceSize": {
+    "w": 17,
+    "h": 28
+   },
+   "duration": 300
+  }
+ ],
+ "meta": {
+  "app": "tools/placeholder_art/characters.py",
+  "image": "spr_marie_piano.png",
+  "format": "RGBA8888",
+  "size": {
+   "w": 68,
+   "h": 28
+  },
+  "scale": "1",
+  "frameTags": [
+   {
+    "name": "play",
+    "from": 0,
+    "to": 3,
+    "direction": "forward",
+    "color": "#000000ff"
+   }
+  ]
+ }
+}

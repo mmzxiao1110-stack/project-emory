@@ -1,0 +1,60 @@
+# The walk to school. PLACEHOLDER LINES - replace with your own script.
+
+== start ==
+School is at the end of Elm Street. Mom says no dawdling.
+
+== start.d2 ==
+Show-and-tell today. I hope nobody else brings the same thing.
+
+== start.d3 ==
+It's a nice day for walking.
+
+== home_turn_back ==
+School is the other way.
+
+== walk_home_anna ==
+ANNA: Race you to your house! No, wait, walk. My shoes pinch.
+
+# ---------------------------------------------------------------- along the street
+== mailbox ==
+The big blue mailbox. Mom posts letters here.
+
+== tree ==
+The leaves are turning orange.
+
+== tree.d3 ==
+The leaves are turning orange. Some of them are already gone.
+
+== bench ==
+The bus bench. Mr. Gray sits here in the mornings.
+
+== lamp ==
+A street lamp. It's off in the daytime.
+
+== street_sign ==
+ELM ST. That's our street.
+
+== hydrant ==
+A fire hydrant. Dogs like it.
+
+== trash ==
+A trash can. It smells.
+
+== stop_sign ==
+STOP. Look both ways.
+
+== stop_sign_blank ==
+A stop sign. There aren't any letters on it.
+
+== school_sign ==
+Children crossing. That's me.
+
+== sewer ==
+A drain. Leaves are stuck in it.
+
+== sewer.d3 ==
+Another drain.
+
+== neighbor ==
+NEIGHBOR: Good morning, dear! Off to school?
+NEIGHBOR: Biscuit, no. Leave her shoes alone.

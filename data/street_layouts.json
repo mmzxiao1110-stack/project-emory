@@ -1,0 +1,625 @@
+{
+ "1": {
+  "length": 1180,
+  "start": 60,
+  "school_x": 1080,
+  "sky": "sky_morning",
+  "leaves": true,
+  "clouds_speed": 4,
+  "far": [
+   {
+    "sprite": "house_mint",
+    "x": 20
+   },
+   {
+    "sprite": "house_yellow",
+    "x": 104
+   },
+   {
+    "sprite": "house_blue",
+    "x": 188
+   },
+   {
+    "sprite": "house_white",
+    "x": 272
+   },
+   {
+    "sprite": "house_salmon",
+    "x": 356
+   },
+   {
+    "sprite": "house_grey",
+    "x": 440
+   },
+   {
+    "sprite": "house_mint",
+    "x": 524
+   },
+   {
+    "sprite": "house_yellow",
+    "x": 608
+   },
+   {
+    "sprite": "house_blue",
+    "x": 692
+   },
+   {
+    "sprite": "house_white",
+    "x": 776
+   },
+   {
+    "sprite": "house_salmon",
+    "x": 860
+   }
+  ],
+  "poles": [
+   40,
+   150,
+   260,
+   370,
+   480,
+   590,
+   700,
+   810,
+   920
+  ],
+  "near": [
+   {
+    "sprite": "mailbox",
+    "x": 170,
+    "id": "mailbox"
+   },
+   {
+    "sprite": "verge_tree_a",
+    "x": 230,
+    "id": "tree"
+   },
+   {
+    "sprite": "bench",
+    "x": 300,
+    "id": "bench"
+   },
+   {
+    "sprite": "lamp_post",
+    "x": 360,
+    "id": "lamp"
+   },
+   {
+    "sprite": "sign_elm",
+    "x": 430,
+    "id": "street_sign"
+   },
+   {
+    "sprite": "hydrant",
+    "x": 470,
+    "id": "hydrant"
+   },
+   {
+    "sprite": "verge_tree_b",
+    "x": 540,
+    "id": "tree"
+   },
+   {
+    "sprite": "trash_can",
+    "x": 610,
+    "id": "trash"
+   },
+   {
+    "sprite": "lamp_post",
+    "x": 680,
+    "id": "lamp"
+   },
+   {
+    "sprite": "sign_stop",
+    "x": 760,
+    "id": "stop_sign"
+   },
+   {
+    "sprite": "verge_tree_a",
+    "x": 840,
+    "id": "tree"
+   },
+   {
+    "sprite": "sign_school",
+    "x": 920,
+    "id": "school_sign"
+   },
+   {
+    "sprite": "lamp_post",
+    "x": 990,
+    "id": "lamp"
+   }
+  ],
+  "gutter": [
+   {
+    "sprite": "sewer",
+    "x": 260,
+    "id": "sewer"
+   },
+   {
+    "sprite": "sewer",
+    "x": 720,
+    "id": "sewer"
+   }
+  ],
+  "fore": [
+   {
+    "sprite": "lawn_fence",
+    "from": 0,
+    "to": 500
+   },
+   {
+    "sprite": "lawn_hedge",
+    "from": 500,
+    "to": 860
+   },
+   {
+    "sprite": "lawn_fence",
+    "from": 860,
+    "to": 1300
+   }
+  ],
+  "people": [
+   {
+    "kind": "dog_walker",
+    "x": 820,
+    "dir": -1
+   }
+  ],
+  "loop": null
+ },
+ "2": {
+  "length": 1680,
+  "start": 60,
+  "school_x": 1580,
+  "sky": "sky_morning",
+  "leaves": true,
+  "clouds_speed": 4,
+  "far": [
+   {
+    "sprite": "house_mint",
+    "x": 20
+   },
+   {
+    "sprite": "house_yellow",
+    "x": 104
+   },
+   {
+    "sprite": "house_blue",
+    "x": 188
+   },
+   {
+    "sprite": "house_salmon",
+    "x": 272
+   },
+   {
+    "sprite": "house_salmon",
+    "x": 356
+   },
+   {
+    "sprite": "house_grey",
+    "x": 440
+   },
+   {
+    "sprite": "house_mint",
+    "x": 524
+   },
+   {
+    "sprite": "house_yellow",
+    "x": 608
+   },
+   {
+    "sprite": "house_blue",
+    "x": 692
+   },
+   {
+    "sprite": "house_white",
+    "x": 776
+   },
+   {
+    "sprite": "house_salmon",
+    "x": 860
+   },
+   {
+    "sprite": "house_grey",
+    "x": 944
+   },
+   {
+    "sprite": "house_mint",
+    "x": 1028
+   },
+   {
+    "sprite": "house_yellow",
+    "x": 1112
+   },
+   {
+    "sprite": "house_blue",
+    "x": 1196
+   },
+   {
+    "sprite": "house_white",
+    "x": 1280
+   },
+   {
+    "sprite": "house_salmon",
+    "x": 1364
+   }
+  ],
+  "poles": [
+   40,
+   150,
+   260,
+   370,
+   480,
+   590,
+   700,
+   810,
+   920,
+   1030,
+   1140,
+   1250,
+   1360,
+   1470
+  ],
+  "near": [
+   {
+    "sprite": "mailbox",
+    "x": 190,
+    "id": "mailbox"
+   },
+   {
+    "sprite": "verge_tree_a",
+    "x": 230,
+    "id": "tree"
+   },
+   {
+    "sprite": "lamp_post",
+    "x": 360,
+    "id": "lamp"
+   },
+   {
+    "sprite": "sign_elm",
+    "x": 430,
+    "id": "street_sign"
+   },
+   {
+    "sprite": "hydrant",
+    "x": 470,
+    "id": "hydrant"
+   },
+   {
+    "sprite": "verge_tree_b",
+    "x": 500,
+    "id": "tree"
+   },
+   {
+    "sprite": "trash_can",
+    "x": 610,
+    "id": "trash"
+   },
+   {
+    "sprite": "lamp_post",
+    "x": 680,
+    "id": "lamp"
+   },
+   {
+    "sprite": "verge_tree_a",
+    "x": 760,
+    "id": "tree"
+   },
+   {
+    "sprite": "sign_stop",
+    "x": 860,
+    "id": "stop_sign"
+   },
+   {
+    "sprite": "bench",
+    "x": 960,
+    "id": "bench"
+   },
+   {
+    "sprite": "lamp_post",
+    "x": 1040,
+    "id": "lamp"
+   },
+   {
+    "sprite": "verge_tree_b",
+    "x": 1120,
+    "id": "tree"
+   },
+   {
+    "sprite": "mailbox",
+    "x": 1200,
+    "id": "mailbox"
+   },
+   {
+    "sprite": "trash_can",
+    "x": 1260,
+    "id": "trash"
+   },
+   {
+    "sprite": "verge_tree_a",
+    "x": 1340,
+    "id": "tree"
+   },
+   {
+    "sprite": "sign_school",
+    "x": 1420,
+    "id": "school_sign"
+   },
+   {
+    "sprite": "lamp_post",
+    "x": 1490,
+    "id": "lamp"
+   }
+  ],
+  "gutter": [
+   {
+    "sprite": "sewer",
+    "x": 330,
+    "id": "sewer"
+   },
+   {
+    "sprite": "sewer",
+    "x": 720,
+    "id": "sewer"
+   },
+   {
+    "sprite": "sewer",
+    "x": 1180,
+    "id": "sewer"
+   }
+  ],
+  "fore": [
+   {
+    "sprite": "lawn_fence",
+    "from": 0,
+    "to": 560
+   },
+   {
+    "sprite": "lawn_hedge",
+    "from": 560,
+    "to": 1100
+   },
+   {
+    "sprite": "lawn_fence",
+    "from": 1100,
+    "to": 1800
+   }
+  ],
+  "people": [],
+  "loop": null
+ },
+ "3": {
+  "length": 1680,
+  "start": 60,
+  "school_x": 1580,
+  "sky": "sky_morning",
+  "leaves": true,
+  "clouds_speed": -5,
+  "far": [
+   {
+    "sprite": "house_mint",
+    "x": 20
+   },
+   {
+    "sprite": "house_yellow",
+    "x": 104
+   },
+   {
+    "sprite": "house_blue",
+    "x": 188
+   },
+   {
+    "sprite": "house_white",
+    "x": 272
+   },
+   {
+    "sprite": "house_salmon",
+    "x": 356
+   },
+   {
+    "sprite": "house_yellow",
+    "x": 440
+   },
+   {
+    "sprite": "house_yellow",
+    "x": 524
+   },
+   {
+    "sprite": "house_yellow",
+    "x": 608
+   },
+   {
+    "sprite": "house_yellow",
+    "x": 692
+   },
+   {
+    "sprite": "house_white",
+    "x": 776
+   },
+   {
+    "sprite": "house_salmon",
+    "x": 860
+   },
+   {
+    "sprite": "house_grey",
+    "x": 944
+   },
+   {
+    "sprite": "house_mint",
+    "x": 1028
+   },
+   {
+    "sprite": "house_yellow",
+    "x": 1112
+   },
+   {
+    "sprite": "house_blue",
+    "x": 1196
+   },
+   {
+    "sprite": "house_white",
+    "x": 1280
+   },
+   {
+    "sprite": "house_salmon",
+    "x": 1364
+   }
+  ],
+  "poles": [
+   40,
+   150,
+   260,
+   370,
+   480,
+   590,
+   700,
+   810,
+   920,
+   1030,
+   1140,
+   1250,
+   1360,
+   1470
+  ],
+  "near": [
+   {
+    "sprite": "mailbox",
+    "x": 190,
+    "id": "mailbox"
+   },
+   {
+    "sprite": "verge_tree_a",
+    "x": 230,
+    "id": "tree"
+   },
+   {
+    "sprite": "lamp_post",
+    "x": 360,
+    "id": "lamp"
+   },
+   {
+    "sprite": "sign_elm",
+    "x": 430,
+    "id": "street_sign"
+   },
+   {
+    "sprite": "hydrant",
+    "x": 470,
+    "id": "hydrant"
+   },
+   {
+    "sprite": "verge_tree_b",
+    "x": 500,
+    "id": "tree"
+   },
+   {
+    "sprite": "trash_can",
+    "x": 610,
+    "id": "trash"
+   },
+   {
+    "sprite": "lamp_post",
+    "x": 680,
+    "id": "lamp"
+   },
+   {
+    "sprite": "verge_tree_a",
+    "x": 760,
+    "id": "tree"
+   },
+   {
+    "sprite": "sign_stop_blank",
+    "x": 860,
+    "id": "stop_sign_blank"
+   },
+   {
+    "sprite": "bench",
+    "x": 960,
+    "id": "bench"
+   },
+   {
+    "sprite": "lamp_post",
+    "x": 1040,
+    "id": "lamp"
+   },
+   {
+    "sprite": "verge_tree_b",
+    "x": 1120,
+    "id": "tree"
+   },
+   {
+    "sprite": "mailbox",
+    "x": 1200,
+    "id": "mailbox"
+   },
+   {
+    "sprite": "trash_can",
+    "x": 1260,
+    "id": "trash"
+   },
+   {
+    "sprite": "verge_tree_a",
+    "x": 1340,
+    "id": "tree"
+   },
+   {
+    "sprite": "sign_school",
+    "x": 1420,
+    "id": "school_sign"
+   },
+   {
+    "sprite": "lamp_post",
+    "x": 1490,
+    "id": "lamp"
+   }
+  ],
+  "gutter": [
+   {
+    "sprite": "sewer",
+    "x": 330,
+    "id": "sewer"
+   },
+   {
+    "sprite": "sewer",
+    "x": 380,
+    "id": "sewer"
+   },
+   {
+    "sprite": "sewer",
+    "x": 430,
+    "id": "sewer"
+   }
+  ],
+  "fore": [
+   {
+    "sprite": "lawn_fence",
+    "from": 0,
+    "to": 560
+   },
+   {
+    "sprite": "lawn_hedge",
+    "from": 560,
+    "to": 1100
+   },
+   {
+    "sprite": "lawn_fence",
+    "from": 1100,
+    "to": 1800
+   }
+  ],
+  "people": [
+   {
+    "kind": "emory",
+    "x": 1300,
+    "dir": 0
+   }
+  ],
+  "frozen_birds": true,
+  "loop": {
+   "at": 1000,
+   "back_to": 640
+  }
+ }
+}
