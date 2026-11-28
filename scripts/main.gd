@@ -1,14 +1,14 @@
 extends Control
 ## The root of the game.
 ##
-## The world is drawn into a 320 x 180 SubViewport and scaled up by a whole number
+## The world is drawn into a 240 x 135 SubViewport and scaled up by a whole number
 ## (2x, 3x, 4x...) so every game pixel stays a crisp square, centred with black bars
 ## if the window doesn't divide evenly.
 ##
 ## Anything in the Overlay layer is drawn at the screen's full resolution on top of
 ## the pixel game. That's where the 3D jumpscares and full-size illustrations will go.
 
-const GAME_SIZE := Vector2i(320, 180)
+const GAME_SIZE := Vector2i(240, 135)
 
 @onready var game_view: SubViewportContainer = $GameView
 

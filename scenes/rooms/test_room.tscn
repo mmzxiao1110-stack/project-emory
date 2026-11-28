@@ -1,6 +1,42 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://scripts/test_room.gd" id="1_room"]
+[ext_resource type="Script" path="res://scripts/prop.gd" id="2_prop"]
 
 [node name="TestRoom" type="Node2D"]
+y_sort_enabled = true
 script = ExtResource("1_room")
+
+[node name="Bed" type="Node2D" parent="."]
+position = Vector2(50, 116)
+script = ExtResource("2_prop")
+kind = 1
+width = 40
+depth = 44
+height = 10
+front_color = Color(0.247, 0.188, 0.157, 1)
+
+[node name="Nightstand" type="Node2D" parent="."]
+position = Vector2(82, 82)
+script = ExtResource("2_prop")
+kind = 3
+width = 16
+depth = 10
+height = 14
+
+[node name="Dresser" type="Node2D" parent="."]
+position = Vector2(272, 82)
+script = ExtResource("2_prop")
+kind = 2
+width = 36
+depth = 10
+height = 28
+
+[node name="ToyChest" type="Node2D" parent="."]
+position = Vector2(256, 150)
+script = ExtResource("2_prop")
+width = 26
+depth = 12
+height = 12
+top_color = Color(0.62, 0.42, 0.36, 1)
+front_color = Color(0.48, 0.31, 0.27, 1)
