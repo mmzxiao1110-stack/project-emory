@@ -1,6 +1,10 @@
 """Flat pixel-art sprites that stand on the floor of angled rooms (plants, trees, racks...)."""
 import math
 import numpy as np
+import os
+import sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import pixel_trees as pt  # noqa: E402
 from iso import hexc, h2, OUTLINE
 
 rng = np.random.default_rng(7)
@@ -53,14 +57,13 @@ POT = [hexc("8a4f3a"), hexc("a8634a"), hexc("c27a5b")]
 def potted_plant(tall=True):
     w, h = (18, 30) if tall else (14, 18)
     a = canvas(w, h)
+    leaves = pt.bush(w, h - 8, seed=31) if not tall else pt.deciduous(w, h - 6, "bush", trunk_h=4, seed=31)
+    lh = leaves.shape[0]
+    m = leaves[:, :, 3] > 0
+    a[:lh][m] = leaves[m]
     rect(a, w / 2 - 4, h - 8, 8, 8, POT[1])
     rect(a, w / 2 - 5, h - 9, 10, 2, POT[2])
     rect(a, w / 2 + 2, h - 7, 2, 7, POT[0])
-    if tall:
-        blob(a, w / 2, h - 18, 7, 10, LEAF, seed=1)
-        blob(a, w / 2 - 3, h - 14, 4, 4, LEAF, seed=2)
-    else:
-        blob(a, w / 2, h - 12, 6, 5, LEAF, seed=3)
     return outline(a)
 
 
@@ -109,25 +112,12 @@ def globe():
 
 
 def tree(h=70):
-    w = 64
-    a = canvas(w, h)
-    trunk = [hexc("4a3229"), hexc("5e4031"), hexc("6f4d3a")]
-    for y in range(h - 30, h):
-        tw = 5 + (y - (h - 30)) * 0.12
-        for x in range(int(w / 2 - tw / 2), int(w / 2 + tw / 2)):
-            put(a, x, y, trunk[min(2, int((x - (w / 2 - tw / 2)) / tw * 3))])
-    for (cx, cy, rx, ry, s) in [(32, 24, 22, 16, 1), (20, 30, 12, 10, 2), (44, 30, 13, 10, 3), (32, 14, 14, 10, 4), (26, 38, 10, 7, 5), (40, 38, 10, 7, 6)]:
-        blob(a, cx, cy, rx, ry, LEAF, seed=s)
-    return outline(a)
+    """The garden tree (traditional pixel art, see pixel_trees.py)."""
+    return pt.deciduous(64, h, "light", trunk_h=30, seed=21)
 
 
 def bush(w=22, h=14, flowers=None):
-    a = canvas(w, h)
-    blob(a, w / 2, h / 2 + 1, w / 2 - 1, h / 2 - 1, LEAF, seed=w)
-    if flowers:
-        for i in range(8):
-            put(a, 2 + h2(i, w) * (w - 4), 2 + h2(w, i) * (h - 5), hexc(flowers))
-    return outline(a)
+    return pt.bush(w, h, seed=w + h, flowers=flowers)
 
 
 def bird_bath():

@@ -19,6 +19,7 @@ What a room description can have:
 The output is a background PNG, one PNG per prop, a sunlight PNG, and a .tscn with every
 node placed (sprites, footprint collisions, walls, areas, markers).
 """
+import json
 import math
 import os
 import numpy as np
@@ -121,10 +122,12 @@ class Room:
         self.spots = []           # dict(kind, name, rect/x,z, extra)
         self.wall_faces = []      # extra faces drawn into the background (rugs, wall cabinets)
         self.shadow_boxes = []    # boxes that block sunlight and darken the floor around them
-        self.light_strength = 0.27
+        self.light_strength = 0.42
         self.side_h = H           # height of the visible side wall (lower for a garden fence)
         self.walls = []           # explicit walls (see wall_x / wall_z); empty = the classic box shell
         self.door_h = 34          # height of doorways in full walls (the wall continues above them)
+        self.lights = []          # lamps (see light())
+        self.lamp_strength = 0.85
 
     # ---- camera
     def cam(self, p):
@@ -289,45 +292,13 @@ class Room:
             return base(u, v, p)
         return f
 
-    def run_base(self, run):
-        """The two floor points where the run's visible long face meets the floor."""
-        w = run["wall"]
-        x0, x1, z0, z1 = run["box"]
-        if w["axis"] == "x":
-            zf = z1 if self.facing((0, 0, 1)) else z0
-            return (x0, 0, zf), (x1, 0, zf)
-        xf = x1 if self.facing((1, 0, 0)) else x0
-        return (xf, 0, z0), (xf, 0, z1)
-
     # ---- lighting
-    def sunlit(self, p):
-        for w in self.windows:
-            s = self.sun
-            if w["wall"] == "back":
-                if s[2] <= 0:
-                    continue
-                t = p[2] / s[2]
-                a, y = p[0] - t * s[0], p[1] - t * s[1]
-            elif w["wall"] == "left":
-                if s[0] <= 0:
-                    continue
-                t = p[0] / s[0]
-                a, y = p[2] - t * s[2], p[1] - t * s[1]
-            else:
-                if s[0] >= 0:
-                    continue
-                t = (p[0] - self.W) / s[0]
-                a, y = p[2] - t * s[2], p[1] - t * s[1]
-            if w["a0"] <= a < w["a1"] and w["y0"] <= y < w["y1"]:
-                mid_a, mid_y = (w["a0"] + w["a1"]) / 2, (w["y0"] + w["y1"]) / 2
-                if abs(a - mid_a) < 1 or abs(y - mid_y) < 1:
-                    continue
-                back = -self.sun
-                if not any(_ray_hits_box(p, back, b) for b in self.shadow_boxes + self._sun_walls):
-                    return True
-        return False
+    def light(self, x, y, z, color="ffd9a0", radius=90, strength=1.0):
+        """A lamp: lights everything around it in the evening (the lamplight picture)."""
+        self.lights.append(dict(p=np.array([x, y, z], float), color=hexc(color), r=radius, k=strength))
 
     def occlusion(self, p):
+        """Floors darken a little right next to walls and furniture."""
         x, z = p[0], p[2]
         d = 99.0
         for run in self._floor_runs:
@@ -377,13 +348,24 @@ class Room:
         sx, sy, _ = self.cam(p)
         return (sx + self.offset[0], sy + self.offset[1])
 
-    def render(self, faces, floor_light=True):
+    def view_dir(self):
+        """The direction from the room toward the camera, in world units."""
+        a, b = self.yaw, self.pitch
+        return np.array([math.sin(a) * math.cos(b), math.sin(b), math.cos(a) * math.cos(b)])
+
+    def new_buffer(self):
         SW, SH = self.size
-        col = np.zeros((SH, SW, 4), float)
-        depth = np.full((SH, SW), -1e9)
-        ident = np.zeros((SH, SW), int)
-        lit = np.zeros((SH, SW), bool)
+        return dict(col=np.zeros((SH, SW, 3)), alpha=np.zeros((SH, SW), bool), depth=np.full((SH, SW), -1e9),
+                    ident=np.zeros((SH, SW), int), obj=np.zeros((SH, SW), int), pos=np.zeros((SH, SW, 3)),
+                    nrm=np.zeros((SH, SW, 3)), floor=np.zeros((SH, SW), bool))
+
+    def render(self, faces, buf, obj=0):
+        """Draws faces into buf with a depth test. Every pixel keeps its colour (with the face's
+        shading), depth, world position, normal and which object it belongs to (for outlines)."""
+        SW, SH = self.size
         ox, oy = self.offset
+        a_, b_ = self.yaw, self.pitch
+        ca, sa, cb, sb = math.cos(a_), math.sin(a_), math.cos(b_), math.sin(b_)
         for f in faces:
             if not self.facing(f.normal):
                 continue
@@ -405,107 +387,334 @@ class Room:
             rel = np.stack([gx - o[0], gy - o[1]], -1)
             ab = rel @ Minv.T
             inside = (ab[..., 0] >= 0) & (ab[..., 0] < 1) & (ab[..., 1] >= 0) & (ab[..., 1] < 1)
-            for (j, i) in zip(*np.nonzero(inside)):
-                a, b = ab[j, i]
+            js, is_ = np.nonzero(inside)
+            if len(js) == 0:
+                continue
+            A, B = ab[js, is_, 0], ab[js, is_, 1]
+            P = f.o[None, :] + A[:, None] * f.U[None, :] + B[:, None] * f.V[None, :]
+            D = (P[:, 0] * sa + P[:, 2] * ca) * cb + P[:, 1] * sb
+            Y, X = y0 + js, x0 + is_
+            win = D > buf["depth"][Y, X]
+            for k in np.nonzero(win)[0]:
+                a, b = A[k], B[k]
                 if f.mask is not None and not f.mask(a * f.lu, b * f.lv):
                     continue
-                p = f.o + a * f.U + b * f.V
-                d = self.cam(p)[2]
-                X, Y = x0 + i, y0 + j
-                if d <= depth[Y, X]:
+                if D[k] <= buf["depth"][Y[k], X[k]]:
                     continue
+                p = P[k]
                 c = f.tex(a * f.lu, b * f.lv, p)
                 if c is None:
                     continue
-                c = np.array(c, float) * f.shade
+                c = np.array(c, float)[:3] * f.shade
+                yy, xx = Y[k], X[k]
                 if f.kind == "floor":
                     c = c * self.occlusion(p)
-                    lit[Y, X] = floor_light and self.sunlit(p)
-                else:
-                    lit[Y, X] = False
-                depth[Y, X] = d
-                ident[Y, X] = f.ident
-                col[Y, X, :3] = c
-                col[Y, X, 3] = 255
-        return col, ident, lit
+                buf["depth"][yy, xx] = D[k]
+                buf["ident"][yy, xx] = f.ident
+                buf["obj"][yy, xx] = obj
+                buf["col"][yy, xx] = c
+                buf["alpha"][yy, xx] = True
+                buf["pos"][yy, xx] = p
+                buf["nrm"][yy, xx] = f.normal
+                buf["floor"][yy, xx] = f.kind == "floor"
+        return buf
+
+    def render_billboard(self, img, x, z, buf, obj):
+        """A flat picture standing upright on the floor at (x, z), facing the camera."""
+        h, w = img.shape[:2]
+        ax, ay = self.scr((x, 0, z))
+        ax, ay = round(ax), round(ay)
+        d0 = self.cam((x, 0, z))[2]
+        cb, sb = math.cos(self.pitch), math.sin(self.pitch)
+        vd = self.view_dir()
+        for j in range(h):
+            for i in range(w):
+                if img[j, i, 3] < 128:
+                    continue
+                X, Y = ax - w // 2 + i, ay - h + j
+                if not (0 <= X < self.size[0] and 0 <= Y < self.size[1]):
+                    continue
+                hy = (ay - Y - 0.5) / cb
+                d = d0 + hy * sb
+                if d <= buf["depth"][Y, X]:
+                    continue
+                buf["depth"][Y, X] = d
+                buf["ident"][Y, X] = 900000 + obj
+                buf["obj"][Y, X] = obj
+                buf["col"][Y, X] = img[j, i, :3]
+                buf["alpha"][Y, X] = True
+                buf["pos"][Y, X] = (x + (i - w / 2) * math.cos(self.yaw), hy, z - (i - w / 2) * math.sin(self.yaw))
+                buf["nrm"][Y, X] = vd
+                buf["floor"][Y, X] = False
+
+    # ---- light
+    def _boxes_block(self, P, L, boxes, max_t=None):
+        """For points P (n x 3) and directions L (n x 3 or 3), which rays hit any box."""
+        n = len(P)
+        hit = np.zeros(n, bool)
+        Lb = np.broadcast_to(L, P.shape)
+        with np.errstate(divide="ignore", invalid="ignore"):
+            inv = 1.0 / np.where(np.abs(Lb) < 1e-9, 1e-9, Lb)
+        for (x0, x1, y0, y1, z0, z1) in boxes:
+            lo = np.array([x0, y0, z0])
+            hi = np.array([x1, y1, z1])
+            t1 = (lo[None, :] - P) * inv
+            t2 = (hi[None, :] - P) * inv
+            tmin = np.max(np.minimum(t1, t2), axis=1)
+            tmax = np.min(np.maximum(t1, t2), axis=1)
+            tmin = np.maximum(tmin, 0.6)
+            if max_t is not None:
+                tmax = np.minimum(tmax, max_t)
+            hit |= tmax >= tmin
+        return hit
+
+    def sun_layer(self, buf, blockers):
+        """Sunlight through the windows, on every surface it reaches, in pixel-art bands."""
+        H_, W_ = buf["depth"].shape
+        out = np.zeros((H_, W_, 4))
+        if not self.windows or self.light_strength <= 0:
+            return out
+        L = -np.array(self.sun, float)
+        L = L / np.linalg.norm(L)
+        idx = np.nonzero(buf["alpha"])
+        P = buf["pos"][idx]
+        N = buf["nrm"][idx]
+        ndl = N @ L
+        lit = np.zeros(len(P), bool)
+        for w in self.windows:
+            if w["wall"] == "back":
+                if L[2] >= 0:
+                    continue
+                t = -P[:, 2] / L[2]
+                a, y = P[:, 0] + t * L[0], P[:, 1] + t * L[1]
+            elif w["wall"] == "left":
+                if L[0] >= 0:
+                    continue
+                t = -P[:, 0] / L[0]
+                a, y = P[:, 2] + t * L[2], P[:, 1] + t * L[1]
+            else:
+                if L[0] <= 0:
+                    continue
+                t = (self.W - P[:, 0]) / L[0]
+                a, y = P[:, 2] + t * L[2], P[:, 1] + t * L[1]
+            mid_a, mid_y = (w["a0"] + w["a1"]) / 2, (w["y0"] + w["y1"]) / 2
+            inwin = (a >= w["a0"]) & (a < w["a1"]) & (y >= w["y0"]) & (y < w["y1"]) & (t > 0)
+            inwin &= ~((np.abs(a - mid_a) < 1.0) | (np.abs(y - mid_y) < 1.0))   # the window's cross bars
+            lit |= inwin
+        lit &= ndl > 0.05
+        cand = np.nonzero(lit)[0]
+        if len(cand):
+            blocked = self._boxes_block(P[cand], L, blockers)
+            lit[cand[blocked]] = False
+        # two bands: full where the surface faces the sun, half where it's at a slant
+        band = np.where(ndl > 0.45, 1.0, 0.55) * lit
+        img = np.zeros((H_, W_))
+        img[idx] = band
+        # soft edge: a dithered ring of half light around each patch
+        on = img > 0
+        pad = np.pad(on, 1)
+        near = (pad[:-2, 1:-1] | pad[2:, 1:-1] | pad[1:-1, :-2] | pad[1:-1, 2:]) & ~on & buf["alpha"]
+        yy, xx = np.mgrid[0:H_, 0:W_]
+        img[near & (B4[yy % 4, xx % 4] < 0.5)] = 0.4
+        warm = np.array([255, 232, 176], float)
+        alb = buf["col"] / 255.0
+        out[..., :3] = np.clip(warm[None, None, :] * (0.55 + 0.45 * alb), 0, 255)
+        out[..., 3] = 255 * self.light_strength * img
+        return out
+
+    def normal_map(self, buf):
+        """Which way each pixel faces, as seen on screen (red = right, green = up, blue = out)."""
+        o = np.array(self.cam((0, 0, 0)))
+        R = np.array([np.array(self.cam(e)) - o for e in np.eye(3)])     # rows: world axes on screen
+        n = buf["nrm"] @ R
+        n[..., 1] *= -1
+        out = np.zeros(n.shape[:2] + (4,))
+        out[..., :3] = np.clip((n + 1) * 127.5, 0, 255)
+        out[..., 3] = np.where(buf["alpha"], 255, 0)
+        return out
+
+    def lamp_layer(self, buf, blockers):
+        """Lamplight for the evening: warm pools around each lamp, banded, with shadows."""
+        H_, W_ = buf["depth"].shape
+        out = np.zeros((H_, W_, 4))
+        if not self.lights:
+            return out
+        idx = np.nonzero(buf["alpha"])
+        P = buf["pos"][idx]
+        N = buf["nrm"][idx]
+        self._lamp_masks = []
+        total = np.zeros((len(P), 3))
+        level = np.zeros(len(P))
+        for lt in self.lights:
+            V = lt["p"][None, :] - P
+            d = np.linalg.norm(V, axis=1) + 1e-6
+            Ld = V / d[:, None]
+            fall = np.clip(1 - d / lt["r"], 0, 1) ** 1.6
+            ndl = np.clip(np.sum(N * Ld, axis=1), 0, 1)
+            inten = fall * (0.3 + 0.7 * ndl) * lt["k"]
+            cand = np.nonzero(inten > 0.02)[0]
+            if len(cand):
+                boxes = [b for b in blockers if not (b[0] - 1 <= lt["p"][0] <= b[1] + 1 and b[2] - 1 <= lt["p"][1] <= b[3] + 1 and b[4] - 1 <= lt["p"][2] <= b[5] + 1)]
+                blocked = self._boxes_block(P[cand], Ld[cand], boxes, max_t=d[cand] - 1.0)
+                inten[cand[blocked]] *= 0.15
+            level += inten
+            total += inten[:, None] * lt["color"][None, :]
+            vis = np.zeros((H_, W_))
+            ok = np.ones(len(P))
+            if len(cand):
+                ok[cand[blocked]] = 0.15
+            vis[idx] = ok * (fall > 0)
+            self._lamp_masks.append(vis)
+        img = np.zeros((H_, W_))
+        img[idx] = level
+        col = np.zeros((H_, W_, 3))
+        col[idx] = total / np.maximum(level, 1e-6)[:, None]
+        # quantise into bands with ordered dithering between them (the pixel-art look)
+        yy, xx = np.mgrid[0:H_, 0:W_]
+        q = np.floor(np.clip(img, 0, 1.2) * 4 + B4[yy % 4, xx % 4] - 0.5) / 4
+        q = np.clip(q, 0, 1.2)
+        alb = buf["col"] / 255.0
+        out[..., :3] = np.clip(col * (0.5 + 0.5 * alb), 0, 255)
+        out[..., 3] = 255 * self.lamp_strength * q * buf["alpha"]
+        return out
 
     # ---- output
+    def variants(self):
+        """The days that look different (furniture or pictures that only appear on some days)."""
+        days = set()
+        for d in list(self.props.values()) + list(self.billboards.values()) + list(self.overlays.values()):
+            if d.get("days"):
+                days.update(d["days"])
+        return [1, 2, 3] if days else [1]
+
+    def compose(self, day):
+        """The whole room as seen on a day: floor, walls, furniture and pictures, depth tested."""
+        buf = self.new_buffer()
+        self.render(self.shell_faces(), buf, obj=0)
+        runs = self.wall_runs()
+        for i, run in enumerate(runs):
+            self.render(self.run_faces(run), buf, obj=1)          # walls count as one thing
+        k = 10
+        for name, prop in self.props.items():
+            k += 1
+            if prop["days"] and day not in prop["days"]:
+                continue
+            self.render(prop["faces"], buf, obj=k)
+        for name, ov in self.overlays.items():
+            if not ov["visible"] or (ov["days"] and day not in ov["days"]):
+                continue
+            # pictures sit a hair in front of their wall
+            self.render(ov["faces"], buf, obj=1)
+        for name, bb in self.billboards.items():
+            k += 1
+            if bb["days"] and day not in bb["days"]:
+                continue
+            self.render_billboard(bb["image"], bb["x"], bb["z"], buf, obj=k)
+        return buf
+
     def build(self, art_dir, scene_path, script_path, extra=None, res_dir=None):
-        """Renders everything and writes the scene. extra: dict of exported script values."""
+        """Renders every picture and writes the scene. extra: dict of exported script values."""
         os.makedirs(art_dir, exist_ok=True)
-        for f in os.listdir(art_dir):          # old pictures (walls get renumbered)
+        for f in os.listdir(art_dir):
             if f.endswith(".png") or f.endswith(".png.import"):
                 os.remove(os.path.join(art_dir, f))
         self.layout()
-        self._runs_cache = self.wall_runs()
         self._floor_runs = self.wall_runs(with_lintels=False)
-        self._sun_walls = [(r["box"][0], r["box"][1], r["y0"], r["wall"]["h"], r["box"][2], r["box"][3]) for r in self._runs_cache if r["wall"]["interior"]]
+        blockers = [b for b in self.shadow_boxes] + [(r["box"][0], r["box"][1], r["y0"], r["wall"]["h"], r["box"][2], r["box"][3])
+                                                     for r in self.wall_runs() if r["wall"]["interior"]]
         res_dir = res_dir or "res://" + os.path.relpath(art_dir, ROOT).replace(os.sep, "/")
-        bg, ident, lit = self.render(self.shell_faces())
-        bg = edges(bg, ident, 0.88)
-        canvas = np.zeros_like(bg)
-        canvas[:, :, :3] = hexc("0d0a12")
-        canvas[:, :, 3] = 255
-        m = bg[:, :, 3] > 0
-        canvas[m] = bg[m]
-        save(canvas, os.path.join(art_dir, "background.png"))
-        save(sunlight_layer(lit, self.light_strength), os.path.join(art_dir, "sunlight.png"))
+        days = self.variants()
+        for day in days:
+            buf = self.compose(day)
+            col = np.zeros(buf["col"].shape[:2] + (4,))
+            col[..., :3] = buf["col"]
+            col[..., 3] = np.where(buf["alpha"], 255, 0)
+            col = edges(col, buf["ident"], 0.88)
+            col = object_outline(col, buf)
+            canvas = np.zeros_like(col)
+            canvas[:, :, :3] = hexc("0d0a12")
+            canvas[:, :, 3] = 255
+            m = col[:, :, 3] > 0
+            canvas[m] = col[m]
+            save(canvas, os.path.join(art_dir, f"background_d{day}.png"))
+            save(encode_depth(buf), os.path.join(art_dir, f"depth_d{day}.png"))
+            save(self.sun_layer(buf, blockers), os.path.join(art_dir, f"sunlight_d{day}.png"))
+            save(self.lamp_layer(buf, blockers), os.path.join(art_dir, f"lamplight_d{day}.png"))
+            # for the Pixel Lighter pass (tools/pixel_lighter): albedo, screen-space normals, lamps
+            aux = os.path.join(ROOT, "build", "lighting", self.name)
+            os.makedirs(aux, exist_ok=True)
+            save(canvas, os.path.join(aux, f"albedo_d{day}.png"))
+            save(self.normal_map(buf), os.path.join(aux, f"normal_d{day}.png"))
+            for i, m in enumerate(getattr(self, "_lamp_masks", [])):
+                mm = np.zeros(m.shape + (4,))
+                mm[..., :3] = (m * 255)[..., None]
+                mm[..., 3] = 255
+                save(mm, os.path.join(aux, f"reach_{i}_d{day}.png"))
+            json.dump([dict(x=self.scr(lt["p"])[0], y=self.scr(lt["p"])[1], height=float(lt["p"][1]), radius=lt["r"],
+                            color="#%02x%02x%02x" % tuple(int(v) for v in lt["color"]), strength=lt["k"]) for lt in self.lights],
+                      open(os.path.join(aux, "lights.json"), "w"), indent=1)
 
         nodes = []
-        # walls: one picture per stretch between doorways
-        for i, run in enumerate(self._runs_cache):
-            col, idw, _ = self.render(self.run_faces(run), floor_light=False)
-            if col[:, :, 3].max() == 0:
-                continue
-            col = edges(col, idw, 0.88)
-            sprite, (sx0, sy0) = crop(col)
-            name = f"wall_{i:02d}"
-            save(sprite, os.path.join(art_dir, f"{name}.png"))
-            pa, pb = run_base = self.run_base(run)
-            a, b = self.scr(pa), self.scr(pb)
-            if a[0] > b[0]:
-                a, b = b, a
-            nodes.append(dict(name=name, wall=True, anchor=(sx0, sy0), base=((a[0] - sx0, a[1] - sy0), (b[0] - sx0, b[1] - sy0))))
         for name, prop in self.props.items():
-            col, idp, _ = self.render(prop["faces"], floor_light=False)
-            if col[:, :, 3].max() == 0:
-                continue
-            col = outline(edges(col, idp, 0.86))
-            sprite, (sx0, sy0) = crop(col)
-            save(sprite, os.path.join(art_dir, f"{name}.png"))
             x0, x1, z0, z1 = prop["footprint"]
             corners = [self.scr((x, 0, z)) for (x, z) in ((x0, z0), (x1, z0), (x1, z1), (x0, z1))]
             anchor = max(corners, key=lambda c: c[1])
             anchor = (round(anchor[0]), round(anchor[1]))
             poly = [(c[0] - anchor[0], c[1] - anchor[1]) for c in corners]
-            nodes.append(dict(name=name, anchor=anchor, offset=(sx0 - anchor[0], sy0 - anchor[1]), poly=poly, days=prop["days"], solid=True))
-        for name, ov in self.overlays.items():
-            col, idp, _ = self.render(ov["faces"], floor_light=False)
-            if col[:, :, 3].max() == 0:
-                continue
-            col = edges(col, idp, 0.9)
-            sprite, (sx0, sy0) = crop(col)
-            save(sprite, os.path.join(art_dir, f"{name}.png"))
-            # sorted by the floor below the picture (just in front of its wall), so it draws over the wall
-            f0 = ov["faces"][0]
-            c = f0.o + f0.U / 2 + f0.V / 2
-            gx, gy = self.scr((c[0], 0, c[2]))
-            nodes.append(dict(name=name, anchor=(gx, gy + 1.0), offset=(sx0 - gx, sy0 - gy - 1.0), poly=None, days=ov["days"], solid=False, overlay=True,
-                              visible=ov["visible"]))
+            nodes.append(dict(name=name, anchor=anchor, poly=poly, days=prop["days"]))
         for name, bb in self.billboards.items():
-            img = bb["image"]
-            save(img, os.path.join(art_dir, f"{name}.png"))
+            if not bb["footprint"]:
+                continue
             ax, ay = self.scr((bb["x"], 0, bb["z"]))
             anchor = (round(ax), round(ay))
-            h, w = img.shape[:2]
-            poly = None
-            if bb["footprint"]:
-                x0, x1, z0, z1 = bb["footprint"]
-                corners = [self.scr((x, 0, z)) for (x, z) in ((x0, z0), (x1, z0), (x1, z1), (x0, z1))]
-                poly = [(c[0] - anchor[0], c[1] - anchor[1]) for c in corners]
-            nodes.append(dict(name=name, anchor=anchor, offset=(-(w // 2), -h), poly=poly, days=bb["days"], solid=poly is not None))
-        write_scene(self, nodes, scene_path, script_path, res_dir, extra or {})
+            x0, x1, z0, z1 = bb["footprint"]
+            corners = [self.scr((x, 0, z)) for (x, z) in ((x0, z0), (x1, z0), (x1, z1), (x0, z1))]
+            nodes.append(dict(name=name, anchor=anchor, poly=[(c[0] - anchor[0], c[1] - anchor[1]) for c in corners], days=bb["days"]))
+        # pictures that appear during the story (Claire's painting): their own sprites
+        pictures = []
+        for name, ov in self.overlays.items():
+            if ov["visible"]:
+                continue
+            buf = self.new_buffer()
+            self.render(ov["faces"], buf, obj=1)
+            col = np.zeros(buf["col"].shape[:2] + (4,))
+            col[..., :3] = buf["col"]
+            col[..., 3] = np.where(buf["alpha"], 255, 0)
+            if col[:, :, 3].max() == 0:
+                continue
+            col = edges(col, buf["ident"], 0.9)
+            sprite, (sx0, sy0) = crop(col)
+            save(sprite, os.path.join(art_dir, f"{name}.png"))
+            pictures.append(dict(name=name, pos=(sx0, sy0)))
+        write_scene(self, nodes, pictures, len(days), scene_path, script_path, res_dir, extra or {})
         return nodes
+
+
+def encode_depth(buf):
+    """Depth (how near the camera each pixel is) packed into red and green, 1/16 unit steps.
+    Empty pixels are 0, i.e. as far away as possible."""
+    d = np.where(buf["alpha"], buf["depth"], -1000.0)
+    v = np.clip(np.round((d + 1000.0) * 16.0), 0, 65535).astype(np.int64)
+    out = np.zeros(d.shape + (4,))
+    out[..., 0] = v >> 8
+    out[..., 1] = v & 255
+    out[..., 3] = 255
+    return out
+
+
+def object_outline(col, buf):
+    """A dark outline around each piece of furniture where it meets something behind it."""
+    obj, depth, a = buf["obj"], buf["depth"], buf["alpha"]
+    out = col.copy()
+    H_, W_ = obj.shape
+    edge = np.zeros((H_, W_), bool)
+    for dy, dx in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+        o2 = np.roll(np.roll(obj, dy, 0), dx, 1)
+        d2 = np.roll(np.roll(depth, dy, 0), dx, 1)
+        a2 = np.roll(np.roll(a, dy, 0), dx, 1)
+        edge |= (obj >= 10) & a & ((o2 != obj) & ((d2 < depth - 1.0) | ~a2))
+    out[edge, :3] = OUTLINE
+    return out
 
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
@@ -574,27 +783,24 @@ def save(arr, path):
 
 
 # --------------------------------------------------------------------------- scene writer
-def write_scene(room, nodes, scene_path, script_path, res_dir, extra):
+def write_scene(room, nodes, pictures, variants, scene_path, script_path, res_dir, extra):
     def vecs(points):
         return "PackedVector2Array(" + ", ".join(f"{p[0]:.1f}, {p[1]:.1f}" for p in points) + ")"
 
-    def floor_poly(rect, grow=0.0):
+    def floor_poly(rect):
         x0, x1, z0, z1 = rect
-        pts = [room.scr((x, 0, z)) for (x, z) in ((x0 - grow, z0 - grow), (x1 + grow, z0 - grow), (x1 + grow, z1 + grow), (x0 - grow, z1 + grow))]
-        return pts
+        return [room.scr((x, 0, z)) for (x, z) in ((x0, z0), (x1, z0), (x1, z1), (x0, z1))]
 
     ext = [
         ("Script", script_path, "1_script"),
-        ("Texture2D", f"{res_dir}/background.png", "2_bg"),
-        ("Texture2D", f"{res_dir}/sunlight.png", "3_sun"),
+        ("Script", "res://scripts/room_picture.gd", "2_picture"),
         ("Script", "res://scripts/interactable.gd", "4_interact"),
         ("Script", "res://scripts/exit_area.gd", "5_exit"),
         ("Script", "res://scripts/surface_area.gd", "6_surface"),
         ("Script", "res://scripts/day_only.gd", "7_days"),
-        ("Script", "res://scripts/wall.gd", "8_wall"),
     ]
-    for i, n in enumerate(nodes):
-        ext.append(("Texture2D", f"{res_dir}/{n['name']}.png", f"{10 + i}_{n['name']}"))
+    for i, pic in enumerate(pictures):
+        ext.append(("Texture2D", f"{res_dir}/{pic['name']}.png", f"{10 + i}_{pic['name']}"))
     L = ["[gd_scene format=3]", ""]
     for t, p, i in ext:
         L.append(f'[ext_resource type="{t}" path="{p}" id="{i}"]')
@@ -602,32 +808,27 @@ def write_scene(room, nodes, scene_path, script_path, res_dir, extra):
     L += [f"; Generated by tools/placeholder_art ({room.name}). Edit the generator, not this file.",
           f'[node name="{room.name}" type="Node2D"]', "y_sort_enabled = true", 'script = ExtResource("1_script")',
           f"room_size = Vector2i({room.size[0]}, {room.size[1]})",
-          f"room_yaw_degrees = {math.degrees(room.yaw):.1f}", f"depth_scale = {room.depth_scale:.4f}"]
+          f"room_yaw_degrees = {math.degrees(room.yaw):.1f}", f"depth_scale = {room.depth_scale:.4f}", f"floor_y = {room.offset[1]:.3f}"]
     for k, v in extra.items():
         L.append(f"{k} = {v}")
-    L += ["", '[node name="Background" type="Sprite2D" parent="."]', "z_index = -10", 'texture = ExtResource("2_bg")', "centered = false", ""]
-    for i, n in enumerate(nodes):
-        if n.get("wall"):
-            (ax, ay), (bx, by) = n["base"]
-            L += [f'[node name="{n["name"]}" type="Node2D" parent="."]', f"position = Vector2({n['anchor'][0]}, {n['anchor'][1]})",
-                  'script = ExtResource("8_wall")', f'texture = ExtResource("{10 + i}_{n["name"]}")',
-                  f"base_from = Vector2({ax:.2f}, {ay:.2f})", f"base_to = Vector2({bx:.2f}, {by:.2f})", ""]
-            continue
-        L += [f'[node name="{n["name"]}" type="Sprite2D" parent="."]', f"position = Vector2({n['anchor'][0]:.2f}, {n['anchor'][1]:.2f})",
-              f'texture = ExtResource("{10 + i}_{n["name"]}")', "centered = false", f"offset = Vector2({n['offset'][0]:.2f}, {n['offset'][1]:.2f})"]
-        if n.get("overlay") and not n.get("visible", True):
-            L.append("visible = false")
+    # the room picture (floor, walls and furniture in one), its depth, and its two lights
+    L += ["", '[node name="Background" type="Sprite2D" parent="."]', "z_index = -10", "centered = false",
+          'script = ExtResource("2_picture")', f'folder = "{res_dir}"', f"variants = {variants}", ""]
+    L += ['[node name="Sunlight" type="Sprite2D" parent="."]', "z_index = -9", 'material = SubResource("add")', "centered = false", ""]
+    L += ['[node name="Lamplight" type="Sprite2D" parent="."]', "z_index = -9", 'material = SubResource("add")', "centered = false", "visible = false", ""]
+    for i, pic in enumerate(pictures):
+        L += [f'[node name="{pic["name"]}" type="Sprite2D" parent="."]', "z_index = -8", f"position = Vector2({pic['pos'][0]}, {pic['pos'][1]})",
+              f'texture = ExtResource("{10 + i}_{pic["name"]}")', "centered = false", "visible = false", ""]
+    # what you bump into: furniture footprints (some only on some days) and walls
+    for n in nodes:
+        L += [f'[node name="{n["name"]}" type="Node2D" parent="."]', f"position = Vector2({n['anchor'][0]}, {n['anchor'][1]})"]
         if n["days"]:
             L += ['script = ExtResource("7_days")', f"days = Array[int]({list(n['days'])})"]
-        L.append("")
-        if n["poly"]:
-            L += [f'[node name="Footprint" type="StaticBody2D" parent="{n["name"]}"]', "",
-                  f'[node name="Shape" type="CollisionPolygon2D" parent="{n["name"]}/Footprint"]', f"polygon = {vecs(n['poly'])}", ""]
-    # walls: the footprint of every stretch of wall
+        L += ["", f'[node name="Footprint" type="StaticBody2D" parent="{n["name"]}"]', "",
+              f'[node name="Shape" type="CollisionPolygon2D" parent="{n["name"]}/Footprint"]', f"polygon = {vecs(n['poly'])}", ""]
     L += ['[node name="Walls" type="StaticBody2D" parent="."]', ""]
     for k, run in enumerate(room.wall_runs(with_lintels=False)):
-        x0, x1, z0, z1 = run["box"]
-        L += [f'[node name="Wall{k}" type="CollisionPolygon2D" parent="Walls"]', f"polygon = {vecs(floor_poly((x0, x1, z0, z1)))}", ""]
+        L += [f'[node name="Wall{k}" type="CollisionPolygon2D" parent="Walls"]', f"polygon = {vecs(floor_poly(run['box']))}", ""]
     # areas and markers
     L += ['[node name="Spots" type="Node2D" parent="."]', ""]
     for s in room.spots:
@@ -645,7 +846,6 @@ def write_scene(room, nodes, scene_path, script_path, res_dir, extra):
             if kind == "spawn":
                 L.append(f'metadata/facing = "{s["facing"]}"')
             L.append("")
-    L += ['[node name="Sunlight" type="Sprite2D" parent="."]', "z_index = -9", 'material = SubResource("add")', 'texture = ExtResource("3_sun")', "centered = false", ""]
     os.makedirs(os.path.dirname(scene_path), exist_ok=True)
     with open(scene_path, "w") as f:
         f.write("\n".join(L))

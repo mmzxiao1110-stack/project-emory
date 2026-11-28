@@ -31,6 +31,8 @@ extends CharacterBody2D
 var default_surface := "carpet"
 ## True while a cutscene is running: input is ignored.
 var cutscene := false
+## True while sitting (see sit()); moving gets her up.
+var seated := false
 
 const FACING_VECTORS := {"down": Vector2.DOWN, "up": Vector2.UP, "left": Vector2.LEFT, "right": Vector2.RIGHT}
 
@@ -52,6 +54,7 @@ func _ready() -> void:
 	if Engine.is_editor_hint():
 		return
 	add_to_group("player")
+	sprite.material = Occlusion.material()
 	sprite.frame_changed.connect(_on_frame_changed)
 	_reach = _make_area("Reach", 2, 5.0)
 	_feet = _make_area("Feet", 4, 2.0)
@@ -139,6 +142,10 @@ func _physics_process(delta: float) -> void:
 		input = Input.get_vector(&"move_left", &"move_right", &"move_up", &"move_down")
 		if side_scroll:
 			input.y = 0.0
+	if seated:
+		if input == Vector2.ZERO:
+			return
+		seated = false
 	velocity = _along_floor(input) * walk_speed
 	move_and_slide()
 	if input != Vector2.ZERO:
@@ -157,8 +164,20 @@ func walk_to(target: Vector2, speed := 40.0) -> void:
 
 
 func face(direction: String) -> void:
+	seated = false
 	facing = direction
 	_play("idle_" + facing)
+
+
+## Sits down on the spot (a chair at a table or desk): crouches, then sits, facing "up" (back
+## to you) or "down". She stays seated until the player moves.
+func sit(direction := "up") -> void:
+	facing = direction
+	seated = true
+	_play("crouch_" + direction)
+	await get_tree().create_timer(0.14).timeout
+	if seated:
+		_play("sit_" + direction)
 
 
 func face_toward(point: Vector2) -> void:

@@ -307,3 +307,6 @@ A photo by the front door. Mom and Daddy, before I was born.
 
 == foyer_photo.d3 ==
 Mom and a man. His face is too small to see.
+
+== washer ==
+The washing machine. It shakes when it spins, like it's cold.

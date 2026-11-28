@@ -16,6 +16,8 @@ var walk_speed := 42.0
 ## Turn to look at Claire when she's close (Emory does this).
 var watch_claire := false
 var talkable := true
+## True while sitting (see sit()).
+var seated := false
 
 var sprite: AnimatedSprite2D
 var _target := Vector2.INF
@@ -35,6 +37,7 @@ func _ready() -> void:
 	sprite = AnimatedSprite2D.new()
 	sprite.centered = false
 	sprite.sprite_frames = AsepriteSheet.load_frames(sheet)
+	sprite.material = Occlusion.material()
 	add_child(sprite)
 	var h := 20.0
 	if sprite.sprite_frames != null:
@@ -70,6 +73,8 @@ func set_talkable(on: bool) -> void:
 
 
 func face(direction: String) -> void:
+	if seated:
+		return
 	facing = direction
 	play_anim("idle_" + direction)
 
@@ -82,6 +87,17 @@ func face_toward(point: Vector2) -> void:
 		face("down" if d.y > 0 else "up")
 
 
+## Sits down on the spot (on a chair at a table or desk): crouches, then sits, facing "up"
+## (back to you) or "down". Stays seated until they walk or face somewhere.
+func sit(direction := "up") -> void:
+	facing = direction
+	seated = true
+	play_anim("crouch_" + direction)
+	await get_tree().create_timer(0.14).timeout
+	if seated:
+		play_anim("sit_" + direction)
+
+
 func play_anim(anim: String) -> void:
 	if sprite == null or sprite.sprite_frames == null or not sprite.sprite_frames.has_animation(anim):
 		return
@@ -90,6 +106,7 @@ func play_anim(anim: String) -> void:
 
 
 func walk_to(target: Vector2, speed := -1.0) -> void:
+	seated = false
 	_target = target
 	if speed > 0:
 		walk_speed = speed

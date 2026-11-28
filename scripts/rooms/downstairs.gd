@@ -3,8 +3,8 @@ extends Room
 ## Mom at the piano (day 3), dinner every evening (with Anna on day 2).
 ##
 ## The ground floor doesn't quite make sense: the stairs come down into the kitchen, the
-## front door is only reachable through the living room and the piano room, and the hall has
-## a locked door that doesn't lead anywhere and just stops.
+## front door is only reachable through the living room and the piano room, the study has
+## no door you can open, and the long hallway stops at a wall.
 
 const MARIE := "res://assets/sprites/marie/spr_marie.json"
 const MARIE_PIANO := "res://assets/sprites/marie/spr_marie_piano.json"
@@ -39,8 +39,10 @@ func setup() -> void:
 				marie = add_npc("marie", MARIE, "marie_stove", "down")
 		else:
 			marie = add_npc("marie", MARIE, "marie_table", "down")
+			marie.sit("down")
 			if day == 2:
 				anna = add_npc("anna", ANNA, "anna_table", "down")
+				anna.sit("down")
 
 
 func on_enter(spawn: String) -> void:
@@ -163,9 +165,10 @@ func do_action(action: String) -> void:
 			_take("piano_book")
 		"anna_leaves":
 			if anna != null:
-				# out through the back door, the way she came in
+				# out through the mudroom and the back door, the way she came in
 				anna.set_talkable(false)
-				await anna.walk_to(marker("back_door_in"), 46.0)
+				for m in ["dining_door", "mudroom_middle", "back_door_in"]:
+					await anna.walk_to(marker(m), 46.0)
 				Audio.play("door_open", -8.0)
 				anna.queue_free()
 				anna = null
@@ -180,10 +183,12 @@ func _take(item: String) -> void:
 func _sit_and_eat(meal: String) -> void:
 	lock(true)
 	await claire.walk_to(marker("claire_table") + Vector2(0, 2), 44.0)
-	claire.face("up")
 	Audio.play("chair_scrape", -8.0)
-	await wait(0.4)
-	if marie != null:
+	await claire.sit("up")
+	await wait(0.3)
+	if marie != null and marie.position.distance_to(marker("marie_table")) < 4.0:
+		marie.sit("down")
+	elif marie != null:
 		marie.face("down")
 	await say(meal + "_talk")
 	await Scenes.fade_out(0.6)
@@ -231,7 +236,7 @@ func _watch_tv() -> void:
 	# Mom has set the table
 	if marie != null:
 		marie.position = marker("marie_table")
-		marie.face("down")
+		marie.sit("down")
 	await wait(0.6)
 	await Scenes.fade_in(1.0)
 	await say("dinner_call")

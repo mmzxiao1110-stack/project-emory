@@ -36,14 +36,15 @@ func setup() -> void:
 			if seat == CLAIRE_SEAT or seat == emory_seat:
 				continue
 			if seat == "seat_0_0":
-				add_npc("anna", ANNA, seat, "up", "anna")
+				add_npc("anna", ANNA, seat, "up", "anna").sit("up")
 				continue
 			var kid: String = order[k]
 			k += 1
 			if day == 3 and seat == "seat_2_0":
 				continue  # day 3: this seat is simply empty
-			add_npc("kid_%d_%d" % [row, col], "res://assets/sprites/kids/spr_kid_%s.json" % kid, seat, "up", "kid")
+			add_npc("kid_%d_%d" % [row, col], "res://assets/sprites/kids/spr_kid_%s.json" % kid, seat, "up", "kid").sit("up")
 	emory = add_npc("emory", EMORY, emory_seat, "up", "emory")
+	emory.sit("up")
 	emory.watch_claire = true
 	_drone = AudioStreamPlayer2D.new()
 	_drone.stream = load("res://assets/audio/sfx/sfx_emory_drone.wav")
@@ -102,8 +103,8 @@ func do_action(action: String) -> void:
 		"sit":
 			lock(true)
 			await claire.walk_to(marker(CLAIRE_SEAT), 40.0)
-			claire.face("up")
 			Audio.play("chair_scrape", -8.0)
+			await claire.sit("up")
 			await wait(0.5)
 			lock(false)
 		"worksheet":
@@ -121,7 +122,7 @@ func do_action(action: String) -> void:
 		"back_to_seat":
 			lock(true)
 			await claire.walk_to(marker(CLAIRE_SEAT), 40.0)
-			claire.face("up")
+			await claire.sit("up")
 			lock(false)
 		"paint":
 			lock(true)

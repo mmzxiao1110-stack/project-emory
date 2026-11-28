@@ -38,7 +38,6 @@ var layout: Dictionary
 var going_home := false
 var _clouds: Array[Sprite2D] = []
 var _cloud_speed := 4.0
-var _looped := false
 var _car_timer := 1.5
 var _rng := RandomNumberGenerator.new()
 var _emory: AnimatedSprite2D
@@ -60,7 +59,11 @@ func _ready() -> void:
 	depth_scale = 0.0
 	going_home = GameState.phase == "afternoon"
 	var all: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/street_layouts.json"))
-	layout = all[str(clampi(GameState.day, 1, 3))]
+	# day 3's walk is three different stretches of street, one scene each (3a, 3b, 3c)
+	var key := str(clampi(GameState.day, 1, 3))
+	if key == "3":
+		key = "3" + str(GameState.get_flag("d3_street_part", "a"))
+	layout = all[key]
 	room_size = Vector2i(int(layout["length"]), 135)
 	_build()
 
@@ -115,7 +118,9 @@ func _layer_x(world_x: float, scale: float) -> float:
 func _build() -> void:
 	var length: float = layout["length"]
 	var start: float = layout["start"]
-	var school_x: float = layout["school_x"]
+	var has_school: bool = layout.get("school_x") != null
+	var has_home: bool = layout.get("home", true)
+	var school_x: float = float(layout["school_x"]) if has_school else 0.0
 	# sky: fixed to the screen
 	var sky := Sprite2D.new()
 	sky.texture = _tex("sky_afternoon" if going_home else String(layout["sky"]))
@@ -155,22 +160,31 @@ func _build() -> void:
 				s.frame = _rng.randi_range(0, 1)
 				_water.append(s)
 	# the school at the end, Claire's house at the start, each with a path to the sidewalk
-	_add_persp("school_3d", school_x, SCHOOL_Z)
-	_add_persp("home_3d", start, HOME_Z)
+	if has_school:
+		_add_persp("school_3d", school_x, SCHOOL_Z)
+	if has_home:
+		_add_persp("home_3d", start, HOME_Z)
 	# the front yard's picket fence, then the park's iron fence, with the school gate at the end
 	var fence_h := _tex("fence").get_height()
-	var lot_end := start + HOME_LOT
-	_strip(self, "picket_fence", FENCE_Y - _tex("picket_fence").get_height(), -60, start - 9, -60)
-	_strip(self, "picket_fence", FENCE_Y - _tex("picket_fence").get_height(), start + 9, lot_end, -60)
-	for x in [start - 10, start + 10]:
-		_prop(self, "picket_post", x, FENCE_Y, -59)
-	_strip(self, "fence", FENCE_Y - fence_h, lot_end + 4, school_x - 15, -60)
-	_strip(self, "fence", FENCE_Y - fence_h, school_x + 15, length + 60, -60)
-	for x in [lot_end + 2, school_x - 18, school_x + 18]:
-		_prop(self, "fence_pillar", x, FENCE_Y, -59)
-	_prop(self, "gate_open", school_x - 10, FENCE_Y, -59)
-	var gate_r := _prop(self, "gate_open", school_x + 10, FENCE_Y, -59)
-	gate_r.flip_h = true
+	var fence_from := -60.0
+	if has_home:
+		var lot_end := start + HOME_LOT
+		_strip(self, "picket_fence", FENCE_Y - _tex("picket_fence").get_height(), -60, start - 9, -60)
+		_strip(self, "picket_fence", FENCE_Y - _tex("picket_fence").get_height(), start + 9, lot_end, -60)
+		for x in [start - 10, start + 10]:
+			_prop(self, "picket_post", x, FENCE_Y, -59)
+		_prop(self, "fence_pillar", lot_end + 2, FENCE_Y, -59)
+		fence_from = lot_end + 4
+	if has_school:
+		_strip(self, "fence", FENCE_Y - fence_h, fence_from, school_x - 15, -60)
+		_strip(self, "fence", FENCE_Y - fence_h, school_x + 15, length + 60, -60)
+		for x in [school_x - 18, school_x + 18]:
+			_prop(self, "fence_pillar", x, FENCE_Y, -59)
+		_prop(self, "gate_open", school_x - 10, FENCE_Y, -59)
+		var gate_r := _prop(self, "gate_open", school_x + 10, FENCE_Y, -59)
+		gate_r.flip_h = true
+	else:
+		_strip(self, "fence", FENCE_Y - fence_h, fence_from, length + 60, -60)
 	# Claire's side: sidewalk, curb and gutter, and everything standing on them
 	_strip(self, "sidewalk", FENCE_Y, -60, length + 60, -55)
 	_strip(self, "curb", 100, -60, length + 60, -54)
@@ -215,18 +229,21 @@ func _build() -> void:
 	home_spawn.position = Vector2(start, GROUND_Y)
 	home_spawn.set_meta("facing", "right")
 	spots.add_child(home_spawn)
-	var school_spawn := Marker2D.new()
-	school_spawn.name = "Spawn_school"
-	school_spawn.position = Vector2(school_x - 16, GROUND_Y)
-	school_spawn.set_meta("facing", "left")
-	spots.add_child(school_spawn)
-	_add_spot("Exit_school", preload("res://scripts/exit_area.gd"), Rect2(school_x - 4, 86, 30, 20), {"id": "school"}, spots)
-	_add_spot("Exit_home", preload("res://scripts/exit_area.gd"), Rect2(start - 26, 86, 22, 20), {"id": "home"}, spots)
-	if layout.get("loop") != null and not going_home:
-		_add_spot("Exit_loop", preload("res://scripts/exit_area.gd"), Rect2(float(layout["loop"]["at"]), 86, 6, 20), {"id": "loop"}, spots)
+	if has_school:
+		var school_spawn := Marker2D.new()
+		school_spawn.name = "Spawn_school"
+		school_spawn.position = Vector2(school_x - 16, GROUND_Y)
+		school_spawn.set_meta("facing", "left")
+		spots.add_child(school_spawn)
+		_add_spot("Exit_school", preload("res://scripts/exit_area.gd"), Rect2(school_x - 4, 86, 30, 20), {"id": "school"}, spots)
+	else:
+		# the walk carries on in the next scene (day 3)
+		_add_spot("Exit_next", preload("res://scripts/exit_area.gd"), Rect2(length - 24, 86, 24, 20), {"id": "next"}, spots)
+	if has_home:
+		_add_spot("Exit_home", preload("res://scripts/exit_area.gd"), Rect2(start - 26, 86, 22, 20), {"id": "home"}, spots)
 	# edges Claire can't walk past
 	var walls := StaticBody2D.new()
-	for x in [start - 40, school_x + 40]:
+	for x in [start - 40 if has_home else 4.0, school_x + 40 if has_school else length + 6.0]:
 		var shape := CollisionShape2D.new()
 		var r := RectangleShape2D.new()
 		r.size = Vector2(10, 60)
@@ -526,15 +543,11 @@ func on_exit(id: String) -> void:
 			claire.face("up")
 			lock(false)
 			Scenes.change_room("garden", "gate")
-		"loop":
-			if _looped:
-				return
-			_looped = true
-			await Scenes.fade_out(0.12)
-			claire.position.x = float(layout["loop"]["back_to"])
-			Scenes.camera.reset_smoothing()
-			await get_tree().process_frame
-			await Scenes.fade_in(0.25)
+		"next":
+			# on to the next stretch of street (day 3)
+			var part := str(GameState.get_flag("d3_street_part", "a"))
+			GameState.set_flag("d3_street_part", "b" if part == "a" else "c")
+			Scenes.change_room("street", "home")
 
 
 func setup() -> void:

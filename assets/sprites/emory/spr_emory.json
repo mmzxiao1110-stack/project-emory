@@ -1055,6 +1055,94 @@
     "h": 28
    },
    "duration": 75
+  },
+  {
+   "filename": "emory 48.aseprite",
+   "frame": {
+    "x": 816,
+    "y": 0,
+    "w": 17,
+    "h": 28
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 17,
+    "h": 28
+   },
+   "sourceSize": {
+    "w": 17,
+    "h": 28
+   },
+   "duration": 1000
+  },
+  {
+   "filename": "emory 49.aseprite",
+   "frame": {
+    "x": 833,
+    "y": 0,
+    "w": 17,
+    "h": 28
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 17,
+    "h": 28
+   },
+   "sourceSize": {
+    "w": 17,
+    "h": 28
+   },
+   "duration": 1000
+  },
+  {
+   "filename": "emory 50.aseprite",
+   "frame": {
+    "x": 850,
+    "y": 0,
+    "w": 17,
+    "h": 28
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 17,
+    "h": 28
+   },
+   "sourceSize": {
+    "w": 17,
+    "h": 28
+   },
+   "duration": 1000
+  },
+  {
+   "filename": "emory 51.aseprite",
+   "frame": {
+    "x": 867,
+    "y": 0,
+    "w": 17,
+    "h": 28
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 17,
+    "h": 28
+   },
+   "sourceSize": {
+    "w": 17,
+    "h": 28
+   },
+   "duration": 1000
   }
  ],
  "meta": {
@@ -1062,7 +1150,7 @@
   "image": "spr_emory.png",
   "format": "RGBA8888",
   "size": {
-   "w": 816,
+   "w": 884,
    "h": 28
   },
   "scale": "1",
@@ -1070,56 +1158,84 @@
    {
     "name": "idle_down",
     "from": 0,
-    "to": 3,
+    "to": 0,
     "direction": "forward",
     "color": "#000000ff"
    },
    {
     "name": "idle_up",
     "from": 4,
-    "to": 7,
+    "to": 4,
     "direction": "forward",
     "color": "#000000ff"
    },
    {
     "name": "idle_left",
     "from": 8,
-    "to": 11,
+    "to": 8,
     "direction": "forward",
     "color": "#000000ff"
    },
    {
     "name": "idle_right",
     "from": 12,
-    "to": 15,
+    "to": 12,
     "direction": "forward",
     "color": "#000000ff"
    },
    {
     "name": "walk_down",
     "from": 16,
-    "to": 23,
+    "to": 16,
     "direction": "forward",
     "color": "#000000ff"
    },
    {
     "name": "walk_up",
     "from": 24,
-    "to": 31,
+    "to": 24,
     "direction": "forward",
     "color": "#000000ff"
    },
    {
     "name": "walk_left",
     "from": 32,
-    "to": 39,
+    "to": 32,
     "direction": "forward",
     "color": "#000000ff"
    },
    {
     "name": "walk_right",
     "from": 40,
-    "to": 47,
+    "to": 40,
+    "direction": "forward",
+    "color": "#000000ff"
+   },
+   {
+    "name": "crouch_up",
+    "from": 48,
+    "to": 48,
+    "direction": "forward",
+    "color": "#000000ff"
+   },
+   {
+    "name": "sit_up",
+    "from": 49,
+    "to": 49,
+    "direction": "forward",
+    "color": "#000000ff"
+   },
+   {
+    "name": "crouch_down",
+    "from": 50,
+    "to": 50,
+    "direction": "forward",
+    "color": "#000000ff"
+   },
+   {
+    "name": "sit_down",
+    "from": 51,
+    "to": 51,
     "direction": "forward",
     "color": "#000000ff"
    }

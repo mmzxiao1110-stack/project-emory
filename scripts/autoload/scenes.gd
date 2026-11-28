@@ -11,7 +11,7 @@ const PHASE_TINT := {
 	"morning": Color(1, 1, 1),
 	"school": Color(1, 1, 1),
 	"afternoon": Color(1.0, 0.96, 0.9),
-	"evening": Color(0.86, 0.76, 0.7),
+	"evening": Color(0.72, 0.62, 0.62),
 	"night": Color(0.42, 0.44, 0.62),
 }
 
@@ -54,6 +54,7 @@ func swap_now(room_id: String, spawn := "") -> void:
 func _swap(room_id: String, spawn: String) -> void:
 	var scene: PackedScene = load("res://scenes/rooms/%s.tscn" % room_id)
 	var room: Node2D = scene.instantiate()
+	Occlusion.set_room(null, 0.0)   # the room picture turns it back on for angled rooms
 	if claire.get_parent() != world:
 		claire.reparent(world, false)
 	if current_room != null:
@@ -83,6 +84,8 @@ func apply_tint(time := 0.8) -> void:
 		create_tween().tween_property(tint, "color", c, time)
 	if current_room != null and current_room.has_node("Sunlight"):
 		current_room.get_node("Sunlight").visible = GameState.phase in ["morning", "school", "afternoon"]
+	if current_room != null and current_room.has_node("Lamplight"):
+		current_room.get_node("Lamplight").visible = GameState.phase in ["evening", "night"]
 
 
 func fade_out(time := 0.45) -> void:

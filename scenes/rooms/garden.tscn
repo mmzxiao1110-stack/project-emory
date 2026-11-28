@@ -1,25 +1,11 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://scripts/rooms/garden.gd" id="1_script"]
-[ext_resource type="Texture2D" path="res://assets/rooms/garden/background.png" id="2_bg"]
-[ext_resource type="Texture2D" path="res://assets/rooms/garden/sunlight.png" id="3_sun"]
+[ext_resource type="Script" path="res://scripts/room_picture.gd" id="2_picture"]
 [ext_resource type="Script" path="res://scripts/interactable.gd" id="4_interact"]
 [ext_resource type="Script" path="res://scripts/exit_area.gd" id="5_exit"]
 [ext_resource type="Script" path="res://scripts/surface_area.gd" id="6_surface"]
 [ext_resource type="Script" path="res://scripts/day_only.gd" id="7_days"]
-[ext_resource type="Script" path="res://scripts/wall.gd" id="8_wall"]
-[ext_resource type="Texture2D" path="res://assets/rooms/garden/wall_00.png" id="10_wall_00"]
-[ext_resource type="Texture2D" path="res://assets/rooms/garden/wall_01.png" id="11_wall_01"]
-[ext_resource type="Texture2D" path="res://assets/rooms/garden/wall_02.png" id="12_wall_02"]
-[ext_resource type="Texture2D" path="res://assets/rooms/garden/wall_03.png" id="13_wall_03"]
-[ext_resource type="Texture2D" path="res://assets/rooms/garden/wall_04.png" id="14_wall_04"]
-[ext_resource type="Texture2D" path="res://assets/rooms/garden/sandbox.png" id="15_sandbox"]
-[ext_resource type="Texture2D" path="res://assets/rooms/garden/tree.png" id="16_tree"]
-[ext_resource type="Texture2D" path="res://assets/rooms/garden/clothesline.png" id="17_clothesline"]
-[ext_resource type="Texture2D" path="res://assets/rooms/garden/swing_set.png" id="18_swing_set"]
-[ext_resource type="Texture2D" path="res://assets/rooms/garden/bird_bath.png" id="19_bird_bath"]
-[ext_resource type="Texture2D" path="res://assets/rooms/garden/bush_a.png" id="20_bush_a"]
-[ext_resource type="Texture2D" path="res://assets/rooms/garden/bush_b.png" id="21_bush_b"]
 
 [sub_resource type="CanvasItemMaterial" id="add"]
 blend_mode = 1
@@ -31,110 +17,59 @@ script = ExtResource("1_script")
 room_size = Vector2i(258, 178)
 room_yaw_degrees = 20.0
 depth_scale = 0.6428
+floor_y = 45.357
 room_id = "garden"
 default_surface = "grass"
 
 [node name="Background" type="Sprite2D" parent="."]
 z_index = -10
-texture = ExtResource("2_bg")
+centered = false
+script = ExtResource("2_picture")
+folder = "res://assets/rooms/garden"
+variants = 1
+
+[node name="Sunlight" type="Sprite2D" parent="."]
+z_index = -9
+material = SubResource("add")
 centered = false
 
-[node name="wall_00" type="Node2D" parent="."]
-position = Vector2(52, 6)
-script = ExtResource("8_wall")
-texture = ExtResource("10_wall_00")
-base_from = Vector2(0.17, 38.26)
-base_to = Vector2(197.51, 84.43)
-
-[node name="wall_01" type="Node2D" parent="."]
-position = Vector2(6, 29)
-script = ExtResource("8_wall")
-texture = ExtResource("11_wall_01")
-base_from = Vector2(4.70, 97.90)
-base_to = Vector2(50.87, 16.36)
-
-[node name="wall_02" type="Node2D" parent="."]
-position = Vector2(227, 83)
-script = ExtResource("8_wall")
-texture = ExtResource("12_wall_02")
-base_from = Vector2(4.72, 38.84)
-base_to = Vector2(24.22, 4.41)
-
-[node name="wall_03" type="Node2D" parent="."]
-position = Vector2(199, 132)
-script = ExtResource("8_wall")
-texture = ExtResource("13_wall_03")
-base_from = Vector2(4.34, 39.97)
-base_to = Vector2(24.51, 4.33)
-
-[node name="wall_04" type="Node2D" parent="."]
-position = Vector2(6, 119)
-script = ExtResource("8_wall")
-texture = ExtResource("14_wall_04")
-base_from = Vector2(0.00, 6.80)
-base_to = Vector2(197.34, 52.97)
-
-[node name="sandbox" type="Sprite2D" parent="."]
-position = Vector2(180.00, 152.00)
-texture = ExtResource("15_sandbox")
+[node name="Lamplight" type="Sprite2D" parent="."]
+z_index = -9
+material = SubResource("add")
 centered = false
-offset = Vector2(-21.00, -19.00)
+visible = false
+
+[node name="sandbox" type="Node2D" parent="."]
+position = Vector2(180, 152)
 
 [node name="Footprint" type="StaticBody2D" parent="sandbox"]
 
 [node name="Shape" type="CollisionPolygon2D" parent="sandbox/Footprint"]
 polygon = PackedVector2Array(-15.0, -15.7, 5.7, -10.8, -0.5, 0.0, -21.2, -4.8)
 
-[node name="tree" type="Sprite2D" parent="."]
-position = Vector2(189.00, 112.00)
-texture = ExtResource("16_tree")
-centered = false
-offset = Vector2(-32.00, -70.00)
+[node name="tree" type="Node2D" parent="."]
+position = Vector2(189, 112)
 
 [node name="Footprint" type="StaticBody2D" parent="tree"]
 
 [node name="Shape" type="CollisionPolygon2D" parent="tree/Footprint"]
 polygon = PackedVector2Array(-2.0, -3.4, 5.6, -1.6, 2.8, 3.2, -4.7, 1.5)
 
-[node name="clothesline" type="Sprite2D" parent="."]
-position = Vector2(112.00, 80.00)
-texture = ExtResource("17_clothesline")
-centered = false
-offset = Vector2(-35.00, -34.00)
-
-[node name="swing_set" type="Sprite2D" parent="."]
-position = Vector2(125.00, 132.00)
-texture = ExtResource("18_swing_set")
-centered = false
-offset = Vector2(-28.00, -40.00)
+[node name="swing_set" type="Node2D" parent="."]
+position = Vector2(125, 132)
 
 [node name="Footprint" type="StaticBody2D" parent="swing_set"]
 
 [node name="Shape" type="CollisionPolygon2D" parent="swing_set/Footprint"]
 polygon = PackedVector2Array(-21.5, -7.3, 23.6, 3.2, 21.5, 6.8, -23.6, -3.7)
 
-[node name="bird_bath" type="Sprite2D" parent="."]
-position = Vector2(62.00, 112.00)
-texture = ExtResource("19_bird_bath")
-centered = false
-offset = Vector2(-8.00, -18.00)
+[node name="bird_bath" type="Node2D" parent="."]
+position = Vector2(62, 112)
 
 [node name="Footprint" type="StaticBody2D" parent="bird_bath"]
 
 [node name="Shape" type="CollisionPolygon2D" parent="bird_bath/Footprint"]
 polygon = PackedVector2Array(-3.7, -3.4, 5.7, -1.2, 3.0, 3.7, -6.4, 1.5)
-
-[node name="bush_a" type="Sprite2D" parent="."]
-position = Vector2(29.00, 121.00)
-texture = ExtResource("20_bush_a")
-centered = false
-offset = Vector2(-12.00, -14.00)
-
-[node name="bush_b" type="Sprite2D" parent="."]
-position = Vector2(224.00, 100.00)
-texture = ExtResource("21_bush_b")
-centered = false
-offset = Vector2(-10.00, -12.00)
 
 [node name="Walls" type="StaticBody2D" parent="."]
 
@@ -231,9 +166,3 @@ position = Vector2(127, 110)
 
 [node name="Mark_anna_gate" type="Marker2D" parent="Spots"]
 position = Vector2(202, 127)
-
-[node name="Sunlight" type="Sprite2D" parent="."]
-z_index = -9
-material = SubResource("add")
-texture = ExtResource("3_sun")
-centered = false

@@ -20,6 +20,8 @@ extends Node2D
 ## Background sounds: house, bedroom, street, class, garden (see Audio.AMBIENCE).
 @export var ambience := "house"
 @export var outdoors := false
+## Screen height of the floor's far corner (written by the generator; the depth map counts from it).
+@export var floor_y := 0.0
 
 var claire: CharacterBody2D
 var npcs := {}

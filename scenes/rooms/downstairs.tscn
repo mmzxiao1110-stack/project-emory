@@ -1,83 +1,11 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://scripts/rooms/downstairs.gd" id="1_script"]
-[ext_resource type="Texture2D" path="res://assets/rooms/downstairs/background.png" id="2_bg"]
-[ext_resource type="Texture2D" path="res://assets/rooms/downstairs/sunlight.png" id="3_sun"]
+[ext_resource type="Script" path="res://scripts/room_picture.gd" id="2_picture"]
 [ext_resource type="Script" path="res://scripts/interactable.gd" id="4_interact"]
 [ext_resource type="Script" path="res://scripts/exit_area.gd" id="5_exit"]
 [ext_resource type="Script" path="res://scripts/surface_area.gd" id="6_surface"]
 [ext_resource type="Script" path="res://scripts/day_only.gd" id="7_days"]
-[ext_resource type="Script" path="res://scripts/wall.gd" id="8_wall"]
-[ext_resource type="Texture2D" path="res://assets/rooms/downstairs/wall_00.png" id="10_wall_00"]
-[ext_resource type="Texture2D" path="res://assets/rooms/downstairs/wall_01.png" id="11_wall_01"]
-[ext_resource type="Texture2D" path="res://assets/rooms/downstairs/wall_02.png" id="12_wall_02"]
-[ext_resource type="Texture2D" path="res://assets/rooms/downstairs/wall_03.png" id="13_wall_03"]
-[ext_resource type="Texture2D" path="res://assets/rooms/downstairs/wall_04.png" id="14_wall_04"]
-[ext_resource type="Texture2D" path="res://assets/rooms/downstairs/wall_05.png" id="15_wall_05"]
-[ext_resource type="Texture2D" path="res://assets/rooms/downstairs/wall_06.png" id="16_wall_06"]
-[ext_resource type="Texture2D" path="res://assets/rooms/downstairs/wall_07.png" id="17_wall_07"]
-[ext_resource type="Texture2D" path="res://assets/rooms/downstairs/wall_08.png" id="18_wall_08"]
-[ext_resource type="Texture2D" path="res://assets/rooms/downstairs/wall_09.png" id="19_wall_09"]
-[ext_resource type="Texture2D" path="res://assets/rooms/downstairs/wall_10.png" id="20_wall_10"]
-[ext_resource type="Texture2D" path="res://assets/rooms/downstairs/wall_11.png" id="21_wall_11"]
-[ext_resource type="Texture2D" path="res://assets/rooms/downstairs/wall_12.png" id="22_wall_12"]
-[ext_resource type="Texture2D" path="res://assets/rooms/downstairs/wall_13.png" id="23_wall_13"]
-[ext_resource type="Texture2D" path="res://assets/rooms/downstairs/wall_14.png" id="24_wall_14"]
-[ext_resource type="Texture2D" path="res://assets/rooms/downstairs/wall_15.png" id="25_wall_15"]
-[ext_resource type="Texture2D" path="res://assets/rooms/downstairs/wall_16.png" id="26_wall_16"]
-[ext_resource type="Texture2D" path="res://assets/rooms/downstairs/wall_17.png" id="27_wall_17"]
-[ext_resource type="Texture2D" path="res://assets/rooms/downstairs/wall_18.png" id="28_wall_18"]
-[ext_resource type="Texture2D" path="res://assets/rooms/downstairs/wall_19.png" id="29_wall_19"]
-[ext_resource type="Texture2D" path="res://assets/rooms/downstairs/wall_20.png" id="30_wall_20"]
-[ext_resource type="Texture2D" path="res://assets/rooms/downstairs/wall_21.png" id="31_wall_21"]
-[ext_resource type="Texture2D" path="res://assets/rooms/downstairs/wall_22.png" id="32_wall_22"]
-[ext_resource type="Texture2D" path="res://assets/rooms/downstairs/wall_23.png" id="33_wall_23"]
-[ext_resource type="Texture2D" path="res://assets/rooms/downstairs/wall_24.png" id="34_wall_24"]
-[ext_resource type="Texture2D" path="res://assets/rooms/downstairs/door_kitchen.png" id="35_door_kitchen"]
-[ext_resource type="Texture2D" path="res://assets/rooms/downstairs/door_hall.png" id="36_door_hall"]
-[ext_resource type="Texture2D" path="res://assets/rooms/downstairs/door_living.png" id="37_door_living"]
-[ext_resource type="Texture2D" path="res://assets/rooms/downstairs/door_piano.png" id="38_door_piano"]
-[ext_resource type="Texture2D" path="res://assets/rooms/downstairs/door_foyer.png" id="39_door_foyer"]
-[ext_resource type="Texture2D" path="res://assets/rooms/downstairs/stairs.png" id="40_stairs"]
-[ext_resource type="Texture2D" path="res://assets/rooms/downstairs/sink.png" id="41_sink"]
-[ext_resource type="Texture2D" path="res://assets/rooms/downstairs/stove.png" id="42_stove"]
-[ext_resource type="Texture2D" path="res://assets/rooms/downstairs/fridge.png" id="43_fridge"]
-[ext_resource type="Texture2D" path="res://assets/rooms/downstairs/counter.png" id="44_counter"]
-[ext_resource type="Texture2D" path="res://assets/rooms/downstairs/table.png" id="45_table"]
-[ext_resource type="Texture2D" path="res://assets/rooms/downstairs/chair_back_left.png" id="46_chair_back_left"]
-[ext_resource type="Texture2D" path="res://assets/rooms/downstairs/chair_back_right.png" id="47_chair_back_right"]
-[ext_resource type="Texture2D" path="res://assets/rooms/downstairs/chair_front_left.png" id="48_chair_front_left"]
-[ext_resource type="Texture2D" path="res://assets/rooms/downstairs/chair_front_right.png" id="49_chair_front_right"]
-[ext_resource type="Texture2D" path="res://assets/rooms/downstairs/chair_front_left_turned.png" id="50_chair_front_left_turned"]
-[ext_resource type="Texture2D" path="res://assets/rooms/downstairs/sideboard.png" id="51_sideboard"]
-[ext_resource type="Texture2D" path="res://assets/rooms/downstairs/boot_bench.png" id="52_boot_bench"]
-[ext_resource type="Texture2D" path="res://assets/rooms/downstairs/kitchen_counter.png" id="53_kitchen_counter"]
-[ext_resource type="Texture2D" path="res://assets/rooms/downstairs/hall_table.png" id="54_hall_table"]
-[ext_resource type="Texture2D" path="res://assets/rooms/downstairs/living_cabinet.png" id="55_living_cabinet"]
-[ext_resource type="Texture2D" path="res://assets/rooms/downstairs/record_cabinet.png" id="56_record_cabinet"]
-[ext_resource type="Texture2D" path="res://assets/rooms/downstairs/foyer_bench.png" id="57_foyer_bench"]
-[ext_resource type="Texture2D" path="res://assets/rooms/downstairs/tv.png" id="58_tv"]
-[ext_resource type="Texture2D" path="res://assets/rooms/downstairs/sofa.png" id="59_sofa"]
-[ext_resource type="Texture2D" path="res://assets/rooms/downstairs/coffee_table.png" id="60_coffee_table"]
-[ext_resource type="Texture2D" path="res://assets/rooms/downstairs/armchair.png" id="61_armchair"]
-[ext_resource type="Texture2D" path="res://assets/rooms/downstairs/side_table.png" id="62_side_table"]
-[ext_resource type="Texture2D" path="res://assets/rooms/downstairs/bookshelf.png" id="63_bookshelf"]
-[ext_resource type="Texture2D" path="res://assets/rooms/downstairs/piano.png" id="64_piano"]
-[ext_resource type="Texture2D" path="res://assets/rooms/downstairs/piano_bench.png" id="65_piano_bench"]
-[ext_resource type="Texture2D" path="res://assets/rooms/downstairs/phone_table.png" id="66_phone_table"]
-[ext_resource type="Texture2D" path="res://assets/rooms/downstairs/shoe_bench.png" id="67_shoe_bench"]
-[ext_resource type="Texture2D" path="res://assets/rooms/downstairs/tub.png" id="68_tub"]
-[ext_resource type="Texture2D" path="res://assets/rooms/downstairs/toilet.png" id="69_toilet"]
-[ext_resource type="Texture2D" path="res://assets/rooms/downstairs/bath_sink.png" id="70_bath_sink"]
-[ext_resource type="Texture2D" path="res://assets/rooms/downstairs/clock_d1.png" id="71_clock_d1"]
-[ext_resource type="Texture2D" path="res://assets/rooms/downstairs/clock_d2.png" id="72_clock_d2"]
-[ext_resource type="Texture2D" path="res://assets/rooms/downstairs/clock_d3.png" id="73_clock_d3"]
-[ext_resource type="Texture2D" path="res://assets/rooms/downstairs/extra_door_d3.png" id="74_extra_door_d3"]
-[ext_resource type="Texture2D" path="res://assets/rooms/downstairs/floor_lamp.png" id="75_floor_lamp"]
-[ext_resource type="Texture2D" path="res://assets/rooms/downstairs/plant_moved.png" id="76_plant_moved"]
-[ext_resource type="Texture2D" path="res://assets/rooms/downstairs/plant.png" id="77_plant"]
-[ext_resource type="Texture2D" path="res://assets/rooms/downstairs/coat_rack.png" id="78_coat_rack"]
-[ext_resource type="Texture2D" path="res://assets/rooms/downstairs/umbrellas.png" id="79_umbrellas"]
 
 [sub_resource type="CanvasItemMaterial" id="add"]
 blend_mode = 1
@@ -86,1096 +14,861 @@ blend_mode = 1
 [node name="downstairs" type="Node2D"]
 y_sort_enabled = true
 script = ExtResource("1_script")
-room_size = Vector2i(550, 261)
+room_size = Vector2i(498, 309)
 room_yaw_degrees = 20.0
 depth_scale = 0.6428
+floor_y = 49.357
 room_id = "downstairs"
 default_surface = "wood"
 
 [node name="Background" type="Sprite2D" parent="."]
 z_index = -10
-texture = ExtResource("2_bg")
+centered = false
+script = ExtResource("2_picture")
+folder = "res://assets/rooms/downstairs"
+variants = 3
+
+[node name="Sunlight" type="Sprite2D" parent="."]
+z_index = -9
+material = SubResource("add")
 centered = false
 
-[node name="wall_00" type="Node2D" parent="."]
-position = Vector2(61, 8)
-script = ExtResource("8_wall")
-texture = ExtResource("10_wall_00")
-base_from = Vector2(0.01, 38.26)
-base_to = Vector2(136.27, 70.14)
-
-[node name="wall_01" type="Node2D" parent="."]
-position = Vector2(197, 40)
-script = ExtResource("8_wall")
-texture = ExtResource("11_wall_01")
-base_from = Vector2(0.27, 38.14)
-base_to = Vector2(37.86, 46.93)
-
-[node name="wall_02" type="Node2D" parent="."]
-position = Vector2(235, 49)
-script = ExtResource("8_wall")
-texture = ExtResource("12_wall_02")
-base_from = Vector2(-0.14, 37.93)
-base_to = Vector2(112.62, 64.31)
-
-[node name="wall_03" type="Node2D" parent="."]
-position = Vector2(348, 75)
-script = ExtResource("8_wall")
-texture = ExtResource("13_wall_03")
-base_from = Vector2(-0.38, 38.31)
-base_to = Vector2(93.59, 60.30)
-
-[node name="wall_04" type="Node2D" parent="."]
-position = Vector2(442, 97)
-script = ExtResource("8_wall")
-texture = ExtResource("14_wall_04")
-base_from = Vector2(-0.41, 38.30)
-base_to = Vector2(46.57, 49.29)
-
-[node name="wall_05" type="Node2D" parent="."]
-position = Vector2(489, 108)
-script = ExtResource("8_wall")
-texture = ExtResource("15_wall_05")
-base_from = Vector2(-0.43, 38.29)
-base_to = Vector2(51.26, 50.38)
-
-[node name="wall_06" type="Node2D" parent="."]
-position = Vector2(8, 11)
-script = ExtResource("8_wall")
-texture = ExtResource("16_wall_06")
-base_from = Vector2(4.70, 129.98)
-base_to = Vector2(57.71, 36.36)
-
-[node name="wall_07" type="Node2D" parent="."]
-position = Vector2(8, 133)
-script = ExtResource("8_wall")
-texture = ExtResource("17_wall_07")
-base_from = Vector2(-0.00, 6.88)
-base_to = Vector2(389.97, 98.12)
-
-[node name="wall_08" type="Node2D" parent="."]
-position = Vector2(426, 231)
-script = ExtResource("8_wall")
-texture = ExtResource("18_wall_08")
-base_from = Vector2(0.16, 6.71)
-base_to = Vector2(61.24, 21.00)
-
-[node name="wall_09" type="Node2D" parent="."]
-position = Vector2(483, 150)
-script = ExtResource("8_wall")
-texture = ExtResource("19_wall_09")
-base_from = Vector2(4.24, 102.00)
-base_to = Vector2(58.97, 5.36)
-
-[node name="wall_10" type="Node2D" parent="."]
-position = Vector2(153, 43)
-script = ExtResource("8_wall")
-texture = ExtResource("20_wall_10")
-base_from = Vector2(3.27, 110.36)
-base_to = Vector2(45.68, 35.47)
-
-[node name="wall_11" type="Node2D" parent="."]
-position = Vector2(145, 132)
-script = ExtResource("8_wall")
-texture = ExtResource("21_wall_11")
-base_from = Vector2(2.38, 37.07)
-base_to = Vector2(3.06, 35.86)
-
-[node name="wall_12" type="Node2D" parent="."]
-position = Vector2(145, 117)
-script = ExtResource("8_wall")
-texture = ExtResource("22_wall_12")
-base_from = Vector2(3.06, 50.86)
-base_to = Vector2(11.27, 36.36)
-
-[node name="wall_13" type="Node2D" parent="."]
-position = Vector2(191, 51)
-script = ExtResource("8_wall")
-texture = ExtResource("23_wall_13")
-base_from = Vector2(2.86, 111.16)
-base_to = Vector2(45.27, 36.26)
-
-[node name="wall_14" type="Node2D" parent="."]
-position = Vector2(182, 141)
-script = ExtResource("8_wall")
-texture = ExtResource("24_wall_14")
-base_from = Vector2(2.96, 36.86)
-base_to = Vector2(3.65, 35.65)
-
-[node name="wall_15" type="Node2D" parent="."]
-position = Vector2(183, 126)
-script = ExtResource("8_wall")
-texture = ExtResource("25_wall_15")
-base_from = Vector2(2.65, 50.65)
-base_to = Vector2(10.86, 36.16)
-
-[node name="wall_16" type="Node2D" parent="."]
-position = Vector2(304, 78)
-script = ExtResource("8_wall")
-texture = ExtResource("26_wall_16")
-base_from = Vector2(2.62, 110.54)
-base_to = Vector2(45.03, 35.64)
-
-[node name="wall_17" type="Node2D" parent="."]
-position = Vector2(295, 167)
-script = ExtResource("8_wall")
-texture = ExtResource("27_wall_17")
-base_from = Vector2(2.73, 37.24)
-base_to = Vector2(3.41, 36.04)
-
-[node name="wall_18" type="Node2D" parent="."]
-position = Vector2(296, 153)
-script = ExtResource("8_wall")
-texture = ExtResource("28_wall_18")
-base_from = Vector2(2.41, 50.04)
-base_to = Vector2(10.62, 35.54)
-
-[node name="wall_19" type="Node2D" parent="."]
-position = Vector2(398, 100)
-script = ExtResource("8_wall")
-texture = ExtResource("29_wall_19")
-base_from = Vector2(2.59, 110.52)
-base_to = Vector2(45.00, 35.63)
-
-[node name="wall_20" type="Node2D" parent="."]
-position = Vector2(389, 189)
-script = ExtResource("8_wall")
-texture = ExtResource("30_wall_20")
-base_from = Vector2(2.70, 37.23)
-base_to = Vector2(3.38, 36.02)
-
-[node name="wall_21" type="Node2D" parent="."]
-position = Vector2(390, 175)
-script = ExtResource("8_wall")
-texture = ExtResource("31_wall_21")
-base_from = Vector2(2.38, 50.02)
-base_to = Vector2(10.59, 35.52)
-
-[node name="wall_22" type="Node2D" parent="."]
-position = Vector2(445, 111)
-script = ExtResource("8_wall")
-texture = ExtResource("32_wall_22")
-base_from = Vector2(2.57, 110.52)
-base_to = Vector2(44.98, 35.62)
-
-[node name="wall_23" type="Node2D" parent="."]
-position = Vector2(436, 200)
-script = ExtResource("8_wall")
-texture = ExtResource("33_wall_23")
-base_from = Vector2(2.68, 37.22)
-base_to = Vector2(3.36, 36.01)
-
-[node name="wall_24" type="Node2D" parent="."]
-position = Vector2(437, 186)
-script = ExtResource("8_wall")
-texture = ExtResource("34_wall_24")
-base_from = Vector2(2.36, 50.01)
-base_to = Vector2(10.57, 35.52)
-
-[node name="door_kitchen" type="Sprite2D" parent="."]
-position = Vector2(158.00, 152.00)
-texture = ExtResource("35_door_kitchen")
+[node name="Lamplight" type="Sprite2D" parent="."]
+z_index = -9
+material = SubResource("add")
 centered = false
-offset = Vector2(-1.00, -39.00)
+visible = false
+
+[node name="door_dining" type="Node2D" parent="."]
+position = Vector2(96, 186)
+
+[node name="Footprint" type="StaticBody2D" parent="door_dining"]
+
+[node name="Shape" type="CollisionPolygon2D" parent="door_dining/Footprint"]
+polygon = PackedVector2Array(-22.1, -6.0, 0.5, -0.7, 0.1, -0.0, -22.5, -5.3)
+
+[node name="door_kitchen" type="Node2D" parent="."]
+position = Vector2(213, 128)
 
 [node name="Footprint" type="StaticBody2D" parent="door_kitchen"]
 
 [node name="Shape" type="CollisionPolygon2D" parent="door_kitchen/Footprint"]
-polygon = PackedVector2Array(6.7, -13.1, 7.8, -12.8, 0.3, 0.5, -0.9, 0.2)
+polygon = PackedVector2Array(7.0, -14.9, 8.1, -14.6, -0.1, -0.1, -1.2, -0.4)
 
-[node name="door_hall" type="Sprite2D" parent="."]
-position = Vector2(196.00, 161.00)
-texture = ExtResource("36_door_hall")
-centered = false
-offset = Vector2(-1.00, -39.00)
+[node name="door_mudroom" type="Node2D" parent="."]
+position = Vector2(166, 210)
 
-[node name="Footprint" type="StaticBody2D" parent="door_hall"]
+[node name="Footprint" type="StaticBody2D" parent="door_mudroom"]
 
-[node name="Shape" type="CollisionPolygon2D" parent="door_hall/Footprint"]
-polygon = PackedVector2Array(6.3, -13.3, 7.4, -13.0, -0.1, 0.3, -1.3, -0.0)
+[node name="Shape" type="CollisionPolygon2D" parent="door_mudroom/Footprint"]
+polygon = PackedVector2Array(7.5, -14.7, 8.6, -14.5, 0.4, 0.0, -0.7, -0.2)
 
-[node name="door_living" type="Sprite2D" parent="."]
-position = Vector2(309.00, 188.00)
-texture = ExtResource("37_door_living")
-centered = false
-offset = Vector2(-2.00, -40.00)
+[node name="door_living" type="Node2D" parent="."]
+position = Vector2(240, 155)
 
 [node name="Footprint" type="StaticBody2D" parent="door_living"]
 
 [node name="Shape" type="CollisionPolygon2D" parent="door_living/Footprint"]
-polygon = PackedVector2Array(6.0, -13.9, 7.1, -13.6, -0.4, -0.4, -1.5, -0.6)
+polygon = PackedVector2Array(6.7, -13.8, 7.8, -13.5, 0.3, -0.2, -0.9, -0.5)
 
-[node name="door_piano" type="Sprite2D" parent="."]
-position = Vector2(403.00, 210.00)
-texture = ExtResource("38_door_piano")
-centered = false
-offset = Vector2(-2.00, -40.00)
+[node name="door_bathroom" type="Node2D" parent="."]
+position = Vector2(263, 225)
+
+[node name="Footprint" type="StaticBody2D" parent="door_bathroom"]
+
+[node name="Shape" type="CollisionPolygon2D" parent="door_bathroom/Footprint"]
+polygon = PackedVector2Array(-19.9, -5.4, 0.8, -0.6, 0.3, 0.1, -20.3, -4.7)
+
+[node name="door_piano" type="Node2D" parent="."]
+position = Vector2(375, 162)
 
 [node name="Footprint" type="StaticBody2D" parent="door_piano"]
 
 [node name="Shape" type="CollisionPolygon2D" parent="door_piano/Footprint"]
-polygon = PackedVector2Array(6.0, -13.9, 7.1, -13.7, -0.4, -0.4, -1.5, -0.6)
+polygon = PackedVector2Array(6.8, -15.1, 7.9, -14.9, -0.3, -0.4, -1.4, -0.6)
 
-[node name="door_foyer" type="Sprite2D" parent="."]
-position = Vector2(450.00, 221.00)
-texture = ExtResource("39_door_foyer")
-centered = false
-offset = Vector2(-2.00, -40.00)
+[node name="door_foyer" type="Node2D" parent="."]
+position = Vector2(410, 225)
 
 [node name="Footprint" type="StaticBody2D" parent="door_foyer"]
 
 [node name="Shape" type="CollisionPolygon2D" parent="door_foyer/Footprint"]
-polygon = PackedVector2Array(6.0, -13.9, 7.1, -13.7, -0.4, -0.4, -1.6, -0.6)
+polygon = PackedVector2Array(-22.0, -5.7, 0.5, -0.5, 0.1, 0.3, -22.4, -5.0)
 
-[node name="stairs" type="Sprite2D" parent="."]
-position = Vector2(73.00, 91.00)
-texture = ExtResource("40_stairs")
-centered = false
-offset = Vector2(-25.00, -78.00)
+[node name="stairs" type="Node2D" parent="."]
+position = Vector2(114, 95)
 
 [node name="Footprint" type="StaticBody2D" parent="stairs"]
 
 [node name="Shape" type="CollisionPolygon2D" parent="stairs/Footprint"]
-polygon = PackedVector2Array(-5.6, -39.1, 18.9, -33.4, -0.3, 0.4, -24.7, -5.3)
+polygon = PackedVector2Array(-5.8, -39.5, 18.7, -33.8, -0.5, 0.0, -24.9, -5.7)
 
-[node name="sink" type="Sprite2D" parent="."]
-position = Vector2(127.00, 71.00)
-texture = ExtResource("41_sink")
-centered = false
-offset = Vector2(-32.00, -28.00)
+[node name="sink" type="Node2D" parent="."]
+position = Vector2(166, 73)
 
 [node name="Footprint" type="StaticBody2D" parent="sink"]
 
 [node name="Shape" type="CollisionPolygon2D" parent="sink/Footprint"]
-polygon = PackedVector2Array(-28.1, -14.5, 3.8, -7.0, -0.3, 0.2, -32.2, -7.3)
+polygon = PackedVector2Array(-27.5, -14.5, 4.4, -7.0, 0.3, 0.2, -31.6, -7.3)
 
-[node name="stove" type="Sprite2D" parent="."]
-position = Vector2(145.00, 76.00)
-texture = ExtResource("42_stove")
-centered = false
-offset = Vector2(-18.00, -26.00)
+[node name="stove" type="Node2D" parent="."]
+position = Vector2(185, 78)
 
 [node name="Footprint" type="StaticBody2D" parent="stove"]
 
 [node name="Shape" type="CollisionPolygon2D" parent="stove/Footprint"]
-polygon = PackedVector2Array(-14.2, -12.0, 4.6, -7.6, 0.5, -0.4, -18.3, -4.8)
+polygon = PackedVector2Array(-14.6, -12.0, 4.2, -7.6, 0.1, -0.4, -18.7, -4.8)
 
-[node name="fridge" type="Sprite2D" parent="."]
-position = Vector2(162.00, 80.00)
-texture = ExtResource("43_fridge")
-centered = false
-offset = Vector2(-15.00, -41.00)
+[node name="fridge" type="Node2D" parent="."]
+position = Vector2(202, 82)
 
 [node name="Footprint" type="StaticBody2D" parent="fridge"]
 
 [node name="Shape" type="CollisionPolygon2D" parent="fridge/Footprint"]
-polygon = PackedVector2Array(-10.2, -11.8, 4.9, -8.3, 0.4, -0.4, -14.6, -4.0)
+polygon = PackedVector2Array(-10.6, -11.8, 4.5, -8.3, 0.0, -0.4, -15.0, -4.0)
 
-[node name="counter" type="Sprite2D" parent="."]
-position = Vector2(177.00, 83.00)
-texture = ExtResource("44_counter")
-centered = false
-offset = Vector2(-15.00, -27.00)
+[node name="counter" type="Node2D" parent="."]
+position = Vector2(230, 88)
 
 [node name="Footprint" type="StaticBody2D" parent="counter"]
 
 [node name="Shape" type="CollisionPolygon2D" parent="counter/Footprint"]
-polygon = PackedVector2Array(-10.5, -10.7, 4.5, -7.2, 0.4, 0.1, -14.6, -3.4)
+polygon = PackedVector2Array(-23.9, -13.7, 4.3, -7.1, 0.2, 0.2, -28.0, -6.4)
 
-[node name="table" type="Sprite2D" parent="."]
-position = Vector2(112.00, 142.00)
-texture = ExtResource("45_table")
-centered = false
-offset = Vector2(-41.00, -36.00)
+[node name="table" type="Node2D" parent="."]
+position = Vector2(142, 150)
 
 [node name="Footprint" type="StaticBody2D" parent="table"]
 
 [node name="Shape" type="CollisionPolygon2D" parent="table/Footprint"]
-polygon = PackedVector2Array(-33.5, -23.2, 7.8, -13.6, 0.3, -0.3, -41.0, -10.0)
+polygon = PackedVector2Array(-33.6, -23.3, 7.7, -13.6, 0.2, -0.4, -41.2, -10.0)
 
-[node name="chair_back_left" type="Sprite2D" parent="."]
-position = Vector2(92.00, 121.00)
-texture = ExtResource("46_chair_back_left")
-centered = false
-offset = Vector2(-7.00, -22.00)
+[node name="chair_back_left" type="Node2D" parent="."]
+position = Vector2(122, 129)
 
 [node name="Footprint" type="StaticBody2D" parent="chair_back_left"]
 
 [node name="Shape" type="CollisionPolygon2D" parent="chair_back_left/Footprint"]
-polygon = PackedVector2Array(-4.4, -7.0, 3.1, -5.2, 0.3, -0.4, -7.2, -2.1)
+polygon = PackedVector2Array(-4.6, -7.0, 2.9, -5.3, 0.2, -0.4, -7.3, -2.2)
 
-[node name="chair_back_right" type="Sprite2D" parent="."]
-position = Vector2(111.00, 125.00)
-texture = ExtResource("47_chair_back_right")
-centered = false
-offset = Vector2(-7.00, -22.00)
+[node name="chair_back_right" type="Node2D" parent="."]
+position = Vector2(141, 133)
 
 [node name="Footprint" type="StaticBody2D" parent="chair_back_right"]
 
 [node name="Shape" type="CollisionPolygon2D" parent="chair_back_right/Footprint"]
-polygon = PackedVector2Array(-4.7, -6.6, 2.9, -4.8, 0.1, 0.0, -7.4, -1.7)
+polygon = PackedVector2Array(-4.8, -6.6, 2.7, -4.9, 0.0, -0.1, -7.5, -1.8)
 
-[node name="chair_front_left" type="Sprite2D" parent="."]
-position = Vector2(81.00, 141.00)
-texture = ExtResource("48_chair_front_left")
-centered = false
-offset = Vector2(-8.00, -18.00)
+[node name="chair_front_left" type="Node2D" parent="."]
+position = Vector2(111, 149)
 script = ExtResource("7_days")
 days = Array[int]([1, 3])
 
 [node name="Footprint" type="StaticBody2D" parent="chair_front_left"]
 
 [node name="Shape" type="CollisionPolygon2D" parent="chair_front_left/Footprint"]
-polygon = PackedVector2Array(-5.1, -6.4, 2.4, -4.7, -0.3, 0.2, -7.8, -1.6)
+polygon = PackedVector2Array(-5.2, -6.5, 2.3, -4.7, -0.4, 0.1, -7.9, -1.7)
 
-[node name="chair_front_right" type="Sprite2D" parent="."]
-position = Vector2(99.00, 146.00)
-texture = ExtResource("49_chair_front_right")
-centered = false
-offset = Vector2(-7.00, -18.00)
+[node name="chair_front_right" type="Node2D" parent="."]
+position = Vector2(129, 153)
 
 [node name="Footprint" type="StaticBody2D" parent="chair_front_right"]
 
 [node name="Shape" type="CollisionPolygon2D" parent="chair_front_right/Footprint"]
-polygon = PackedVector2Array(-4.3, -7.0, 3.2, -5.3, 0.5, -0.4, -7.0, -2.2)
+polygon = PackedVector2Array(-4.4, -6.1, 3.1, -4.3, 0.4, 0.5, -7.1, -1.3)
 
-[node name="chair_front_left_turned" type="Sprite2D" parent="."]
-position = Vector2(80.00, 142.00)
-texture = ExtResource("50_chair_front_left_turned")
-centered = false
-offset = Vector2(-7.00, -21.00)
+[node name="chair_front_left_turned" type="Node2D" parent="."]
+position = Vector2(110, 150)
 script = ExtResource("7_days")
 days = Array[int]([2])
 
 [node name="Footprint" type="StaticBody2D" parent="chair_front_left_turned"]
 
 [node name="Shape" type="CollisionPolygon2D" parent="chair_front_left_turned/Footprint"]
-polygon = PackedVector2Array(-4.8, -6.2, 2.8, -4.5, 0.0, 0.4, -7.5, -1.4)
+polygon = PackedVector2Array(-4.9, -6.3, 2.6, -4.5, -0.1, 0.3, -7.6, -1.5)
 
-[node name="sideboard" type="Sprite2D" parent="."]
-position = Vector2(29.00, 135.00)
-texture = ExtResource("51_sideboard")
-centered = false
-offset = Vector2(-9.00, -35.00)
+[node name="sideboard" type="Node2D" parent="."]
+position = Vector2(196, 144)
 
 [node name="Footprint" type="StaticBody2D" parent="sideboard"]
 
 [node name="Shape" type="CollisionPolygon2D" parent="sideboard/Footprint"]
-polygon = PackedVector2Array(0.3, -19.6, 9.7, -17.4, 0.1, -0.4, -9.3, -2.6)
+polygon = PackedVector2Array(-22.7, -11.7, 3.6, -5.5, 0.2, 0.5, -26.1, -5.7)
 
-[node name="boot_bench" type="Sprite2D" parent="."]
-position = Vector2(48.00, 97.00)
-texture = ExtResource("52_boot_bench")
-centered = false
-offset = Vector2(-7.00, -18.00)
+[node name="washer" type="Node2D" parent="."]
+position = Vector2(144, 206)
+
+[node name="Footprint" type="StaticBody2D" parent="washer"]
+
+[node name="Shape" type="CollisionPolygon2D" parent="washer/Footprint"]
+polygon = PackedVector2Array(-10.0, -11.8, 5.0, -8.2, 0.2, 0.2, -14.8, -3.3)
+
+[node name="boot_bench" type="Node2D" parent="."]
+position = Vector2(118, 197)
 
 [node name="Footprint" type="StaticBody2D" parent="boot_bench"]
 
 [node name="Shape" type="CollisionPolygon2D" parent="boot_bench/Footprint"]
-polygon = PackedVector2Array(-3.0, -9.3, 4.5, -7.6, 0.4, -0.3, -7.1, -2.1)
+polygon = PackedVector2Array(-25.7, -11.8, 2.5, -5.2, -0.3, -0.4, -28.5, -7.0)
 
-[node name="kitchen_counter" type="Sprite2D" parent="."]
-position = Vector2(156.00, 147.00)
-texture = ExtResource("53_kitchen_counter")
-centered = false
-offset = Vector2(-13.00, -75.00)
-
-[node name="Footprint" type="StaticBody2D" parent="kitchen_counter"]
-
-[node name="Shape" type="CollisionPolygon2D" parent="kitchen_counter/Footprint"]
-polygon = PackedVector2Array(20.1, -61.5, 33.2, -58.4, 0.4, -0.4, -12.8, -3.5)
-
-[node name="hall_table" type="Sprite2D" parent="."]
-position = Vector2(192.00, 155.00)
-texture = ExtResource("54_hall_table")
-centered = false
-offset = Vector2(-13.00, -75.00)
+[node name="hall_table" type="Node2D" parent="."]
+position = Vector2(318, 245)
 
 [node name="Footprint" type="StaticBody2D" parent="hall_table"]
 
 [node name="Shape" type="CollisionPolygon2D" parent="hall_table/Footprint"]
-polygon = PackedVector2Array(20.5, -62.4, 33.6, -59.3, 0.1, -0.1, -13.0, -3.2)
+polygon = PackedVector2Array(-9.9, -8.7, 3.2, -5.6, -0.2, 0.5, -13.3, -2.6)
 
-[node name="living_cabinet" type="Sprite2D" parent="."]
-position = Vector2(307.00, 182.00)
-texture = ExtResource("55_living_cabinet")
-centered = false
-offset = Vector2(-13.00, -70.00)
-
-[node name="Footprint" type="StaticBody2D" parent="living_cabinet"]
-
-[node name="Shape" type="CollisionPolygon2D" parent="living_cabinet/Footprint"]
-polygon = PackedVector2Array(18.1, -58.9, 31.2, -55.8, -0.3, -0.3, -13.4, -3.3)
-
-[node name="record_cabinet" type="Sprite2D" parent="."]
-position = Vector2(401.00, 204.00)
-texture = ExtResource("56_record_cabinet")
-centered = false
-offset = Vector2(-13.00, -51.00)
-
-[node name="Footprint" type="StaticBody2D" parent="record_cabinet"]
-
-[node name="Shape" type="CollisionPolygon2D" parent="record_cabinet/Footprint"]
-polygon = PackedVector2Array(6.4, -38.4, 19.6, -35.3, -0.3, -0.3, -13.4, -3.4)
-
-[node name="foyer_bench" type="Sprite2D" parent="."]
-position = Vector2(448.00, 215.00)
-texture = ExtResource("57_foyer_bench")
-centered = false
-offset = Vector2(-13.00, -70.00)
-
-[node name="Footprint" type="StaticBody2D" parent="foyer_bench"]
-
-[node name="Shape" type="CollisionPolygon2D" parent="foyer_bench/Footprint"]
-polygon = PackedVector2Array(20.1, -62.6, 33.2, -59.5, -0.3, -0.3, -13.5, -3.4)
-
-[node name="tv" type="Sprite2D" parent="."]
-position = Vector2(290.00, 110.00)
-texture = ExtResource("58_tv")
-centered = false
-offset = Vector2(-28.00, -32.00)
+[node name="tv" type="Node2D" parent="."]
+position = Vector2(329, 112)
 
 [node name="Footprint" type="StaticBody2D" parent="tv"]
 
 [node name="Shape" type="CollisionPolygon2D" parent="tv/Footprint"]
-polygon = PackedVector2Array(-24.2, -13.8, 4.0, -7.2, -0.1, 0.1, -28.3, -6.5)
+polygon = PackedVector2Array(-23.6, -13.8, 4.6, -7.2, 0.5, 0.1, -27.7, -6.5)
 
-[node name="sofa" type="Sprite2D" parent="."]
-position = Vector2(273.00, 166.00)
-texture = ExtResource("59_sofa")
-centered = false
-offset = Vector2(-50.00, -33.00)
-
-[node name="Footprint" type="StaticBody2D" parent="sofa"]
-
-[node name="Shape" type="CollisionPolygon2D" parent="sofa/Footprint"]
-polygon = PackedVector2Array(-44.3, -23.1, 6.4, -11.2, 0.3, -0.3, -50.5, -12.2)
-
-[node name="coffee_table" type="Sprite2D" parent="."]
-position = Vector2(274.00, 138.00)
-texture = ExtResource("60_coffee_table")
-centered = false
-offset = Vector2(-21.00, -17.00)
+[node name="coffee_table" type="Node2D" parent="."]
+position = Vector2(322, 126)
 
 [node name="Footprint" type="StaticBody2D" parent="coffee_table"]
 
 [node name="Shape" type="CollisionPolygon2D" parent="coffee_table/Footprint"]
-polygon = PackedVector2Array(-17.5, -10.4, 3.2, -5.6, -0.2, 0.4, -20.9, -4.4)
+polygon = PackedVector2Array(-17.6, -10.9, 3.0, -6.1, -0.4, -0.0, -21.1, -4.9)
 
-[node name="armchair" type="Sprite2D" parent="."]
-position = Vector2(306.00, 143.00)
-texture = ExtResource("61_armchair")
-centered = false
-offset = Vector2(-22.00, -29.00)
+[node name="sofa" type="Node2D" parent="."]
+position = Vector2(326, 145)
+
+[node name="Footprint" type="StaticBody2D" parent="sofa"]
+
+[node name="Shape" type="CollisionPolygon2D" parent="sofa/Footprint"]
+polygon = PackedVector2Array(-44.7, -23.0, 6.0, -11.1, -0.1, -0.3, -50.9, -12.1)
+
+[node name="armchair" type="Node2D" parent="."]
+position = Vector2(367, 138)
 
 [node name="Footprint" type="StaticBody2D" parent="armchair"]
 
 [node name="Shape" type="CollisionPolygon2D" parent="armchair/Footprint"]
-polygon = PackedVector2Array(-16.2, -15.9, 6.3, -10.6, 0.2, 0.3, -22.4, -5.0)
+polygon = PackedVector2Array(-16.4, -16.2, 6.1, -10.9, -0.0, -0.1, -22.6, -5.3)
 
-[node name="side_table" type="Sprite2D" parent="."]
-position = Vector2(289.00, 164.00)
-texture = ExtResource("62_side_table")
-centered = false
-offset = Vector2(-9.00, -20.00)
+[node name="side_table" type="Node2D" parent="."]
+position = Vector2(381, 137)
 
 [node name="Footprint" type="StaticBody2D" parent="side_table"]
 
 [node name="Shape" type="CollisionPolygon2D" parent="side_table/Footprint"]
-polygon = PackedVector2Array(-5.8, -8.3, 3.6, -6.1, 0.2, -0.1, -9.2, -2.3)
+polygon = PackedVector2Array(-5.7, -8.1, 3.7, -5.9, 0.3, 0.2, -9.1, -2.0)
 
-[node name="bookshelf" type="Sprite2D" parent="."]
-position = Vector2(258.00, 99.00)
-texture = ExtResource("63_bookshelf")
-centered = false
-offset = Vector2(-23.00, -36.00)
+[node name="bookshelf" type="Node2D" parent="."]
+position = Vector2(391, 123)
 
 [node name="Footprint" type="StaticBody2D" parent="bookshelf"]
 
 [node name="Shape" type="CollisionPolygon2D" parent="bookshelf/Footprint"]
-polygon = PackedVector2Array(-20.1, -10.0, 2.5, -4.7, -0.3, 0.1, -22.8, -5.2)
+polygon = PackedVector2Array(-19.5, -10.0, 3.1, -4.7, 0.3, 0.1, -22.2, -5.2)
 
-[node name="piano" type="Sprite2D" parent="."]
-position = Vector2(419.00, 164.00)
-texture = ExtResource("64_piano")
-centered = false
-offset = Vector2(-64.00, -70.00)
+[node name="piano" type="Node2D" parent="."]
+position = Vector2(458, 166)
 
 [node name="Footprint" type="StaticBody2D" parent="piano"]
 
 [node name="Shape" type="CollisionPolygon2D" parent="piano/Footprint"]
-polygon = PackedVector2Array(-51.1, -37.7, 12.8, -22.8, -0.2, 0.2, -64.0, -14.8)
+polygon = PackedVector2Array(-50.4, -37.7, 13.5, -22.8, 0.5, 0.2, -63.4, -14.8)
 
-[node name="piano_bench" type="Sprite2D" parent="."]
-position = Vector2(357.00, 142.00)
-texture = ExtResource("65_piano_bench")
-centered = false
-offset = Vector2(-8.00, -20.00)
+[node name="piano_bench" type="Node2D" parent="."]
+position = Vector2(396, 144)
 
 [node name="Footprint" type="StaticBody2D" parent="piano_bench"]
 
 [node name="Shape" type="CollisionPolygon2D" parent="piano_bench/Footprint"]
-polygon = PackedVector2Array(-2.2, -11.3, 5.3, -9.5, -0.2, 0.1, -7.7, -1.6)
+polygon = PackedVector2Array(-1.6, -11.3, 5.9, -9.5, 0.5, 0.1, -7.1, -1.6)
 
-[node name="phone_table" type="Sprite2D" parent="."]
-position = Vector2(460.00, 148.00)
-texture = ExtResource("66_phone_table")
-centered = false
-offset = Vector2(-13.00, -21.00)
-
-[node name="Footprint" type="StaticBody2D" parent="phone_table"]
-
-[node name="Shape" type="CollisionPolygon2D" parent="phone_table/Footprint"]
-polygon = PackedVector2Array(-10.0, -8.7, 3.1, -5.6, -0.3, 0.4, -13.5, -2.7)
-
-[node name="shoe_bench" type="Sprite2D" parent="."]
-position = Vector2(418.00, 195.00)
-texture = ExtResource("67_shoe_bench")
-centered = false
-offset = Vector2(-7.00, -25.00)
-
-[node name="Footprint" type="StaticBody2D" parent="shoe_bench"]
-
-[node name="Shape" type="CollisionPolygon2D" parent="shoe_bench/Footprint"]
-polygon = PackedVector2Array(1.5, -17.0, 9.0, -15.2, 0.2, 0.5, -7.4, -1.3)
-
-[node name="tub" type="Sprite2D" parent="."]
-position = Vector2(526.00, 169.00)
-texture = ExtResource("68_tub")
-centered = false
-offset = Vector2(-41.00, -30.00)
-
-[node name="Footprint" type="StaticBody2D" parent="tub"]
-
-[node name="Shape" type="CollisionPolygon2D" parent="tub/Footprint"]
-polygon = PackedVector2Array(-35.3, -20.8, 6.1, -11.2, -0.1, -0.3, -41.4, -10.0)
-
-[node name="toilet" type="Sprite2D" parent="."]
-position = Vector2(478.00, 195.00)
-texture = ExtResource("69_toilet")
-centered = false
-offset = Vector2(-9.00, -26.00)
+[node name="toilet" type="Node2D" parent="."]
+position = Vector2(246, 169)
 
 [node name="Footprint" type="StaticBody2D" parent="toilet"]
 
 [node name="Shape" type="CollisionPolygon2D" parent="toilet/Footprint"]
-polygon = PackedVector2Array(-4.3, -11.2, 5.1, -9.0, -0.0, 0.1, -9.4, -2.1)
+polygon = PackedVector2Array(-4.2, -11.1, 5.2, -8.9, 0.1, 0.2, -9.3, -2.0)
 
-[node name="bath_sink" type="Sprite2D" parent="."]
-position = Vector2(500.00, 197.00)
-texture = ExtResource("70_bath_sink")
-centered = false
-offset = Vector2(-9.00, -23.00)
+[node name="bath_sink" type="Node2D" parent="."]
+position = Vector2(270, 171)
 
 [node name="Footprint" type="StaticBody2D" parent="bath_sink"]
 
 [node name="Shape" type="CollisionPolygon2D" parent="bath_sink/Footprint"]
-polygon = PackedVector2Array(-5.6, -8.3, 3.8, -6.1, 0.3, -0.1, -9.1, -2.3)
+polygon = PackedVector2Array(-5.6, -7.8, 3.8, -5.6, 0.3, 0.4, -9.1, -1.8)
 
-[node name="clock_d1" type="Sprite2D" parent="."]
-position = Vector2(213.19, 82.96)
-texture = ExtResource("71_clock_d1")
-centered = false
-offset = Vector2(-4.19, -31.96)
-script = ExtResource("7_days")
-days = Array[int]([1])
+[node name="tub" type="Node2D" parent="."]
+position = Vector2(286, 196)
 
-[node name="clock_d2" type="Sprite2D" parent="."]
-position = Vector2(216.95, 83.84)
-texture = ExtResource("72_clock_d2")
-centered = false
-offset = Vector2(-4.95, -31.84)
-script = ExtResource("7_days")
-days = Array[int]([2])
+[node name="Footprint" type="StaticBody2D" parent="tub"]
 
-[node name="clock_d3" type="Sprite2D" parent="."]
-position = Vector2(213.19, 82.96)
-texture = ExtResource("73_clock_d3")
-centered = false
-offset = Vector2(-4.19, -31.96)
-script = ExtResource("7_days")
-days = Array[int]([3])
+[node name="Shape" type="CollisionPolygon2D" parent="tub/Footprint"]
+polygon = PackedVector2Array(-6.6, -29.3, 14.1, -24.5, 0.4, -0.3, -20.3, -5.1)
 
-[node name="extra_door_d3" type="Sprite2D" parent="."]
-position = Vector2(199.81, 152.92)
-texture = ExtResource("74_extra_door_d3")
-centered = false
-offset = Vector2(-3.81, -33.92)
-script = ExtResource("7_days")
-days = Array[int]([3])
+[node name="study_desk" type="Node2D" parent="."]
+position = Vector2(331, 188)
 
-[node name="floor_lamp" type="Sprite2D" parent="."]
-position = Vector2(299.00, 109.00)
-texture = ExtResource("75_floor_lamp")
-centered = false
-offset = Vector2(-6.00, -36.00)
+[node name="Footprint" type="StaticBody2D" parent="study_desk"]
+
+[node name="Shape" type="CollisionPolygon2D" parent="study_desk/Footprint"]
+polygon = PackedVector2Array(-22.2, -13.1, 4.1, -6.9, -0.0, 0.3, -26.3, -5.8)
+
+[node name="study_chair" type="Node2D" parent="."]
+position = Vector2(316, 193)
+
+[node name="Footprint" type="StaticBody2D" parent="study_chair"]
+
+[node name="Shape" type="CollisionPolygon2D" parent="study_chair/Footprint"]
+polygon = PackedVector2Array(-5.2, -6.6, 2.3, -4.9, -0.4, -0.0, -7.9, -1.8)
+
+[node name="study_shelf" type="Node2D" parent="."]
+position = Vector2(354, 190)
+
+[node name="Footprint" type="StaticBody2D" parent="study_shelf"]
+
+[node name="Shape" type="CollisionPolygon2D" parent="study_shelf/Footprint"]
+polygon = PackedVector2Array(-16.3, -9.7, 2.5, -5.3, -0.3, -0.4, -19.1, -4.8)
+
+[node name="phone_table" type="Node2D" parent="."]
+position = Vector2(420, 234)
+
+[node name="Footprint" type="StaticBody2D" parent="phone_table"]
+
+[node name="Shape" type="CollisionPolygon2D" parent="phone_table/Footprint"]
+polygon = PackedVector2Array(-9.9, -8.7, 3.2, -5.6, -0.2, 0.4, -13.3, -2.6)
+
+[node name="shoe_bench" type="Node2D" parent="."]
+position = Vector2(332, 254)
+
+[node name="Footprint" type="StaticBody2D" parent="shoe_bench"]
+
+[node name="Shape" type="CollisionPolygon2D" parent="shoe_bench/Footprint"]
+polygon = PackedVector2Array(1.4, -17.2, 8.9, -15.5, -0.0, 0.2, -7.5, -1.5)
+
+[node name="floor_lamp" type="Node2D" parent="."]
+position = Vector2(284, 98)
 
 [node name="Footprint" type="StaticBody2D" parent="floor_lamp"]
 
 [node name="Shape" type="CollisionPolygon2D" parent="floor_lamp/Footprint"]
-polygon = PackedVector2Array(-2.3, -3.5, 5.2, -1.7, 2.5, 3.1, -5.0, 1.3)
+polygon = PackedVector2Array(-2.2, -3.2, 5.3, -1.5, 2.6, 3.3, -4.9, 1.6)
 
-[node name="plant_moved" type="Sprite2D" parent="."]
-position = Vector2(234.00, 182.00)
-texture = ExtResource("76_plant_moved")
-centered = false
-offset = Vector2(-9.00, -30.00)
+[node name="plant_moved" type="Node2D" parent="."]
+position = Vector2(274, 120)
 script = ExtResource("7_days")
 days = Array[int]([2])
 
 [node name="Footprint" type="StaticBody2D" parent="plant_moved"]
 
 [node name="Shape" type="CollisionPolygon2D" parent="plant_moved/Footprint"]
-polygon = PackedVector2Array(-3.6, -4.5, 7.6, -1.8, 3.5, 5.4, -7.7, 2.8)
+polygon = PackedVector2Array(-3.8, -4.7, 7.5, -2.1, 3.4, 5.2, -7.9, 2.5)
 
-[node name="plant" type="Sprite2D" parent="."]
-position = Vector2(352.00, 121.00)
-texture = ExtResource("77_plant")
-centered = false
-offset = Vector2(-9.00, -30.00)
+[node name="plant" type="Node2D" parent="."]
+position = Vector2(453, 172)
 script = ExtResource("7_days")
 days = Array[int]([1, 3])
 
 [node name="Footprint" type="StaticBody2D" parent="plant"]
 
 [node name="Shape" type="CollisionPolygon2D" parent="plant/Footprint"]
-polygon = PackedVector2Array(-3.9, -4.8, 7.4, -2.2, 4.0, 3.8, -7.3, 1.2)
+polygon = PackedVector2Array(-3.4, -5.2, 7.9, -2.5, 3.8, 4.7, -7.5, 2.1)
 
-[node name="coat_rack" type="Sprite2D" parent="."]
-position = Vector2(441.00, 167.00)
-texture = ExtResource("78_coat_rack")
-centered = false
-offset = Vector2(-8.00, -40.00)
+[node name="coat_rack" type="Node2D" parent="."]
+position = Vector2(410, 248)
 
 [node name="Footprint" type="StaticBody2D" parent="coat_rack"]
 
 [node name="Shape" type="CollisionPolygon2D" parent="coat_rack/Footprint"]
-polygon = PackedVector2Array(-2.5, -3.7, 5.0, -1.9, 2.3, 2.9, -5.2, 1.1)
+polygon = PackedVector2Array(-2.3, -3.4, 5.2, -1.7, 2.5, 3.2, -5.0, 1.4)
 
-[node name="umbrellas" type="Sprite2D" parent="."]
-position = Vector2(449.00, 171.00)
-texture = ExtResource("79_umbrellas")
-centered = false
-offset = Vector2(-4.00, -18.00)
+[node name="umbrellas" type="Node2D" parent="."]
+position = Vector2(390, 283)
 
 [node name="Footprint" type="StaticBody2D" parent="umbrellas"]
 
 [node name="Shape" type="CollisionPolygon2D" parent="umbrellas/Footprint"]
-polygon = PackedVector2Array(-1.9, -2.3, 3.8, -0.9, 1.7, 2.7, -3.9, 1.4)
+polygon = PackedVector2Array(-1.6, -2.6, 4.1, -1.2, 2.0, 2.4, -3.6, 1.1)
 
 [node name="Walls" type="StaticBody2D" parent="."]
 
 [node name="Wall0" type="CollisionPolygon2D" parent="Walls"]
-polygon = PackedVector2Array(62.7, 43.2, 199.0, 75.1, 197.3, 78.1, 61.0, 46.3)
+polygon = PackedVector2Array(102.3, 45.2, 238.6, 77.1, 236.9, 80.1, 100.6, 48.3)
 
 [node name="Wall1" type="CollisionPolygon2D" parent="Walls"]
-polygon = PackedVector2Array(199.0, 75.1, 236.6, 83.9, 234.9, 86.9, 197.3, 78.1)
+polygon = PackedVector2Array(238.6, 77.1, 276.2, 85.9, 274.5, 88.9, 236.9, 80.1)
 
 [node name="Wall2" type="CollisionPolygon2D" parent="Walls"]
-polygon = PackedVector2Array(236.6, 83.9, 349.3, 110.3, 347.6, 113.3, 234.9, 86.9)
+polygon = PackedVector2Array(276.2, 85.9, 398.3, 114.5, 396.6, 117.5, 274.5, 88.9)
 
 [node name="Wall3" type="CollisionPolygon2D" parent="Walls"]
-polygon = PackedVector2Array(349.3, 110.3, 443.3, 132.3, 441.6, 135.3, 347.6, 113.3)
+polygon = PackedVector2Array(398.3, 114.5, 487.6, 135.4, 485.9, 138.4, 396.6, 117.5)
 
 [node name="Wall4" type="CollisionPolygon2D" parent="Walls"]
-polygon = PackedVector2Array(443.3, 132.3, 490.3, 143.3, 488.6, 146.3, 441.6, 135.3)
+polygon = PackedVector2Array(100.6, 48.3, 105.3, 49.4, 72.8, 106.7, 68.1, 105.6)
 
 [node name="Wall5" type="CollisionPolygon2D" parent="Walls"]
-polygon = PackedVector2Array(490.3, 143.3, 542.0, 155.4, 540.3, 158.4, 488.6, 146.3)
+polygon = PackedVector2Array(68.1, 105.6, 72.8, 106.7, 36.9, 170.2, 32.2, 169.1)
 
 [node name="Wall6" type="CollisionPolygon2D" parent="Walls"]
-polygon = PackedVector2Array(61.0, 46.3, 65.7, 47.4, 12.7, 141.0, 8.0, 139.9)
+polygon = PackedVector2Array(32.2, 169.1, 36.9, 170.2, 14.7, 209.4, 10.0, 208.3)
 
 [node name="Wall7" type="CollisionPolygon2D" parent="Walls"]
-polygon = PackedVector2Array(9.7, 136.9, 399.7, 228.1, 398.0, 231.1, 8.0, 139.9)
+polygon = PackedVector2Array(11.7, 205.3, 397.0, 295.4, 395.3, 298.5, 10.0, 208.3)
 
 [node name="Wall8" type="CollisionPolygon2D" parent="Walls"]
-polygon = PackedVector2Array(427.9, 234.7, 489.0, 249.0, 487.2, 252.0, 426.2, 237.7)
+polygon = PackedVector2Array(482.9, 134.3, 487.6, 135.4, 415.8, 262.2, 411.1, 261.1)
 
 [node name="Wall9" type="CollisionPolygon2D" parent="Walls"]
-polygon = PackedVector2Array(537.3, 154.3, 542.0, 155.4, 487.2, 252.0, 482.5, 250.9)
+polygon = PackedVector2Array(400.8, 279.2, 405.5, 280.3, 395.3, 298.5, 390.6, 297.4)
 
 [node name="Wall10" type="CollisionPolygon2D" parent="Walls"]
-polygon = PackedVector2Array(195.9, 77.8, 198.7, 78.5, 156.3, 153.4, 153.4, 152.7)
+polygon = PackedVector2Array(73.4, 105.8, 80.9, 107.6, 79.8, 109.4, 72.3, 107.6)
 
 [node name="Wall11" type="CollisionPolygon2D" parent="Walls"]
-polygon = PackedVector2Array(145.2, 167.2, 148.1, 167.9, 147.4, 169.1, 144.6, 168.4)
+polygon = PackedVector2Array(154.2, 124.7, 204.9, 136.6, 203.9, 138.4, 153.1, 126.6)
 
 [node name="Wall12" type="CollisionPolygon2D" parent="Walls"]
-polygon = PackedVector2Array(233.4, 86.6, 236.3, 87.3, 193.9, 162.2, 191.0, 161.5)
+polygon = PackedVector2Array(37.4, 169.3, 50.6, 172.3, 49.6, 174.1, 36.4, 171.1)
 
 [node name="Wall13" type="CollisionPolygon2D" parent="Walls"]
-polygon = PackedVector2Array(182.8, 176.0, 185.6, 176.7, 185.0, 177.9, 182.1, 177.2)
+polygon = PackedVector2Array(73.2, 177.6, 169.0, 200.0, 168.0, 201.8, 72.1, 179.4)
 
 [node name="Wall14" type="CollisionPolygon2D" parent="Walls"]
-polygon = PackedVector2Array(346.2, 113.0, 349.0, 113.6, 306.6, 188.5, 303.8, 187.9)
+polygon = PackedVector2Array(235.5, 79.8, 238.3, 80.5, 228.7, 97.4, 225.9, 96.7)
 
 [node name="Wall15" type="CollisionPolygon2D" parent="Walls"]
-polygon = PackedVector2Array(295.6, 202.4, 298.4, 203.0, 297.7, 204.2, 294.9, 203.6)
+polygon = PackedVector2Array(217.7, 111.2, 220.5, 111.9, 164.4, 210.9, 161.6, 210.3)
 
 [node name="Wall16" type="CollisionPolygon2D" parent="Walls"]
-polygon = PackedVector2Array(440.2, 135.0, 443.0, 135.6, 400.6, 210.5, 397.8, 209.9)
+polygon = PackedVector2Array(153.4, 224.8, 156.2, 225.4, 149.4, 237.5, 146.6, 236.9)
 
 [node name="Wall17" type="CollisionPolygon2D" parent="Walls"]
-polygon = PackedVector2Array(389.6, 224.4, 392.4, 225.0, 391.7, 226.2, 388.9, 225.6)
+polygon = PackedVector2Array(273.1, 88.6, 275.9, 89.3, 255.4, 125.5, 252.5, 124.8)
 
 [node name="Wall18" type="CollisionPolygon2D" parent="Walls"]
-polygon = PackedVector2Array(487.2, 146.0, 490.0, 146.6, 447.6, 221.5, 444.8, 220.9)
+polygon = PackedVector2Array(244.3, 139.3, 247.2, 140.0, 238.3, 155.7, 235.4, 155.0)
 
 [node name="Wall19" type="CollisionPolygon2D" parent="Walls"]
-polygon = PackedVector2Array(436.5, 235.4, 439.4, 236.0, 438.7, 237.2, 435.9, 236.6)
+polygon = PackedVector2Array(235.4, 155.0, 238.3, 155.7, 207.5, 210.1, 204.7, 209.4)
+
+[node name="Wall20" type="CollisionPolygon2D" parent="Walls"]
+polygon = PackedVector2Array(237.4, 154.5, 303.1, 169.9, 302.1, 171.7, 236.3, 156.3)
+
+[node name="Wall21" type="CollisionPolygon2D" parent="Walls"]
+polygon = PackedVector2Array(303.1, 169.9, 359.5, 183.0, 358.5, 184.9, 302.1, 171.7)
+
+[node name="Wall22" type="CollisionPolygon2D" parent="Walls"]
+polygon = PackedVector2Array(301.2, 170.4, 304.0, 171.1, 273.3, 225.5, 270.4, 224.8)
+
+[node name="Wall23" type="CollisionPolygon2D" parent="Walls"]
+polygon = PackedVector2Array(206.6, 208.8, 221.6, 212.3, 220.6, 214.2, 205.6, 210.6)
+
+[node name="Wall24" type="CollisionPolygon2D" parent="Walls"]
+polygon = PackedVector2Array(242.3, 217.2, 328.7, 237.4, 327.7, 239.2, 241.3, 219.0)
+
+[node name="Wall25" type="CollisionPolygon2D" parent="Walls"]
+polygon = PackedVector2Array(395.2, 117.2, 398.0, 117.8, 391.2, 129.9, 388.4, 129.3)
+
+[node name="Wall26" type="CollisionPolygon2D" parent="Walls"]
+polygon = PackedVector2Array(379.5, 145.0, 382.3, 145.6, 346.7, 208.4, 343.9, 207.8)
+
+[node name="Wall27" type="CollisionPolygon2D" parent="Walls"]
+polygon = PackedVector2Array(343.9, 207.8, 346.7, 208.4, 309.1, 274.9, 306.3, 274.2)
+
+[node name="Wall28" type="CollisionPolygon2D" parent="Walls"]
+polygon = PackedVector2Array(345.8, 207.2, 364.6, 211.6, 363.6, 213.4, 344.8, 209.0)
+
+[node name="Wall29" type="CollisionPolygon2D" parent="Walls"]
+polygon = PackedVector2Array(387.2, 216.9, 430.4, 227.0, 429.4, 228.8, 386.2, 218.7)
 
 [node name="Spots" type="Node2D" parent="."]
 
-[node name="Surface_tile_4809" type="Area2D" parent="Spots"]
+[node name="Surface_tile_9298" type="Area2D" parent="Spots"]
 script = ExtResource("6_surface")
 surface = "tile"
 
-[node name="Shape" type="CollisionPolygon2D" parent="Spots/Surface_tile_4809"]
-polygon = PackedVector2Array(65.7, 47.4, 197.3, 78.1, 169.9, 126.5, 38.3, 95.7)
+[node name="Shape" type="CollisionPolygon2D" parent="Spots/Surface_tile_9298"]
+polygon = PackedVector2Array(105.3, 49.4, 236.9, 80.1, 204.4, 137.5, 72.8, 106.7)
 
-[node name="Surface_wood_3158" type="Area2D" parent="Spots"]
+[node name="Surface_wood_8755" type="Area2D" parent="Spots"]
 script = ExtResource("6_surface")
 surface = "wood"
 
-[node name="Shape" type="CollisionPolygon2D" parent="Spots/Surface_wood_3158"]
-polygon = PackedVector2Array(38.3, 95.7, 169.9, 126.5, 146.0, 168.7, 14.4, 138.0)
+[node name="Shape" type="CollisionPolygon2D" parent="Spots/Surface_wood_8755"]
+polygon = PackedVector2Array(72.8, 106.7, 204.4, 137.5, 168.5, 200.9, 36.9, 170.2)
 
-[node name="Surface_wood_1471" type="Area2D" parent="Spots"]
-script = ExtResource("6_surface")
-surface = "wood"
-
-[node name="Shape" type="CollisionPolygon2D" parent="Spots/Surface_wood_1471"]
-polygon = PackedVector2Array(197.3, 78.1, 234.9, 86.9, 183.6, 177.5, 146.0, 168.7)
-
-[node name="Surface_wood_4446" type="Area2D" parent="Spots"]
-script = ExtResource("6_surface")
-surface = "wood"
-
-[node name="Shape" type="CollisionPolygon2D" parent="Spots/Surface_wood_4446"]
-polygon = PackedVector2Array(234.9, 86.9, 347.6, 113.3, 296.3, 203.9, 183.6, 177.5)
-
-[node name="Surface_wood_6993" type="Area2D" parent="Spots"]
-script = ExtResource("6_surface")
-surface = "wood"
-
-[node name="Shape" type="CollisionPolygon2D" parent="Spots/Surface_wood_6993"]
-polygon = PackedVector2Array(347.6, 113.3, 441.6, 135.3, 390.3, 225.9, 296.3, 203.9)
-
-[node name="Surface_tile_9887" type="Area2D" parent="Spots"]
+[node name="Surface_tile_3490" type="Area2D" parent="Spots"]
 script = ExtResource("6_surface")
 surface = "tile"
 
-[node name="Shape" type="CollisionPolygon2D" parent="Spots/Surface_tile_9887"]
-polygon = PackedVector2Array(441.6, 135.3, 488.6, 146.3, 437.3, 236.9, 390.3, 225.9)
+[node name="Shape" type="CollisionPolygon2D" parent="Spots/Surface_tile_3490"]
+polygon = PackedVector2Array(36.9, 170.2, 168.5, 200.9, 148.0, 237.2, 16.4, 206.4)
 
-[node name="Surface_tile_3580" type="Area2D" parent="Spots"]
+[node name="Surface_wood_44" type="Area2D" parent="Spots"]
+script = ExtResource("6_surface")
+surface = "wood"
+
+[node name="Shape" type="CollisionPolygon2D" parent="Spots/Surface_wood_44"]
+polygon = PackedVector2Array(236.9, 80.1, 274.5, 88.9, 206.1, 209.7, 168.5, 200.9)
+
+[node name="Surface_wood_2956" type="Area2D" parent="Spots"]
+script = ExtResource("6_surface")
+surface = "wood"
+
+[node name="Shape" type="CollisionPolygon2D" parent="Spots/Surface_wood_2956"]
+polygon = PackedVector2Array(168.5, 200.9, 328.2, 238.3, 307.7, 274.6, 148.0, 237.2)
+
+[node name="Surface_wood_1113" type="Area2D" parent="Spots"]
+script = ExtResource("6_surface")
+surface = "wood"
+
+[node name="Shape" type="CollisionPolygon2D" parent="Spots/Surface_wood_1113"]
+polygon = PackedVector2Array(274.5, 88.9, 396.6, 117.5, 359.0, 184.0, 236.9, 155.4)
+
+[node name="Surface_tile_1314" type="Area2D" parent="Spots"]
 script = ExtResource("6_surface")
 surface = "tile"
 
-[node name="Shape" type="CollisionPolygon2D" parent="Spots/Surface_tile_3580"]
-polygon = PackedVector2Array(488.6, 146.3, 535.6, 157.3, 484.3, 247.9, 437.3, 236.9)
+[node name="Shape" type="CollisionPolygon2D" parent="Spots/Surface_tile_1314"]
+polygon = PackedVector2Array(236.9, 155.4, 302.6, 170.8, 271.9, 225.1, 206.1, 209.7)
 
-[node name="Surface_carpet_8025" type="Area2D" parent="Spots"]
+[node name="Surface_wood_3056" type="Area2D" parent="Spots"]
+script = ExtResource("6_surface")
+surface = "wood"
+
+[node name="Shape" type="CollisionPolygon2D" parent="Spots/Surface_wood_3056"]
+polygon = PackedVector2Array(302.6, 170.8, 359.0, 184.0, 328.2, 238.3, 271.9, 225.1)
+
+[node name="Surface_wood_2150" type="Area2D" parent="Spots"]
+script = ExtResource("6_surface")
+surface = "wood"
+
+[node name="Shape" type="CollisionPolygon2D" parent="Spots/Surface_wood_2150"]
+polygon = PackedVector2Array(396.6, 117.5, 481.2, 137.3, 429.9, 227.9, 345.3, 208.1)
+
+[node name="Surface_tile_2874" type="Area2D" parent="Spots"]
+script = ExtResource("6_surface")
+surface = "tile"
+
+[node name="Shape" type="CollisionPolygon2D" parent="Spots/Surface_tile_2874"]
+polygon = PackedVector2Array(345.3, 208.1, 429.9, 227.9, 392.3, 294.3, 307.7, 274.6)
+
+[node name="Surface_carpet_9025" type="Area2D" parent="Spots"]
 script = ExtResource("6_surface")
 surface = "carpet"
 
-[node name="Shape" type="CollisionPolygon2D" parent="Spots/Surface_carpet_8025"]
-polygon = PackedVector2Array(77.6, 109.0, 130.3, 121.3, 112.5, 152.7, 59.9, 140.4)
+[node name="Shape" type="CollisionPolygon2D" parent="Spots/Surface_carpet_9025"]
+polygon = PackedVector2Array(238.9, 91.6, 261.5, 96.8, 201.3, 203.1, 178.7, 197.9)
 
-[node name="Surface_carpet_705" type="Area2D" parent="Spots"]
+[node name="Surface_carpet_1676" type="Area2D" parent="Spots"]
 script = ExtResource("6_surface")
 surface = "carpet"
 
-[node name="Shape" type="CollisionPolygon2D" parent="Spots/Surface_carpet_705"]
-polygon = PackedVector2Array(201.4, 85.9, 223.9, 91.2, 182.2, 164.9, 159.6, 159.6)
+[node name="Shape" type="CollisionPolygon2D" parent="Spots/Surface_carpet_1676"]
+polygon = PackedVector2Array(172.9, 215.7, 312.0, 248.2, 304.5, 261.5, 165.4, 228.9)
 
-[node name="Surface_carpet_7684" type="Area2D" parent="Spots"]
+[node name="Surface_carpet_112" type="Area2D" parent="Spots"]
 script = ExtResource("6_surface")
 surface = "carpet"
 
-[node name="Shape" type="CollisionPolygon2D" parent="Spots/Surface_carpet_7684"]
-polygon = PackedVector2Array(243.0, 117.6, 301.3, 131.2, 289.7, 151.7, 231.4, 138.1)
+[node name="Shape" type="CollisionPolygon2D" parent="Spots/Surface_carpet_112"]
+polygon = PackedVector2Array(290.2, 106.3, 350.3, 120.4, 339.4, 139.7, 279.2, 125.6)
 
 [node name="Surface_carpet_6886" type="Area2D" parent="Spots"]
 script = ExtResource("6_surface")
 surface = "carpet"
 
 [node name="Shape" type="CollisionPolygon2D" parent="Spots/Surface_carpet_6886"]
-polygon = PackedVector2Array(342.6, 155.9, 412.2, 172.2, 397.1, 198.8, 327.6, 182.5)
+polygon = PackedVector2Array(382.3, 157.9, 451.8, 174.2, 436.8, 200.8, 367.2, 184.5)
+
+[node name="Surface_carpet_3386" type="Area2D" parent="Spots"]
+script = ExtResource("6_surface")
+surface = "carpet"
+
+[node name="Shape" type="CollisionPolygon2D" parent="Spots/Surface_carpet_3386"]
+polygon = PackedVector2Array(98.0, 118.8, 165.6, 134.6, 149.9, 162.4, 82.2, 146.6)
 
 [node name="Interact_stairs" type="Area2D" parent="Spots"]
 script = ExtResource("4_interact")
 id = "stairs"
 
 [node name="Shape" type="CollisionPolygon2D" parent="Spots/Interact_stairs"]
-polygon = PackedVector2Array(48.3, 85.7, 74.6, 91.8, 70.5, 99.1, 44.2, 92.9)
+polygon = PackedVector2Array(89.1, 89.3, 115.4, 95.5, 111.3, 102.7, 85.0, 96.6)
 
 [node name="Interact_sink" type="Area2D" parent="Spots"]
 script = ExtResource("4_interact")
 id = "sink"
 
 [node name="Shape" type="CollisionPolygon2D" parent="Spots/Interact_sink"]
-polygon = PackedVector2Array(94.8, 63.7, 126.7, 71.2, 123.3, 77.2, 91.3, 69.8)
+polygon = PackedVector2Array(134.4, 65.7, 166.3, 73.2, 162.9, 79.2, 131.0, 71.8)
 
 [node name="Interact_stove" type="Area2D" parent="Spots"]
 script = ExtResource("4_interact")
 id = "stove"
 
 [node name="Shape" type="CollisionPolygon2D" parent="Spots/Interact_stove"]
-polygon = PackedVector2Array(126.7, 71.2, 145.5, 75.6, 142.1, 81.6, 123.3, 77.2)
+polygon = PackedVector2Array(166.3, 73.2, 185.1, 77.6, 181.7, 83.6, 162.9, 79.2)
 
 [node name="Interact_fridge" type="Area2D" parent="Spots"]
 script = ExtResource("4_interact")
 id = "fridge"
 
 [node name="Shape" type="CollisionPolygon2D" parent="Spots/Interact_fridge"]
-polygon = PackedVector2Array(147.4, 76.0, 162.4, 79.6, 159.0, 85.6, 144.0, 82.1)
+polygon = PackedVector2Array(187.0, 78.0, 202.0, 81.6, 198.6, 87.6, 183.6, 84.1)
 
 [node name="Interact_counter" type="Area2D" parent="Spots"]
 script = ExtResource("4_interact")
 id = "counter"
 
 [node name="Shape" type="CollisionPolygon2D" parent="Spots/Interact_counter"]
-polygon = PackedVector2Array(162.4, 79.6, 177.4, 83.1, 174.0, 89.1, 159.0, 85.6)
+polygon = PackedVector2Array(202.0, 81.6, 230.2, 88.2, 226.8, 94.2, 198.6, 87.6)
 
 [node name="Interact_table" type="Area2D" parent="Spots"]
 script = ExtResource("4_interact")
 id = "table"
 
 [node name="Shape" type="CollisionPolygon2D" parent="Spots/Interact_table"]
-polygon = PackedVector2Array(79.5, 109.4, 128.4, 120.8, 109.9, 153.5, 61.1, 142.0)
+polygon = PackedVector2Array(110.1, 116.1, 159.0, 127.6, 140.5, 160.2, 91.6, 148.8)
 
 [node name="Interact_sideboard" type="Area2D" parent="Spots"]
 script = ExtResource("4_interact")
 id = "sideboard"
 
 [node name="Shape" type="CollisionPolygon2D" parent="Spots/Interact_sideboard"]
-polygon = PackedVector2Array(38.7, 117.6, 48.1, 119.8, 38.5, 136.8, 29.1, 134.6)
+polygon = PackedVector2Array(168.0, 137.9, 198.1, 144.9, 194.7, 151.0, 164.6, 143.9)
+
+[node name="Interact_washer" type="Area2D" parent="Spots"]
+script = ExtResource("4_interact")
+id = "washer"
+
+[node name="Shape" type="CollisionPolygon2D" parent="Spots/Interact_washer"]
+polygon = PackedVector2Array(125.4, 201.8, 148.0, 207.1, 144.6, 213.1, 122.0, 207.9)
 
 [node name="Interact_boots" type="Area2D" parent="Spots"]
 script = ExtResource("4_interact")
 id = "boots"
 
 [node name="Shape" type="CollisionPolygon2D" parent="Spots/Interact_boots"]
-polygon = PackedVector2Array(53.2, 88.2, 64.5, 90.9, 59.0, 100.5, 47.7, 97.9)
+polygon = PackedVector2Array(87.7, 189.6, 119.6, 197.0, 115.9, 203.7, 83.9, 196.2)
 
 [node name="Interact_clock" type="Area2D" parent="Spots"]
 script = ExtResource("4_interact")
 id = "clock"
 
 [node name="Shape" type="CollisionPolygon2D" parent="Spots/Interact_clock"]
-polygon = PackedVector2Array(200.3, 80.2, 221.0, 85.1, 217.6, 91.1, 196.9, 86.3)
+polygon = PackedVector2Array(240.0, 82.2, 270.0, 89.3, 266.6, 95.3, 236.5, 88.3)
 
 [node name="Interact_hall_picture" type="Area2D" parent="Spots"]
 script = ExtResource("4_interact")
 id = "hall_picture"
 
 [node name="Shape" type="CollisionPolygon2D" parent="Spots/Interact_hall_picture"]
-polygon = PackedVector2Array(195.0, 85.8, 204.4, 88.0, 195.5, 103.7, 186.2, 101.5)
-
-[node name="Interact_study_door" type="Area2D" parent="Spots"]
-script = ExtResource("4_interact")
-id = "study_door"
-
-[node name="Shape" type="CollisionPolygon2D" parent="Spots/Interact_study_door"]
-polygon = PackedVector2Array(183.4, 106.4, 192.8, 108.6, 183.9, 124.3, 174.5, 122.1)
+polygon = PackedVector2Array(205.9, 138.6, 213.5, 140.3, 204.6, 156.0, 197.0, 154.3)
 
 [node name="Interact_hall_mirror" type="Area2D" parent="Spots"]
 script = ExtResource("4_interact")
 id = "hall_mirror"
 
 [node name="Shape" type="CollisionPolygon2D" parent="Spots/Interact_hall_mirror"]
-polygon = PackedVector2Array(170.4, 129.3, 179.8, 131.5, 172.3, 144.8, 162.9, 142.6)
+polygon = PackedVector2Array(188.8, 168.8, 196.4, 170.5, 188.8, 183.8, 181.3, 182.1)
+
+[node name="Interact_study_door" type="Area2D" parent="Spots"]
+script = ExtResource("4_interact")
+id = "study_door"
+
+[node name="Shape" type="CollisionPolygon2D" parent="Spots/Interact_study_door"]
+polygon = PackedVector2Array(288.1, 230.3, 316.3, 236.9, 312.9, 242.9, 284.7, 236.3)
 
 [node name="Interact_hall_end" type="Area2D" parent="Spots"]
 script = ExtResource("4_interact")
 id = "hall_end"
 
 [node name="Shape" type="CollisionPolygon2D" parent="Spots/Interact_hall_end"]
-polygon = PackedVector2Array(162.7, 146.7, 183.4, 151.5, 179.3, 158.8, 158.6, 153.9)
+polygon = PackedVector2Array(294.6, 241.4, 322.8, 248.0, 311.1, 268.5, 282.9, 261.9)
 
 [node name="Interact_tv" type="Area2D" parent="Spots"]
 script = ExtResource("4_interact")
 id = "tv"
 
 [node name="Shape" type="CollisionPolygon2D" parent="Spots/Interact_tv"]
-polygon = PackedVector2Array(258.3, 102.0, 292.1, 109.9, 286.6, 119.6, 252.8, 111.6)
+polygon = PackedVector2Array(297.9, 104.0, 331.7, 111.9, 327.6, 119.1, 293.8, 111.2)
 
 [node name="Interact_sofa" type="Area2D" parent="Spots"]
 script = ExtResource("4_interact")
 id = "sofa"
 
 [node name="Shape" type="CollisionPolygon2D" parent="Spots/Interact_sofa"]
-polygon = PackedVector2Array(222.5, 153.8, 273.3, 165.7, 269.2, 172.9, 218.4, 161.1)
+polygon = PackedVector2Array(275.1, 132.9, 325.9, 144.7, 322.5, 150.8, 271.7, 138.9)
 
 [node name="Interact_armchair" type="Area2D" parent="Spots"]
 script = ExtResource("4_interact")
 id = "armchair"
 
 [node name="Shape" type="CollisionPolygon2D" parent="Spots/Interact_armchair"]
-polygon = PackedVector2Array(280.8, 137.4, 309.0, 143.9, 304.9, 151.2, 276.7, 144.6)
+polygon = PackedVector2Array(343.5, 132.4, 369.8, 138.6, 366.4, 144.6, 340.1, 138.5)
 
 [node name="Interact_music_box" type="Area2D" parent="Spots"]
 script = ExtResource("4_interact")
 id = "music_box"
 
 [node name="Shape" type="CollisionPolygon2D" parent="Spots/Interact_music_box"]
-polygon = PackedVector2Array(274.1, 160.4, 292.9, 164.8, 288.8, 172.1, 270.0, 167.7)
+polygon = PackedVector2Array(368.1, 134.1, 385.0, 138.0, 380.9, 145.3, 364.0, 141.3)
 
 [node name="Interact_bookshelf" type="Area2D" parent="Spots"]
 script = ExtResource("4_interact")
 id = "bookshelf"
 
 [node name="Shape" type="CollisionPolygon2D" parent="Spots/Interact_bookshelf"]
-polygon = PackedVector2Array(233.3, 93.4, 259.6, 99.6, 255.5, 106.8, 229.2, 100.7)
+polygon = PackedVector2Array(366.9, 117.4, 393.2, 123.5, 389.8, 129.6, 363.5, 123.4)
 
 [node name="Interact_family_photo" type="Area2D" parent="Spots"]
 script = ExtResource("4_interact")
 id = "family_photo"
 
 [node name="Shape" type="CollisionPolygon2D" parent="Spots/Interact_family_photo"]
-polygon = PackedVector2Array(216.9, 122.4, 226.3, 124.6, 218.1, 139.1, 208.7, 136.9)
+polygon = PackedVector2Array(275.7, 90.6, 302.0, 96.7, 299.2, 101.6, 272.9, 95.4)
 
 [node name="Interact_extra_door" type="Area2D" parent="Spots"]
 script = ExtResource("4_interact")
 id = "extra_door"
 
 [node name="Shape" type="CollisionPolygon2D" parent="Spots/Interact_extra_door"]
-polygon = PackedVector2Array(204.6, 144.1, 215.9, 146.8, 207.0, 162.5, 195.7, 159.9)
+polygon = PackedVector2Array(270.9, 99.0, 282.2, 101.7, 273.3, 117.4, 262.0, 114.7)
 
 [node name="Interact_plant_moved" type="Area2D" parent="Spots"]
 script = ExtResource("4_interact")
 id = "plant_moved"
 
 [node name="Shape" type="CollisionPolygon2D" parent="Spots/Interact_plant_moved"]
-polygon = PackedVector2Array(230.0, 170.6, 248.8, 175.0, 245.4, 181.1, 226.6, 176.7)
+polygon = PackedVector2Array(264.2, 122.1, 281.1, 126.1, 277.7, 132.1, 260.8, 128.1)
 
 [node name="Interact_piano" type="Area2D" parent="Spots"]
 script = ExtResource("4_interact")
 id = "piano"
 
 [node name="Shape" type="CollisionPolygon2D" parent="Spots/Interact_piano"]
-polygon = PackedVector2Array(356.8, 119.6, 437.7, 138.5, 419.2, 171.1, 338.4, 152.2)
+polygon = PackedVector2Array(396.5, 121.6, 477.3, 140.5, 458.8, 173.1, 378.0, 154.2)
 
 [node name="Interact_plant" type="Area2D" parent="Spots"]
 script = ExtResource("4_interact")
 id = "plant"
 
 [node name="Shape" type="CollisionPolygon2D" parent="Spots/Interact_plant"]
-polygon = PackedVector2Array(342.8, 121.8, 357.9, 125.3, 354.4, 131.3, 339.4, 127.8)
-
-[node name="Interact_phone" type="Area2D" parent="Spots"]
-script = ExtResource("4_interact")
-id = "phone"
-
-[node name="Shape" type="CollisionPolygon2D" parent="Spots/Interact_phone"]
-polygon = PackedVector2Array(442.4, 145.1, 465.0, 150.3, 461.6, 156.4, 439.0, 151.1)
-
-[node name="Interact_coats" type="Area2D" parent="Spots"]
-script = ExtResource("4_interact")
-id = "coats"
-
-[node name="Shape" type="CollisionPolygon2D" parent="Spots/Interact_coats"]
-polygon = PackedVector2Array(432.0, 167.3, 454.6, 172.5, 451.1, 178.6, 428.6, 173.3)
-
-[node name="Interact_shoes" type="Area2D" parent="Spots"]
-script = ExtResource("4_interact")
-id = "shoes"
-
-[node name="Shape" type="CollisionPolygon2D" parent="Spots/Interact_shoes"]
-polygon = PackedVector2Array(420.9, 175.6, 435.9, 179.1, 424.3, 199.7, 409.3, 196.1)
-
-[node name="Interact_foyer_photo" type="Area2D" parent="Spots"]
-script = ExtResource("4_interact")
-id = "foyer_photo"
-
-[node name="Shape" type="CollisionPolygon2D" parent="Spots/Interact_foyer_photo"]
-polygon = PackedVector2Array(431.2, 157.5, 440.6, 159.7, 433.7, 171.8, 424.3, 169.6)
-
-[node name="Interact_tub" type="Area2D" parent="Spots"]
-script = ExtResource("4_interact")
-id = "tub"
-
-[node name="Shape" type="CollisionPolygon2D" parent="Spots/Interact_tub"]
-polygon = PackedVector2Array(483.6, 158.8, 526.8, 168.9, 523.4, 175.0, 480.2, 164.8)
+polygon = PackedVector2Array(441.7, 173.2, 458.6, 177.2, 455.2, 183.2, 438.3, 179.2)
 
 [node name="Interact_toilet" type="Area2D" parent="Spots"]
 script = ExtResource("4_interact")
 id = "toilet"
 
 [node name="Shape" type="CollisionPolygon2D" parent="Spots/Interact_toilet"]
-polygon = PackedVector2Array(465.1, 191.4, 482.1, 195.4, 478.0, 202.6, 461.0, 198.7)
+polygon = PackedVector2Array(233.3, 165.5, 250.2, 169.4, 246.8, 175.5, 229.8, 171.5)
 
 [node name="Interact_bath_sink" type="Area2D" parent="Spots"]
 script = ExtResource("4_interact")
 id = "bath_sink"
 
 [node name="Shape" type="CollisionPolygon2D" parent="Spots/Interact_bath_sink"]
-polygon = PackedVector2Array(487.2, 193.8, 504.1, 197.8, 500.0, 205.1, 483.1, 201.1)
+polygon = PackedVector2Array(257.2, 168.3, 272.2, 171.9, 268.8, 177.9, 253.8, 174.4)
+
+[node name="Interact_tub" type="Area2D" parent="Spots"]
+script = ExtResource("4_interact")
+id = "tub"
+
+[node name="Shape" type="CollisionPolygon2D" parent="Spots/Interact_tub"]
+polygon = PackedVector2Array(254.3, 177.2, 271.2, 181.2, 267.1, 188.4, 250.2, 184.5)
+
+[node name="Interact_phone" type="Area2D" parent="Spots"]
+script = ExtResource("4_interact")
+id = "phone"
+
+[node name="Shape" type="CollisionPolygon2D" parent="Spots/Interact_phone"]
+polygon = PackedVector2Array(403.3, 229.9, 423.9, 234.7, 420.5, 240.7, 399.8, 235.9)
+
+[node name="Interact_coats" type="Area2D" parent="Spots"]
+script = ExtResource("4_interact")
+id = "coats"
+
+[node name="Shape" type="CollisionPolygon2D" parent="Spots/Interact_coats"]
+polygon = PackedVector2Array(399.3, 248.1, 416.2, 252.1, 412.8, 258.1, 395.9, 254.1)
+
+[node name="Interact_shoes" type="Area2D" parent="Spots"]
+script = ExtResource("4_interact")
+id = "shoes"
+
+[node name="Shape" type="CollisionPolygon2D" parent="Spots/Interact_shoes"]
+polygon = PackedVector2Array(332.9, 233.9, 349.8, 237.9, 338.8, 257.2, 321.9, 253.3)
+
+[node name="Interact_foyer_photo" type="Area2D" parent="Spots"]
+script = ExtResource("4_interact")
+id = "foyer_photo"
+
+[node name="Shape" type="CollisionPolygon2D" parent="Spots/Interact_foyer_photo"]
+polygon = PackedVector2Array(341.7, 218.2, 349.3, 220.0, 340.4, 235.7, 332.9, 233.9)
 
 [node name="Exit_front_door" type="Area2D" parent="Spots"]
 script = ExtResource("5_exit")
 id = "front_door"
 
 [node name="Shape" type="CollisionPolygon2D" parent="Spots/Exit_front_door"]
-polygon = PackedVector2Array(401.1, 225.7, 429.2, 232.3, 427.9, 234.7, 399.7, 228.1)
+polygon = PackedVector2Array(405.5, 259.8, 411.1, 261.1, 400.8, 279.2, 395.2, 277.9)
 
 [node name="Exit_back_door" type="Area2D" parent="Spots"]
 script = ExtResource("5_exit")
 id = "back_door"
 
 [node name="Shape" type="CollisionPolygon2D" parent="Spots/Exit_back_door"]
-polygon = PackedVector2Array(38.3, 95.7, 44.0, 97.0, 35.8, 111.5, 30.1, 110.2)
+polygon = PackedVector2Array(29.4, 183.5, 35.0, 184.8, 26.8, 199.3, 21.2, 197.9)
 
 [node name="Exit_stairs_up" type="Area2D" parent="Spots"]
 script = ExtResource("5_exit")
 id = "stairs_up"
 
 [node name="Shape" type="CollisionPolygon2D" parent="Spots/Exit_stairs_up"]
-polygon = PackedVector2Array(50.1, 86.1, 70.8, 91.0, 69.8, 92.8, 49.1, 87.9)
+polygon = PackedVector2Array(91.0, 89.8, 111.6, 94.6, 110.6, 96.4, 89.9, 91.6)
 
 [node name="Spawn_stairs" type="Marker2D" parent="Spots"]
-position = Vector2(57, 95)
+position = Vector2(98, 98)
 metadata/facing = "down"
 
 [node name="Spawn_front_door" type="Marker2D" parent="Spots"]
-position = Vector2(419, 223)
-metadata/facing = "up"
+position = Vector2(391, 267)
+metadata/facing = "left"
 
 [node name="Spawn_back_door" type="Marker2D" parent="Spots"]
-position = Vector2(47, 106)
+position = Vector2(38, 194)
 metadata/facing = "right"
 
 [node name="Mark_marie_stove" type="Marker2D" parent="Spots"]
-position = Vector2(133, 78)
+position = Vector2(173, 80)
 
 [node name="Mark_marie_table" type="Marker2D" parent="Spots"]
-position = Vector2(114, 124)
+position = Vector2(144, 132)
 
 [node name="Mark_anna_table" type="Marker2D" parent="Spots"]
-position = Vector2(91, 119)
+position = Vector2(121, 127)
 
 [node name="Mark_claire_table" type="Marker2D" parent="Spots"]
-position = Vector2(79, 141)
+position = Vector2(109, 149)
 
 [node name="Mark_claire_tv" type="Marker2D" parent="Spots"]
-position = Vector2(273, 123)
+position = Vector2(316, 114)
 
 [node name="Mark_marie_piano" type="Marker2D" parent="Spots"]
-position = Vector2(356, 136)
+position = Vector2(395, 138)
 
 [node name="Mark_claire_listen" type="Marker2D" parent="Spots"]
-position = Vector2(341, 166)
+position = Vector2(381, 168)
 
 [node name="Mark_marie_door" type="Marker2D" parent="Spots"]
-position = Vector2(419, 223)
+position = Vector2(391, 267)
+
+[node name="Mark_dining_door" type="Marker2D" parent="Spots"]
+position = Vector2(64, 171)
+
+[node name="Mark_mudroom_middle" type="Marker2D" parent="Spots"]
+position = Vector2(57, 184)
 
 [node name="Mark_back_door_in" type="Marker2D" parent="Spots"]
-position = Vector2(44, 105)
-
-[node name="Sunlight" type="Sprite2D" parent="."]
-z_index = -9
-material = SubResource("add")
-texture = ExtResource("3_sun")
-centered = false
+position = Vector2(35, 193)
