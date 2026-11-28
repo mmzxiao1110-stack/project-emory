@@ -21,7 +21,7 @@ func setup() -> void:
 		if n != null:
 			n.visible = true
 	_sleeping = AnimatedSprite2D.new()
-	_sleeping.sprite_frames = AsepriteSheet.load_frames("res://assets/sprites/claire/spr_claire_sleeping.json")
+	_sleeping.sprite_frames = AsepriteSheet.load_frames("res://assets/sprites/claire/spr_claire_sleeping.json", Scenes.sprite_variant())
 	_sleeping.centered = false
 	_sleeping.offset = Vector2(-8, -12)
 	_sleeping.position = marker("sleep")

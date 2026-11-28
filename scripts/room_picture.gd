@@ -7,7 +7,7 @@ extends Sprite2D
 ##
 ## Files in `folder` (and _d2, _d3 when `variants` is 3):
 ##   background_d1.png      the art. Redraw it freely (same size).
-##   background_d1_4c.png   the same room in four colours (Arts of Win style), for that look.
+##   background_d1_monet.png  the same room in the Monet palette (the "monet" look).
 ##   background_d1_n.png    its normal map (which way each pixel faces), for the lights.
 ##   depth_d1.png           how near the camera each pixel is (hides people behind things).
 ##   light_sun_d1.png       where the window light falls (light only, no art).
@@ -24,9 +24,9 @@ func _ready() -> void:
 
 func _show() -> void:
 	var d := clampi(GameState.day, 1, variants)
-	# the four-colour version of the room when that look is on (background_d1_4c.png)
-	var four := "%s/background_d%d_4c.png" % [folder, d]
-	var art: Texture2D = load(four if Scenes.four_colours and ResourceLoader.exists(four) else "%s/background_d%d.png" % [folder, d])
+	# the Monet version of the room when that look is on (background_d1_monet.png)
+	var monet := "%s/background_d%d_monet.png" % [folder, d]
+	var art: Texture2D = load(monet if Scenes.look == "monet" and ResourceLoader.exists(monet) else "%s/background_d%d.png" % [folder, d])
 	var normal_path := "%s/background_d%d_n.png" % [folder, d]
 	if ResourceLoader.exists(normal_path):
 		var ct := CanvasTexture.new()

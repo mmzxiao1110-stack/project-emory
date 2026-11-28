@@ -12,13 +12,19 @@ extends RefCounted
 
 ## Loads `json_path` (and the PNG it points to) and returns ready-to-play SpriteFrames,
 ## or null if the files can't be read.
-static func load_frames(json_path: String) -> SpriteFrames:
+## `variant` picks a recoloured copy of the sheet's picture if there is one: "_in" loads
+## spr_x_in.png (indoor Monet palette), "_out" spr_x_out.png (outdoor); "" the original.
+static func load_frames(json_path: String, variant := "") -> SpriteFrames:
 	var data := _read_json(json_path)
 	if data.is_empty():
 		return null
 
 	var meta: Dictionary = data.get("meta", {})
 	var image_path := json_path.get_base_dir().path_join(str(meta.get("image", "")))
+	if variant != "":
+		var alt := image_path.get_basename() + variant + ".png"
+		if ResourceLoader.exists(alt):
+			image_path = alt
 	var texture := load(image_path) as Texture2D
 	if texture == null:
 		push_error("AsepriteSheet: can't load the sheet image %s" % image_path)

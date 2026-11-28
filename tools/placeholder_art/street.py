@@ -551,57 +551,66 @@ def picket_post():
 
 # --------------------------------------------------------------------------- ground strips (tiles)
 def sidewalk():
-    cv = Canvas(32, 8)
-    for y in range(8):
+    """A wide sidewalk of square slabs (tiles horizontally), 12 px deep."""
+    cv = Canvas(32, 12)
+    for y in range(12):
         for x in range(32):
             r = h2(x, y)
-            c = "c6c0b2" if r > 0.1 else ("b3ad9f" if r > 0.04 else "d4cec0")
+            c = "c9c3b4" if r > 0.12 else ("b7b1a3" if r > 0.05 else "d6d0c2")
             cv.px(x, y, c)
     cv.hline(0, 32, 0, "a19b8e")      # shadow of the fence footing
-    cv.vline(0, 0, 8, "9a9486")
-    cv.vline(16, 0, 8, "a8a294")
+    cv.hline(0, 32, 1, "b0aa9c")
+    cv.vline(0, 1, 12, "9f9a8c")       # slab joints
+    cv.vline(16, 1, 12, "a9a395")
+    cv.hline(0, 32, 6, "afa99b")
     for i in range(5):
-        cv.px(21 + i, 2 + i // 2 + (i % 2), "8a8478")
+        cv.px(21 + i, 3 + i // 2 + (i % 2), "8a8478")
+    for x in (3, 4, 27):
+        cv.px(x, 11, "6f8f52")         # a little grass in the cracks
     cv.save("sidewalk")
 
 
 def curb():
-    cv = Canvas(32, 6)
-    cv.rect(0, 0, 32, 2, "d2ccbe")    # curb top
-    cv.rect(0, 2, 32, 2, "a39d8f")    # curb face
-    cv.hline(0, 32, 3, "8f897c")
-    cv.rect(0, 4, 32, 2, "56545a")    # gutter
-    for x in range(0, 32, 5):
-        if h2(x, 2) > 0.5:
-            cv.px(x, 4, "6d9a5c")     # weeds in the gutter
+    """The curb at the edge of the sidewalk: its top and its face (4 px)."""
+    cv = Canvas(32, 4)
+    cv.rect(0, 0, 32, 2, "d8d2c4")
+    cv.rect(0, 2, 32, 2, "a39d8f")
+    cv.hline(0, 32, 3, "8a8478")
     cv.save("curb")
 
 
 def road():
-    cv = Canvas(64, 22)
-    for y in range(22):
+    """A narrow two-lane road (12 px), gutter at the top, dashed line in the middle."""
+    cv = Canvas(64, 12)
+    for y in range(12):
         for x in range(64):
             r = h2(x, y)
-            cv.px(x, y, "4d4b4f" if r > 0.12 else ("5a585c" if r > 0.05 else "424044"))
-    for x in range(4, 30):
-        cv.px(x, 10, "e8dfb8")
-        cv.px(x, 11, "d9cfa4")
-    for (x, y, l) in [(40, 4, 6), (50, 16, 5)]:
+            cv.px(x, y, "4f4d51" if r > 0.12 else ("5c5a5e" if r > 0.05 else "444246"))
+    cv.hline(0, 64, 0, "3a383c")      # gutter
+    for x in range(4, 26):
+        cv.px(x, 6, "e8dfb8")
+    for (x, y, l) in [(40, 3, 6), (50, 9, 5)]:
         for i in range(l):
-            cv.px(x + i, y + (i % 2), "35333a")
-    cv.rect(34, 15, 6, 3, "3d3b40")
+            cv.px(x + i, y + (i % 2 == 0), "3a383d")
     cv.save("road")
 
 
 def near_curb():
-    """The near side of the road, at the very bottom of the screen (tiles)."""
-    cv = Canvas(32, 7)
-    cv.rect(0, 0, 32, 1, "56545a")
-    cv.rect(0, 1, 32, 2, "d2ccbe")
-    cv.rect(0, 3, 32, 4, "5f9054")
-    for x in range(32):
+    """The near side of the road: a curb, then a strip of park (grass and flowers), 15 px."""
+    cv = Canvas(48, 15)
+    cv.rect(0, 0, 48, 1, "3a383c")
+    cv.rect(0, 1, 48, 2, "d8d2c4")
+    for y in range(3, 15):
+        for x in range(48):
+            r = h2(x, y)
+            cv.px(x, y, "5f9054" if r > 0.3 else ("6d9e5c" if r > 0.1 else "547f4a"))
+    for x in range(48):
         if h2(x, 3) > 0.4:
             cv.vline(x, 2, 4, "4b7b4f")
+    for (x, y, c) in [(5, 7, "e3d06a"), (13, 10, "f2efe6"), (22, 6, "e3d06a"), (31, 11, "c98aa8"), (39, 8, "f2efe6"), (44, 12, "e3d06a")]:
+        cv.px(x, y, c)
+        cv.px(x + 1, y, c)
+        cv.px(x, y - 1, "4b7b4f")
     cv.save("near_curb")
 
 
@@ -755,87 +764,54 @@ def home():
 
 # --------------------------------------------------------------------------- moving things
 def car(name, body, roof=None, wood=False, pickup=False):
-    """A 1960s car seen from the side, big because it's in front of Claire.
-    2 frames (the wheels turning). Faces right."""
-    w, h = 84, 28
+    """A 1960s car seen from the side, 60 x 20. 2 frames (wheels turning). Faces right."""
+    w, h = 60, 20
     b = hx(body)
     shade = lambda c, k: tuple(int(max(0, min(255, v * k))) for v in c)
-    b_hi, b_mid, b_lo, b_dk = shade(b, 1.18), b, shade(b, 0.82), shade(b, 0.62)
+    b_hi, b_lo, b_dk = shade(b, 1.16), shade(b, 0.82), shade(b, 0.64)
     chrome, chrome_d = hx("e4e8ea"), hx("9aa3a8")
-    glass_t, glass_b = hx("b9d6e2"), hx("6f93a6")
+    glass_t, glass_b = hx("bdd8e3"), hx("7899aa")
     frames = []
     for k in range(2):
         cv = Canvas(w, h)
-        # shadow under the car
-        cv.rect(6, h - 2, w - 12, 2, (30, 30, 34))
-        # lower body: rounded ends, banded shading top to bottom
-        for y in range(11, 23):
-            inset = {11: 4, 12: 2, 13: 1}.get(y, 0) + (1 if y >= 21 else 0)
+        cv.rect(4, h - 1, w - 8, 1, (34, 34, 38))                  # shadow
+        for y in range(8, 16):                                     # the body, rounded at the ends
+            inset = {8: 3, 9: 1}.get(y, 0) + (1 if y == 15 else 0)
             for x in range(1 + inset, w - 1 - inset):
-                c = b_hi if y < 13 else (b_mid if y < 17 else (b_lo if y < 20 else b_dk))
-                cv.px(x, y, c)
-        # tail fin and hood line
-        cv.rect(2, 9, 12, 2, b_mid)
-        cv.hline(2, 13, 9, b_hi)
-        cv.px(1, 10, b_mid)
-        # chrome: side spear, bumpers, rocker trim
-        cv.hline(10, w - 10, 15, chrome)
-        cv.hline(10, w - 10, 16, chrome_d)
-        cv.rect(0, 18, 4, 3, chrome)
-        cv.rect(w - 4, 18, 4, 3, chrome)
-        cv.hline(0, 4, 21, chrome_d)
-        cv.hline(w - 4, w, 21, chrome_d)
-        # lights
-        cv.rect(w - 3, 13, 2, 3, hx("fff3c4"))
-        cv.px(w - 3, 13, (255, 255, 255))
-        cv.rect(1, 12, 2, 4, hx("c4342e"))
+                cv.px(x, y, b_hi if y < 10 else (b if y < 13 else b_lo))
+        cv.hline(2, 9, 7, b)                                       # tail fin
+        cv.hline(2, w - 2, 11, chrome)                             # side trim
+        cv.rect(0, 13, 3, 2, chrome)
+        cv.rect(w - 3, 13, 3, 2, chrome)                            # bumpers
+        cv.rect(w - 2, 9, 1, 2, hx("fff3c4"))                       # headlight
+        cv.rect(1, 9, 1, 2, hx("c4342e"))                           # tail light
         if wood:
-            cv.rect(8, 12, w - 24, 5, hx("8a5a3a"))
-            cv.hline(8, w - 16, 12, hx("a5704a"))
-            cv.vline(30, 12, 17, hx("6b4530"))
-            cv.vline(52, 12, 17, hx("6b4530"))
-        # cabin
+            cv.rect(6, 9, w - 18, 3, hx("8a5a3a"))
+            cv.hline(6, w - 12, 9, hx("a5704a"))
         if pickup:
-            x0, x1 = 46, 68
-            cv.rect(2, 7, 42, 4, b_lo)                     # the bed
-            cv.hline(2, 44, 7, b_mid)
+            x0, x1 = 33, 48
+            cv.rect(2, 5, 29, 3, b_lo)                              # the bed
+            cv.hline(2, 31, 5, b)
         else:
-            x0, x1 = (18, 66) if not wood else (10, 70)
-        roofc = hx(roof) if roof else b_mid
-        for y in range(2, 11):
-            slope_f = max(0, 4 - (y - 2))
-            for x in range(x0 + slope_f * 2, x1 - slope_f):
+            x0, x1 = (13, 46) if not wood else (8, 50)
+        roofc = hx(roof) if roof else b
+        for y in range(2, 8):                                      # cabin
+            sl = max(0, 3 - (y - 2))
+            for x in range(x0 + sl * 2, x1 - sl):
                 cv.px(x, y, roofc)
-        cv.hline(x0 + 8, x1 - 4, 2, shade(roofc, 1.15))
-        # windows with a reflection gradient and pillars
-        pillars = [x0 + 3, (x0 + x1) // 2, x1 - 3] if not pickup else [x0 + 3, x1 - 3]
-        for y in range(4, 10):
-            slope_f = max(0, 3 - (y - 4))
-            for x in range(x0 + 3 + slope_f * 2, x1 - 3 - slope_f):
-                if any(abs(x - px_) < 1 for px_ in pillars[1:-1]):
+        for y in range(3, 7):                                      # windows
+            sl = max(0, 2 - (y - 3))
+            for x in range(x0 + 2 + sl * 2, x1 - 2 - sl):
+                if abs(x - (x0 + x1) // 2) < 1 and not pickup:
                     continue
-                c = glass_t if y < 6 else glass_b
-                if (x + y) % 9 == 0:
-                    c = (230, 240, 244)
-                cv.px(x, y, c)
-        cv.hline(x0 + 2, x1 - 2, 10, chrome_d)
-        # door lines and handles
-        for dxl in ((x0 + x1) // 2,):
-            cv.vline(dxl, 11, 20, b_lo)
-            cv.hline(dxl + 3, dxl + 6, 13, chrome)
-        # wheels: dark arch, tyre, whitewall, hubcap; spokes turn
-        for wx in (17, w - 18):
-            cv.ellipse(wx, 21, 7, 6, b_dk)
-            cv.ellipse(wx, 22, 6, 5.5, (24, 24, 28))
-            cv.ellipse(wx, 22, 4, 3.6, hx("ecebe4"))
-            cv.ellipse(wx, 22, 3, 2.6, (40, 40, 44))
-            cv.ellipse(wx, 22, 2, 1.6, chrome)
-            if k == 0:
-                cv.px(wx - 2, 21, chrome_d)
-                cv.px(wx + 2, 23, chrome_d)
-            else:
-                cv.px(wx + 2, 21, chrome_d)
-                cv.px(wx - 2, 23, chrome_d)
+                cv.px(x, y, glass_t if y < 5 else glass_b)
+        cv.vline((x0 + x1) // 2, 8, 14, b_lo)                       # door line
+        for wx in (12, w - 13):                                    # wheels
+            cv.ellipse(wx, 15.5, 4.6, 4.2, b_dk)
+            cv.ellipse(wx, 16, 3.8, 3.5, (26, 26, 30))
+            cv.ellipse(wx, 16, 2.3, 2.1, hx("e9e7df"))
+            cv.ellipse(wx, 16, 1.3, 1.2, chrome)
+            cv.px(wx + (1 if k else -1), 16 + (1 if k else -1), chrome_d)
         cv.outline((28, 24, 26))
         frames.append(cv)
     save_frames(name, frames)
@@ -1151,12 +1127,12 @@ if __name__ == "__main__":
     reeds()
     duck()
     # trees, bushes and plants: traditional 2D pixel art (pixel_trees.py)
-    pt_save("tree_far_round", pt.deciduous(26, 30, "far", trunk_h=7, seed=1))
-    pt_save("tree_far_pine", pt.pine(14, 34, "far", seed=2))
+    pt_save("tree_far_round", pt.clumpy(26, 30, "far", trunk_h=7, seed=1))
+    pt_save("tree_far_pine", pt.drooping_pine(14, 34, "far", seed=2))
     pt_save("bush_far", pt.bush(16, 8, "far", seed=3))
     pt_save("tree_willow", pt.willow(40, 36, seed=4))
-    pt_save("tree_oak", pt.deciduous(42, 50, "mid", trunk_h=13, seed=5))
-    pt_save("tree_pine", pt.pine(22, 52, seed=6))
+    pt_save("tree_oak", pt.clumpy(42, 50, "mid", trunk_h=13, seed=5))
+    pt_save("tree_pine", pt.drooping_pine(22, 52, seed=6))
     pt_save("tree_birch", pt.birch(28, 48, seed=7))
     pt_save("bush_mid", pt.bush(20, 10, "mid", seed=8))
     pt_save("bush_a", pt.bush(22, 12, seed=9))
@@ -1164,7 +1140,7 @@ if __name__ == "__main__":
     pt_save("fern", pt.fern(16, 10, seed=11))
     pt_save("plant_tall", pt.grass_clump(12, 16, seed=12))
     rock("rock")
-    pt_save("tree_big", pt.deciduous(70, 96, "oak", trunk_h=28, seed=13))
+    pt_save("tree_big", pt.clumpy(70, 96, "oak", trunk_h=28, seed=13))
     park_bench()
     park_lamp()
     trail_puddle()
@@ -1201,4 +1177,12 @@ if __name__ == "__main__":
     import house3d
     school3d.main()
     house3d.main()
+    # the Monet look: a copy of every picture in the colours of "Woman with a Parasol"
+    # (name_out.png, loaded by street.gd when Project Settings > Emory > Look is "monet")
+    sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "palette"))
+    import recolour
+    for f in sorted(os.listdir(OUT)):
+        if f.endswith(".png") and not f.endswith("_out.png"):
+            soft = f.startswith(("sky_", "cloud_", "park_", "lake"))
+            recolour.recolour_file("parasol", os.path.join(OUT, f), dither=0.5 if soft else 0.0)
     print("wrote", OUT)

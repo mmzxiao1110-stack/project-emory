@@ -36,8 +36,13 @@ func _ready() -> void:
 	collision_mask = 1
 	sprite = AnimatedSprite2D.new()
 	sprite.centered = false
-	sprite.sprite_frames = AsepriteSheet.load_frames(sheet)
+	sprite.sprite_frames = AsepriteSheet.load_frames(sheet, Scenes.sprite_variant())
 	sprite.material = Occlusion.material(sheet)
+	Scenes.palette_changed.connect(func() -> void:
+		if is_instance_valid(sprite):
+			var anim := sprite.animation
+			sprite.sprite_frames = AsepriteSheet.load_frames(sheet, Scenes.sprite_variant())
+			sprite.play(anim))
 	add_child(sprite)
 	var h := 20.0
 	if sprite.sprite_frames != null:

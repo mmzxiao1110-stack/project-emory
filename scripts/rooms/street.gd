@@ -14,10 +14,10 @@ extends Room
 ## Morning: from home (left) to school (right). Afternoon on day 2: back home with Anna.
 
 const ART := "res://assets/street/"
-const GROUND_Y := 97           # where Claire's feet are
+const GROUND_Y := 99           # where Claire's feet are (the sidewalk is 92 to 104)
 const FENCE_Y := 92            # bottom of the fence, back edge of the sidewalk
 const BACK_BASE := 93          # things standing against the fence (behind Claire)
-const CURB_BASE := 101         # things standing at the curb (in front of Claire)
+const CURB_BASE := 105         # things standing at the curb (in front of Claire)
 const SCREEN := Vector2(240, 135)
 ## The park's layers, farthest first: scroll speed, where things stand, draw order, grass.
 const PARK_LAYERS := [
@@ -30,8 +30,8 @@ const SCHOOL_Z := -80          # between the trees behind it and the trail in fr
 const HOME_Z := -74            # between the trail behind it and the bushes in front
 const HOME_LOT := 130          # how far Claire's front yard (the picket fence) reaches past the start
 const LANES := [               # [scroll speed, bottom of the cars, draw order, direction]
-	[1.06, 116.0, 12, -1],
-	[1.16, 127.0, 20, 1],
+	[1.06, 114.0, 12, -1],
+	[1.16, 120.0, 20, 1],
 ]
 
 var layout: Dictionary
@@ -69,6 +69,9 @@ func _ready() -> void:
 
 
 func _tex(name: String) -> Texture2D:
+	# the Monet look uses the copies in the colours of "Woman with a Parasol"
+	if Scenes.look == "monet" and ResourceLoader.exists(ART + name + "_out.png"):
+		return load(ART + name + "_out.png")
 	return load(ART + name + ".png")
 
 
@@ -187,10 +190,10 @@ func _build() -> void:
 		_strip(self, "fence", FENCE_Y - fence_h, fence_from, length + 60, -60)
 	# Claire's side: sidewalk, curb and gutter, and everything standing on them
 	_strip(self, "sidewalk", FENCE_Y, -60, length + 60, -55)
-	_strip(self, "curb", 100, -60, length + 60, -54)
+	_strip(self, "curb", 104, -60, length + 60, -54)
 	for g in layout["gutter"]:
-		_prop(self, g["sprite"], float(g["x"]), 104, -53)
-		_add_spot("Interact_" + str(g["id"]) + "_%d" % int(g["x"]), preload("res://scripts/interactable.gd"), Rect2(float(g["x"]) - 10, 84, 20, 20), {"id": g["id"]})
+		_prop(self, g["sprite"], float(g["x"]), 108, -53)
+		_add_spot("Interact_" + str(g["id"]) + "_%d" % int(g["x"]), preload("res://scripts/interactable.gd"), Rect2(float(g["x"]) - 10, 86, 20, 22), {"id": g["id"]})
 	for n in layout["near"]:
 		var x := float(n["x"])
 		var w := 14.0
@@ -203,14 +206,21 @@ func _build() -> void:
 			w = s.texture.get_width()
 			if sprite_name.begins_with("puddle"):
 				_add_surface("puddle", Rect2(x - w / 2.0 + 2, GROUND_Y - 3, w - 4, 6))
-		_add_spot("Interact_" + str(n["id"]) + "_%d" % int(x), preload("res://scripts/interactable.gd"), Rect2(x - w / 2 - 3, 82, w + 6, 22), {"id": n["id"]})
+		_add_spot("Interact_" + str(n["id"]) + "_%d" % int(x), preload("res://scripts/interactable.gd"), Rect2(x - w / 2 - 3, 84, w + 6, 24), {"id": n["id"]})
 	# the road, with the traffic in front of Claire, and the near curb at the bottom
 	var road := _layer(1.1, 10, "Road")
-	_strip(road, "road", 106, -60, length * 1.1 + 300)
+	_strip(road, "road", 108, -60, length * 1.1 + 300)
 	for lane in LANES:
 		_lanes.append(_layer(lane[0], lane[2]))
 	var near := _layer(1.24, 30)
-	_strip(near, "near_curb", 128, -60, length * 1.24 + 300)
+	_strip(near, "near_curb", 120, -60, length * 1.24 + 300)
+	# the park on Claire's side of the road: bushes along the bottom of the screen
+	var bx := 40.0
+	var bi := 0
+	while bx < length * 1.24 + 240:
+		_prop(near, "bush_a" if bi % 2 == 0 else "bush_b", bx, 138, 1)
+		bi += 1
+		bx += 70.0 + float((bi * 37) % 50)
 	# birds on the fence (and, on day 3, stuck in the air)
 	for x in layout.get("birds", []):
 		_add_bird(self, float(x), FENCE_Y - fence_h - 2, true).z_index = -59
@@ -235,12 +245,12 @@ func _build() -> void:
 		school_spawn.position = Vector2(school_x - 16, GROUND_Y)
 		school_spawn.set_meta("facing", "left")
 		spots.add_child(school_spawn)
-		_add_spot("Exit_school", preload("res://scripts/exit_area.gd"), Rect2(school_x - 4, 86, 30, 20), {"id": "school"}, spots)
+		_add_spot("Exit_school", preload("res://scripts/exit_area.gd"), Rect2(school_x - 4, 88, 30, 20), {"id": "school"}, spots)
 	else:
 		# the walk carries on in the next scene (day 3)
-		_add_spot("Exit_next", preload("res://scripts/exit_area.gd"), Rect2(length - 24, 86, 24, 20), {"id": "next"}, spots)
+		_add_spot("Exit_next", preload("res://scripts/exit_area.gd"), Rect2(length - 24, 88, 24, 20), {"id": "next"}, spots)
 	if has_home:
-		_add_spot("Exit_home", preload("res://scripts/exit_area.gd"), Rect2(start - 26, 86, 22, 20), {"id": "home"}, spots)
+		_add_spot("Exit_home", preload("res://scripts/exit_area.gd"), Rect2(start - 26, 88, 22, 20), {"id": "home"}, spots)
 	# edges Claire can't walk past
 	var walls := StaticBody2D.new()
 	for x in [start - 40 if has_home else 4.0, school_x + 40 if has_school else length + 6.0]:
@@ -263,7 +273,7 @@ func _build() -> void:
 			"emory":
 				# in the park, on the trail, behind the fence
 				_emory = AnimatedSprite2D.new()
-				_emory.sprite_frames = AsepriteSheet.load_frames("res://assets/sprites/emory/spr_emory.json")
+				_emory.sprite_frames = AsepriteSheet.load_frames("res://assets/sprites/emory/spr_emory.json", Scenes.sprite_variant())
 				_emory.centered = false
 				_emory.offset = Vector2(-8, -28)
 				_emory.position = Vector2(_layer_x(float(p["x"]), 0.6) + 20, 80)

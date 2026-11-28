@@ -23,6 +23,9 @@ import json
 import math
 import os
 import numpy as np
+import sys as _sys
+_sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "palette"))
+from recolour import recolour, load_palette  # noqa: E402
 from PIL import Image
 
 B4 = (np.array([[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]]) + 0.5) / 16.0
@@ -127,6 +130,7 @@ class Room:
         self.walls = []           # explicit walls (see wall_x / wall_z); empty = the classic box shell
         self.door_h = 34          # height of doorways in full walls (the wall continues above them)
         self.lights = []          # lamps (see light())
+        self.palette = "interior" # the Monet palette for this room (tools/palette): interior or parasol
         self.lamp_strength = 1.0
 
     # ---- camera
@@ -295,6 +299,11 @@ class Room:
         return f
 
     # ---- lighting
+    def ceiling_light(self, x, z, y=38, color="ffe2b0", radius=80, strength=0.7):
+        """A lampshade floating in the air (no chain) with its light."""
+        self.billboards[f"ceiling_light_{len(self.billboards)}"] = dict(image=floating_shade(), x=x, z=z, y=y - 8, footprint=None, days=None)
+        self.light(x, y, z, color, radius, strength)
+
     def light(self, x, y, z, color="ffd9a0", radius=90, strength=1.0):
         """A lamp: lights everything around it in the evening (the lamplight picture)."""
         self.lights.append(dict(p=np.array([x, y, z], float), color=hexc(color), r=radius, k=strength))
@@ -421,12 +430,12 @@ class Room:
                 buf["floor"][yy, xx] = f.kind == "floor"
         return buf
 
-    def render_billboard(self, img, x, z, buf, obj):
-        """A flat picture standing upright on the floor at (x, z), facing the camera."""
+    def render_billboard(self, img, x, z, buf, obj, y=0.0):
+        """A flat picture standing upright at (x, z), facing the camera; y lifts it off the floor."""
         h, w = img.shape[:2]
-        ax, ay = self.scr((x, 0, z))
+        ax, ay = self.scr((x, y, z))
         ax, ay = round(ax), round(ay)
-        d0 = self.cam((x, 0, z))[2]
+        d0 = self.cam((x, y, z))[2]
         cb, sb = math.cos(self.pitch), math.sin(self.pitch)
         vd = self.view_dir()
         for j in range(h):
@@ -445,7 +454,7 @@ class Room:
                 buf["obj"][Y, X] = obj
                 buf["col"][Y, X] = img[j, i, :3]
                 buf["alpha"][Y, X] = True
-                buf["pos"][Y, X] = (x + (i - w / 2) * math.cos(self.yaw), hy, z - (i - w / 2) * math.sin(self.yaw))
+                buf["pos"][Y, X] = (x + (i - w / 2) * math.cos(self.yaw), y + hy, z - (i - w / 2) * math.sin(self.yaw))
                 buf["nrm"][Y, X] = vd
                 buf["floor"][Y, X] = False
 
@@ -592,7 +601,7 @@ class Room:
             k += 1
             if bb["days"] and day not in bb["days"]:
                 continue
-            self.render_billboard(bb["image"], bb["x"], bb["z"], buf, obj=k)
+            self.render_billboard(bb["image"], bb["x"], bb["z"], buf, obj=k, y=bb.get("y", 0.0))
         return buf
 
     def build(self, art_dir, scene_path, script_path, extra=None, res_dir=None):
@@ -620,9 +629,9 @@ class Room:
             m = col[:, :, 3] > 0
             canvas[m] = col[m]
             save(canvas, os.path.join(art_dir, f"background_d{day}.png"))
-            # the same room in four colours (the Arts of Win style; used when the game's
-            # four-colour switch is on)
-            save(four_colour(buf), os.path.join(art_dir, f"background_d{day}_4c.png"))
+            # the same room in the Monet palette (the "monet" look): the house in the colours of
+            # "Interior, after Dinner", outdoors in "Woman with a Parasol" (tools/palette)
+            save(recolour(canvas, load_palette(self.palette)), os.path.join(art_dir, f"background_d{day}_monet.png"))
             save(encode_depth(buf), os.path.join(art_dir, f"depth_d{day}.png"))
             # light maps: only light, never art (Godot's 2D lights use them; see room_picture.gd)
             save(self.sun_layer(buf, blockers), os.path.join(art_dir, f"light_sun_d{day}.png"))
@@ -667,74 +676,22 @@ class Room:
         return nodes
 
 
-# --------------------------------------------------------------------------- four colours
-PAL4 = {"black": np.array([0x00, 0x00, 0x00], float), "cream": np.array([0xd8, 0xc8, 0xaa], float),
-        "grey": np.array([0x96, 0x93, 0x96], float), "orange": np.array([0xff, 0x49, 0x08], float)}
-
-
-def four_colour(buf):
-    """The room in four colours, inspired by Arts of Win's limited-palette pieces: cream paper,
-    flat black shapes and 1-px black lines, grey for detail, a checker where shadows fade, and
-    orange only for warm things (rugs, red furniture, curtains)."""
-    col, alpha = buf["col"], buf["alpha"]
-    H, W = alpha.shape
-    yy, xx = np.mgrid[0:H, 0:W]
-    r, g, b = col[..., 0] / 255, col[..., 1] / 255, col[..., 2] / 255
-    lum = 0.3 * r + 0.59 * g + 0.11 * b
-    mx, mn = np.maximum(np.maximum(r, g), b), np.minimum(np.minimum(r, g), b)
-    sat = np.where(mx > 0, (mx - mn) / np.maximum(mx, 1e-6), 0)
-    d = np.maximum(mx - mn, 1e-6)
-    hue = np.where(mx == r, ((g - b) / d) % 6, np.where(mx == g, (b - r) / d + 2, (r - g) / d + 4)) * 60
-    lo = lum[alpha].min() if alpha.any() else 0
-    hi = np.percentile(lum[alpha], 98) if alpha.any() else 1
-    L = (lum - lo) / max(1e-6, hi - lo)
-    light, mid = L > 0.62, (L > 0.36) & (L <= 0.62)
-    fade = (L > 0.27) & (L <= 0.36)
-    chk = (xx + yy) % 2 == 0
-    warm = alpha & ((hue < 22) | (hue > 330)) & (sat > 0.32) & (lum > 0.18)
-    out = np.zeros((H, W, 3))
-    out[light] = PAL4["cream"]
-    out[mid] = PAL4["grey"]
-    out[fade & chk] = PAL4["grey"]
-    out[warm] = PAL4["orange"]
-    out[warm & (L < 0.3)] = PAL4["black"]
-    obj, ident, depth, floor = buf["obj"], buf["ident"], buf["depth"], buf["floor"]
-    wall = alpha & ~floor & (obj <= 1)
-    out[wall & mid & ~warm] = PAL4["cream"]
-    out[wall & (L <= 0.36) & ~warm] = PAL4["grey"]
-    fl = floor & ~warm
-    out[fl & mid] = PAL4["cream"]
-    out[fl & (L <= 0.36) & (L > 0.2)] = PAL4["grey"]
-    furn = alpha & (obj >= 10)
-    out[furn & light & ~warm] = PAL4["cream"]
-    out[furn & mid & ~warm] = PAL4["grey"]
-    out[furn & (L <= 0.36) & ~warm] = PAL4["black"]
-    out[furn & fade & chk & ~warm] = PAL4["grey"]
-    # lines: where one surface meets another further back, and around every object
-    edge = np.zeros((H, W), bool)
-    for dy, dx in ((1, 0), (0, 1), (-1, 0), (0, -1)):
-        i2 = np.roll(np.roll(ident, dy, 0), dx, 1)
-        o2 = np.roll(np.roll(obj, dy, 0), dx, 1)
-        d2 = np.roll(np.roll(depth, dy, 0), dx, 1)
-        a2 = np.roll(np.roll(alpha, dy, 0), dx, 1)
-        edge |= alpha & (((i2 != ident) & (d2 < depth - 0.5)) | ~a2)
-        edge |= alpha & (obj >= 10) & (o2 != obj) & (d2 < depth - 0.5)
-    inner_floor = floor & np.roll(floor, 1, 0) & np.roll(floor, -1, 0) & np.roll(floor, 1, 1) & np.roll(floor, -1, 1)
-    edge &= ~inner_floor
-    out[edge] = PAL4["black"]
-    # windows: grey glass with diagonal cream shine
-    glass = alpha & (b > r + 0.09) & (sat > 0.11) & (b > 0.55) & ~floor
-    out[glass] = PAL4["grey"]
-    out[glass & ((xx - yy) % 7 < 2)] = PAL4["cream"]
-    # the paper around the house, with a black line hugging it
-    out[~alpha] = PAL4["cream"]
-    pad = np.pad(alpha, 2)
-    ring = ~alpha & (pad[:-4, 2:-2] | pad[4:, 2:-2] | pad[2:-2, :-4] | pad[2:-2, 4:] | pad[1:-3, 2:-2] | pad[3:-1, 2:-2] | pad[2:-2, 1:-3] | pad[2:-2, 3:-1])
-    out[ring] = PAL4["black"]
-    res = np.zeros((H, W, 4))
-    res[..., :3] = out
-    res[..., 3] = 255
-    return res
+def floating_shade():
+    """A small lampshade with a glowing underside and bulb (for ceiling_light)."""
+    w, h = 13, 9
+    a = np.zeros((h, w, 4))
+    for y in range(6):
+        half = 2 + y * 0.75
+        for x in range(w):
+            if abs(x - (w - 1) / 2) <= half:
+                a[y, x, :3] = (232, 214, 160) if x < w / 2 else (205, 184, 130)
+                a[y, x, 3] = 255
+    a[6, 2:11, :3] = (255, 244, 205)
+    a[6, 2:11, 3] = 255
+    a[7, 5:8, :3] = (255, 250, 225)
+    a[7, 5:8, 3] = 255
+    a[0, 5:8, :3] = (120, 96, 60)
+    return a
 
 
 def encode_depth(buf):

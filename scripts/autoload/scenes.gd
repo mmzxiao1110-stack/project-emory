@@ -5,9 +5,21 @@ extends Node
 ## put on its spawn point; the camera, lighting and background sounds follow the room.
 
 signal room_changed(room: Node)
-## The four-colour look is on (Project Settings > Emory > Four Colours; F8 in game).
+## The look: "monet" (the house in the colours of Monet's "Interior, after Dinner", outside in
+## "Woman with a Parasol"; recoloured copies of the art) or "full" (the original colours).
+## Project Settings > Emory > Look; F8 flips it in game.
 signal palette_changed
-var four_colours: bool = ProjectSettings.get_setting("emory/four_colours", true)
+var look: String = ProjectSettings.get_setting("emory/look", "monet")
+
+
+## Which copy of a person's sprite to use: "_in" (the Monet interior palette, used for people
+## indoors and out, since the outdoor painting has no skin tones) or "" (original colours).
+func sprite_variant() -> String:
+	return "_in" if look == "monet" else ""
+
+
+## The lamps are on all day in the Monet look; indoors the daytime is a little dimmer so they show.
+const INDOOR_DAY := Color(0.82, 0.78, 0.74)
 
 ## How each time of day tints the world (rooms and characters, not the text box).
 var PHASE_TINT := {
@@ -75,6 +87,8 @@ func _swap(room_id: String, spawn: String) -> void:
 	world.add_child(room)
 	current_room = room
 	claire.reparent(room, false)
+	if claire.has_method("reload_sheet"):
+		claire.reload_sheet()   # the right colours for this room (indoor or outdoor palette)
 	if room.has_method("place_claire"):
 		room.place_claire(claire, spawn)
 	camera.room = room
@@ -89,22 +103,27 @@ func apply_tint(time := 0.8) -> void:
 	if tint == null:
 		return
 	var c: Color = PHASE_TINT.get(GameState.phase, Color.WHITE)
+	if look == "monet" and current_room != null and not current_room.get("outdoors") and not current_room.get("side_scroll") \
+			and GameState.phase in ["morning", "school", "afternoon"]:
+		c = c * INDOOR_DAY
 	if current_room != null and current_room.get("outdoors") and GameState.phase == "afternoon":
 		c = Color(1.0, 0.93, 0.84)
 	if time <= 0.0:
 		tint.color = c
 	else:
 		create_tween().tween_property(tint, "color", c, time)
-	# the light pictures aren't darkened by the tint (a lamp is as bright at night as by day)
-	var undo := Color(1.0 / maxf(c.r, 0.05), 1.0 / maxf(c.g, 0.05), 1.0 / maxf(c.b, 0.05))
 	if current_room != null and current_room.has_node("Sunlight"):
-		var sun := current_room.get_node("Sunlight") as CanvasItem
-		sun.visible = GameState.phase in ["morning", "school", "afternoon"]
-		sun.modulate = undo
+		(current_room.get_node("Sunlight") as CanvasItem).visible = GameState.phase in ["morning", "school", "afternoon"]
 	if current_room != null and current_room.has_node("Lamplight"):
-		var lamp := current_room.get_node("Lamplight") as CanvasItem
-		lamp.visible = GameState.phase in ["evening", "night"]
-		lamp.modulate = undo
+		var lamps := current_room.get_node("Lamplight") as CanvasItem
+		lamps.visible = look == "monet" or GameState.phase in ["evening", "night"]
+		# the darker the room, the brighter the lamps look against it
+		var dim := clampf((c.r + c.g + c.b) / 3.0, 0.3, 1.0)
+		var daytime := 0.5 if GameState.phase in ["morning", "school", "afternoon"] else 1.0
+		for lamp in lamps.get_children():
+			if not lamp.has_meta("base_energy"):
+				lamp.set_meta("base_energy", lamp.energy)
+			lamp.energy = float(lamp.get_meta("base_energy")) * daytime / dim
 
 
 func fade_out(time := 0.45) -> void:

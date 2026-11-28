@@ -76,7 +76,7 @@ textures/canvas_textures/default_texture_filter=0
 
 [emory]
 
-four_colours=true
+look="monet"
 
 [shader_globals]
 

@@ -98,7 +98,8 @@ The ground floor (`downstairs()` in `rooms.py`) is a whole house plan: walls are
 has a map.
 
 **Street.** Claire walks along the park side of the road: the iron fence and the park are
-behind her, the road and its traffic in front. Every piece (trees, bushes, the pond, the fence,
+behind her, a wide sidewalk under her feet, a narrow road, and a strip of park with bushes
+along the bottom of the screen. Every piece (trees, bushes, the pond, the fence,
 signs, benches, cars, clouds, birds...) is its own PNG in `assets/street/`. Replace any of them
 with the same file name. To move things, edit `data/street_layouts.json`.
 
@@ -109,7 +110,9 @@ your own flat drawing instead, save it as `school_3d.png` and set `"frames": 1, 
 "rows": 1` (and the size and `anchor`, the bottom middle of the front wall) in the JSON.
 Claire's house at the start of the walk works the same way (`home_3d.png`, rendered by
 `tools/placeholder_art/house3d.py`). Trees, bushes and plants everywhere come from
-`tools/placeholder_art/pixel_trees.py`. On day 3 the walk is three separate stretches of street
+`tools/placeholder_art/pixel_trees.py` (`clumpy()` for leafy trees, `drooping_pine()` for
+firs). If you replace a street PNG, delete its `_out.png` copy or remake it with
+`python tools/palette/recolour.py parasol <file>`, or the Monet look keeps showing the old one. On day 3 the walk is three separate stretches of street
 (`3a`, `3b`, `3c` in the JSON).
 
 ## Swapping in your own sounds
@@ -164,19 +167,26 @@ sharp square: 6× in the default 1440 × 810 window, 8× in fullscreen on a 1920
 Anything placed in the **Overlay** layer of `scenes/main.tscn` is drawn at full screen resolution
 on top (reserved for the 3D jumpscares). Each time of day tints the world (`Scenes.PHASE_TINT`).
 
-## The four-colour look
+## The Monet look
 
-The game can be shown in four colours only, after the pixel artist Arts of Win: black
-`#000000`, cream `#d8c8aa`, grey `#969396` and orange `#ff4908`. It's on by default.
+The game is coloured with two Claude Monet paintings. It's on by default.
 
-- **Switch:** Project Settings > Emory > Four Colours (turn on Advanced Settings to see it).
-  Press **F8** while playing to flip between four colours and full colour.
-- **Your sprites never change.** A filter on the game screen (`shaders/four_colours.gdshader`)
-  turns everything into the four colours as it's drawn: light → cream, mid → grey, dark →
-  black, a checker where they meet, strong reds → orange. You can draw in any colours, or
-  straight in these four.
-- **Rooms** also have a hand-styled four-colour picture (`background_d1_4c.png`, made by
-  `rooms.py`): cream paper, black line work, grey detail, orange only on warm things.
+- **Indoors:** the 20 colours of *Interior, after Dinner* (`tools/palette/interior.json`).
+  Lamps glow in the daytime too, and lights float under the ceilings.
+- **Outdoors (the walk, the garden):** the 16 colours of *Woman with a Parasol*
+  (`tools/palette/parasol.json`).
+- **Switch:** Project Settings > Emory > Look (`monet` or `full`; turn on Advanced Settings to
+  see it). Press **F8** while playing to flip between them. The walk changes at the next
+  scene change.
+- **Your sprites never change.** The game loads a recoloured copy next to each picture:
+  - characters `spr_claire_in.png`
+  - rooms `background_d1_monet.png`
+  - street art `tree_oak_out.png`
+
+  If no copy exists, it uses your original.
+- **Making the copies:** after editing a sprite, run
+  `python tools/palette/recolour.py interior assets/sprites/claire/spr_claire.png`
+  (writes `spr_claire_in.png`). `rooms.py` and `street.py` make their own copies when they run.
 
 ## Drawing for the angled view
 

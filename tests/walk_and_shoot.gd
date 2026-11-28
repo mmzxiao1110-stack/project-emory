@@ -35,7 +35,7 @@ func _run() -> void:
 	while t < 60.0 and Scenes.current_room == room and not Scenes.busy:
 		await RenderingServer.frame_post_draw
 		if shots_dir != "":
-			# the whole window (with the four-colour filter), shrunk back to game pixels
+			# the whole window, shrunk back to game pixels
 			var img := get_tree().root.get_texture().get_image()
 			var view := get_tree().root.get_node("Main/GameView") as Control
 			if view != null:

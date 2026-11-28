@@ -57,7 +57,7 @@ POT = [hexc("8a4f3a"), hexc("a8634a"), hexc("c27a5b")]
 def potted_plant(tall=True):
     w, h = (18, 30) if tall else (14, 18)
     a = canvas(w, h)
-    leaves = pt.bush(w, h - 8, seed=31) if not tall else pt.deciduous(w, h - 6, "bush", trunk_h=4, seed=31)
+    leaves = pt.bush(w, h - 8, seed=31) if not tall else pt.clumpy(w, h - 6, "bush", trunk_h=4, seed=31, roots=False)
     lh = leaves.shape[0]
     m = leaves[:, :, 3] > 0
     a[:lh][m] = leaves[m]
@@ -113,7 +113,7 @@ def globe():
 
 def tree(h=70):
     """The garden tree (traditional pixel art, see pixel_trees.py)."""
-    return pt.deciduous(64, h, "light", trunk_h=30, seed=21)
+    return pt.clumpy(64, h, "light", trunk_h=30, seed=21)
 
 
 def bush(w=22, h=14, flowers=None):
