@@ -44,4 +44,3 @@ func _follow() -> void:
 	# Round the screen's top-left corner, not its centre: with an odd screen size
 	# (135 px tall) a whole-pixel centre would leave everything half a pixel off.
 	global_position = (desired - half).round() + half
-	Depth.set_view_center(global_position)

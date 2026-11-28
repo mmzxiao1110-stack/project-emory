@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://cntqftmyyefno"
-path="res://.godot/imported/wall_29.png-1e3e5599671444355b4f70cede1b6d6d.ctex"
+uid="uid://bev2ke7efkaj5"
+path="res://.godot/imported/door_kitchen.png-d0f3a234a87b3bf27e755c0d58d8b532.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/rooms/downstairs/wall_29.png"
-dest_files=["res://.godot/imported/wall_29.png-1e3e5599671444355b4f70cede1b6d6d.ctex"]
+source_file="res://assets/rooms/downstairs/door_kitchen.png"
+dest_files=["res://.godot/imported/door_kitchen.png-d0f3a234a87b3bf27e755c0d58d8b532.ctex"]
 
 [params]
 

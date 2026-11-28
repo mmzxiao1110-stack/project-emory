@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://ddqfi2eaksyog"
-path="res://.godot/imported/washer.png-1cf56f6917ecb152afc551ac90603aac.ctex"
+uid="uid://cnk06ds8j0es4"
+path="res://.godot/imported/kitchen_counter.png-67e910c12a82c166bdcba4d3d6f0f507.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/rooms/downstairs/washer.png"
-dest_files=["res://.godot/imported/washer.png-1cf56f6917ecb152afc551ac90603aac.ctex"]
+source_file="res://assets/rooms/downstairs/kitchen_counter.png"
+dest_files=["res://.godot/imported/kitchen_counter.png-67e910c12a82c166bdcba4d3d6f0f507.ctex"]
 
 [params]
 

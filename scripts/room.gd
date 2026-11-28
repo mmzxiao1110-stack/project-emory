@@ -20,23 +20,9 @@ extends Node2D
 ## Background sounds: house, bedroom, street, class, garden (see Audio.AMBIENCE).
 @export var ambience := "house"
 @export var outdoors := false
-## Where the floor's (0, 0) corner is in the room's pixels (written by the generator), used to
-## work out which part of the floor Claire is standing on.
-@export var floor_origin := Vector2.ZERO
-## Height parallax: how much tall things lean and slide as the camera moves (0 = none).
-@export var depth_strength := 0.0
 
 var claire: CharacterBody2D
 var npcs := {}
-
-
-## The floor position (x along the back wall, z toward the viewer, in room units) under a
-## point of the room's pixels. The inverse of the generator's camera.
-func floor_point(p: Vector2) -> Vector2:
-	var yaw := deg_to_rad(room_yaw_degrees)
-	var sx := p.x - floor_origin.x
-	var sy := (p.y - floor_origin.y) / maxf(depth_scale, 0.01)
-	return Vector2(sx * cos(yaw) + sy * sin(yaw), -sx * sin(yaw) + sy * cos(yaw))
 
 
 func dialogue_file() -> String:

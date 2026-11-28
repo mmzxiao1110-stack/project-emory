@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dbb2hyu2xg3ej"
-path="res://.godot/imported/study_chair.png-1759d4e8f5762ab1f7c88e5b82eb601d.ctex"
+uid="uid://crjdrougcehwl"
+path="res://.godot/imported/foyer_bench.png-07e72bedadce0c84bb3252e62e4ca54f.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/rooms/downstairs/study_chair.png"
-dest_files=["res://.godot/imported/study_chair.png-1759d4e8f5762ab1f7c88e5b82eb601d.ctex"]
+source_file="res://assets/rooms/downstairs/foyer_bench.png"
+dest_files=["res://.godot/imported/foyer_bench.png-07e72bedadce0c84bb3252e62e4ca54f.ctex"]
 
 [params]
 

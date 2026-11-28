@@ -75,8 +75,9 @@ Replacing a PNG with one the same size swaps it in place. For a new layout, the 
 described in `tools/placeholder_art/rooms.py` (run it to rebuild the room's art and scene); the
 story code in `scripts/rooms/` doesn't need to change.
 
-The ground floor (`downstairs()` in `rooms.py`) is a whole house plan: walls are listed with
-`wall_x` / `wall_z` (with doorway gaps) and rooms with `area`. Its docstring has a map.
+The ground floor (`downstairs()` in `rooms.py`) is a row of rooms side by side, each seen like
+the bedroom. Walls are listed with `wall_x` / `wall_z` (with doorways) and doors with
+`door_leaf`. Its docstring has a map.
 
 **Street.** Claire walks along the park side of the road: the iron fence and the park are
 behind her, the road and its traffic in front. Every piece (trees, bushes, the pond, the fence,
@@ -143,20 +144,13 @@ sharp square: 6× in the default 1440 × 810 window, 8× in fullscreen on a 1920
 Anything placed in the **Overlay** layer of `scenes/main.tscn` is drawn at full screen resolution
 on top (reserved for the 3D jumpscares). Each time of day tints the world (`Scenes.PHASE_TINT`).
 
-## Parallax in the rooms (off)
-
-The rooms use a flat, straight-on camera. There is an optional height parallax that makes tall
-things lean and slide as the camera moves (`shaders/depth.gdshader`). It's off because it looks
-fish-eyed. To try it, set `depth_strength` on a room (`r.depth_strength` in `rooms.py`, or in
-the room scene): around 0.0005 is subtle, 0.002 is strong, 0 is off.
-
 ## Drawing for the angled view
 
 Rooms are seen from a three-quarter angle (about 60°, like OMORI or EarthBound), turned 20°:
 
-- **Walls:** full height. A wall between two rooms slides down to a low ledge while Claire is in
-  the room behind it, and comes back up when she leaves. Tall things get a dithered see-through
-  hole when Claire is behind them.
+- **Walls:** full height at the back and on the left of each room, a low edge at the front and
+  right (so you can see in). Walls never move. Doorways have a frame, with the door standing
+  open against the wall.
 - **Floors:** squashed vertically. Boards, tiles and rug patterns look shorter than they are wide.
 - **Furniture:** show the **front face** plus a **strip of the top**.
 - **Origin at the front-bottom corner:** each piece blocks only the floor it stands on, so Claire

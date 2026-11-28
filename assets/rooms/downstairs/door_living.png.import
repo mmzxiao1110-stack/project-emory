@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dssywd7hgyvmg"
-path="res://.godot/imported/study_shelf.png-be30791b6112aecc6a93f0a04c639361.ctex"
+uid="uid://ffl207ouo4di"
+path="res://.godot/imported/door_living.png-c0a703619683a5cb3edfb6206287e1d1.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/rooms/downstairs/study_shelf.png"
-dest_files=["res://.godot/imported/study_shelf.png-be30791b6112aecc6a93f0a04c639361.ctex"]
+source_file="res://assets/rooms/downstairs/door_living.png"
+dest_files=["res://.godot/imported/door_living.png-c0a703619683a5cb3edfb6206287e1d1.ctex"]
 
 [params]
 
