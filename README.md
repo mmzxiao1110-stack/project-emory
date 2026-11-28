@@ -73,16 +73,25 @@ Besides `idle_` and `walk_`, characters have `crouch_up`, `sit_up`, `crouch_down
 
 **Rooms.** Each angled room is drawn as one picture (`background_d1.png`; `_d2`, `_d3` when
 the room changes between days) with a depth map beside it, so walls and furniture hide people
-exactly where they stand in front of them (`shaders/occlusion.gdshader`). Two light pictures go
-over it: `sunlight_d*.png` (through the windows, daytime) and `lamplight_d*.png` (evening). All
-of these are in `assets/rooms/<room>/` and can be repainted in place (keep the size). The room
-is described in `tools/placeholder_art/rooms.py`; run it to rebuild, then relight the lamps:
+exactly where they stand in front of them (`shaders/occlusion.gdshader`). The pictures have **no
+lighting in them**, so you can redraw them freely (keep the size).
 
-```
-python tools/placeholder_art/rooms.py
-node tools/pixel_lighter/light_rooms.js      # lights each lamp with Moonfell's Pixel Art Lighter
-python tools/pixel_lighter/combine.py        # adds them up into lamplight_d*.png
-```
+**Lighting** is done live by Godot's 2D lights, the way Moonfell's
+[Pixel Art Lighter](https://www.moonfell-rpg.com/pixel-lighter) does it: your art + a normal map
++ point lights. Your sprites are never changed.
+
+- **Normal maps** sit next to each sprite as `<name>_n.png` (rooms: `background_d1_n.png`,
+  people: `spr_<name>_n.png`). For a new sprite, open Pixel Art Lighter, Albedo > Browse your
+  sprite, Normal > Create > Apply, Normal > Export, and save it as `<name>_n.png`. Or run
+  `node tools/pixel_lighter/make_normals.js path/to/sprite.png` to do it automatically. A sprite
+  without a normal map is still lit, just flat.
+- **Lamps** are `PointLight2D` nodes (`Lamplight/Lamp0`, `Lamp1`... in each room scene) with Pixel
+  Art Lighter's Brightness and Height from `tools/pixel_lighter/settings.json`. The evening
+  darkness there is the tool's Ambient. Each lamp's reach is a light map
+  (`light_lamp0_d1.png`...: light only, no art) so it doesn't shine through walls.
+- **Window light** is the `Sunlight` node, shaped by `light_sun_d1.png`, on in the daytime.
+
+After changing `settings.json` or a room, run `python tools/placeholder_art/rooms.py`.
 
 The ground floor (`downstairs()` in `rooms.py`) is a whole house plan: walls are listed with
 `wall_x` / `wall_z` (with doorways), doors with `door_leaf`, lamps with `light`. Its docstring

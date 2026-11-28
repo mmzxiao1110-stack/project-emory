@@ -54,7 +54,7 @@ func _ready() -> void:
 	if Engine.is_editor_hint():
 		return
 	add_to_group("player")
-	sprite.material = Occlusion.material()
+	sprite.material = Occlusion.material(sheet)
 	sprite.frame_changed.connect(_on_frame_changed)
 	_reach = _make_area("Reach", 2, 5.0)
 	_feet = _make_area("Feet", 4, 2.0)
@@ -231,5 +231,7 @@ func _play(animation_name: String) -> void:
 
 func _load_sheet() -> void:
 	sprite.sprite_frames = AsepriteSheet.load_frames(sheet)
+	if not Engine.is_editor_hint():
+		sprite.material = Occlusion.material(sheet)   # follows the outfit (its own normal map)
 	sprite.offset = Vector2(-8, -sprite_height())
 	_play("idle_" + facing)

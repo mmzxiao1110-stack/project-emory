@@ -1,11 +1,16 @@
 extends Sprite2D
 ## The picture of an angled room: floor, walls and furniture, all in one (made by
 ## tools/placeholder_art/iso.py), chosen for today if the room looks different on some days.
-## It also hands the room's depth map to the occlusion shader, and fills in the two light
-## pictures next to it: Sunlight (through the windows, daytime) and Lamplight (evening).
+## The picture has no lighting in it. The room's Godot 2D lights do the lighting, live:
+## Sunlight (daytime, through the windows) and Lamplight/Lamp0, Lamp1... (evening), with
+## Pixel Art Lighter's brightness and height (tools/pixel_lighter/settings.json).
 ##
-## Files in `folder`: background_d1.png, depth_d1.png, sunlight_d1.png, lamplight_d1.png
-## (and _d2, _d3 when `variants` is 3). Redraw them in place to change the room's look.
+## Files in `folder` (and _d2, _d3 when `variants` is 3):
+##   background_d1.png      the art. Redraw it freely (same size).
+##   background_d1_n.png    its normal map (which way each pixel faces), for the lights.
+##   depth_d1.png           how near the camera each pixel is (hides people behind things).
+##   light_sun_d1.png       where the window light falls (light only, no art).
+##   light_lamp0_d1.png...  how far each lamp's light reaches (light only, no art).
 
 @export var folder := ""
 @export var variants := 1
@@ -13,10 +18,22 @@ extends Sprite2D
 
 func _ready() -> void:
 	var d := clampi(GameState.day, 1, variants)
-	texture = load("%s/background_d%d.png" % [folder, d])
-	for pair in [["Sunlight", "sunlight"], ["Lamplight", "lamplight"]]:
-		var node := get_parent().get_node_or_null(pair[0]) as Sprite2D
-		if node != null:
-			node.texture = load("%s/%s_d%d.png" % [folder, pair[1], d])
-	var floor_y := float(get_parent().get("floor_y")) if get_parent().get("floor_y") != null else 0.0
-	Occlusion.set_room(load("%s/depth_d%d.png" % [folder, d]), floor_y)
+	var art: Texture2D = load("%s/background_d%d.png" % [folder, d])
+	var normal_path := "%s/background_d%d_n.png" % [folder, d]
+	if ResourceLoader.exists(normal_path):
+		var ct := CanvasTexture.new()
+		ct.diffuse_texture = art
+		ct.normal_texture = load(normal_path)
+		texture = ct
+	else:
+		texture = art
+	var sun := get_parent().get_node_or_null("Sunlight") as PointLight2D
+	if sun != null:
+		sun.texture = load("%s/light_sun_d%d.png" % [folder, d])
+	var lamps := get_parent().get_node_or_null("Lamplight")
+	if lamps != null:
+		for lamp in lamps.get_children():
+			var path := "%s/light_%s_d%d.png" % [folder, String(lamp.name).to_lower(), d]
+			if ResourceLoader.exists(path):
+				(lamp as PointLight2D).texture = load(path)
+	Occlusion.set_room(load("%s/depth_d%d.png" % [folder, d]), float(get_parent().get("floor_y")))

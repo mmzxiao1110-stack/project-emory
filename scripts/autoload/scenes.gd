@@ -7,7 +7,7 @@ extends Node
 signal room_changed(room: Node)
 
 ## How each time of day tints the world (rooms and characters, not the text box).
-const PHASE_TINT := {
+var PHASE_TINT := {
 	"morning": Color(1, 1, 1),
 	"school": Color(1, 1, 1),
 	"afternoon": Color(1.0, 0.96, 0.9),
@@ -22,6 +22,16 @@ var camera: Camera2D
 var claire: CharacterBody2D
 var fade: ColorRect
 var tint: CanvasModulate
+
+
+func _ready() -> void:
+	# the evening darkness is Pixel Art Lighter's "Ambient" (tools/pixel_lighter/settings.json)
+	var f := FileAccess.open("res://tools/pixel_lighter/settings.json", FileAccess.READ)
+	if f != null:
+		var s: Variant = JSON.parse_string(f.get_as_text())
+		if s is Dictionary and s.has("evening_ambient"):
+			var a: Array = s["evening_ambient"]
+			PHASE_TINT["evening"] = Color(a[0], a[1], a[2])
 
 
 func setup(p_world: Node2D, p_camera: Camera2D, p_claire: CharacterBody2D, p_fade: ColorRect, p_tint: CanvasModulate) -> void:
