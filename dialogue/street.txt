@@ -19,14 +19,24 @@ ANNA: Race you to your house! No, wait, walk. My shoes pinch.
 == mailbox ==
 The big blue mailbox. Mom posts letters here.
 
-== tree ==
-The leaves are turning orange.
+== park ==
+The park. I'm not allowed in there without a grown-up.
+There's a pond with ducks in it.
 
-== tree.d3 ==
-The leaves are turning orange. Some of them are already gone.
+== park.d2 ==
+The park. I can hear the ducks.
+
+== park.d3 ==
+The park is very quiet today.
 
 == bench ==
-The bus bench. Mr. Gray sits here in the mornings.
+The bench. Mr. Gray sits here in the mornings and throws bread to the ducks.
+
+== puddle ==
+A puddle. Mom says not in my school shoes.
+
+== puddle.d3 ==
+A puddle. There's no sky in it.
 
 == lamp ==
 A street lamp. It's off in the daytime.

@@ -75,6 +75,17 @@ def steps():
         save("step_stairs", reverb(x, 0.4, 0.2, 2000), i)
 
 
+def step_puddle():
+    """Stepping through a puddle on the walk to school: a small splash."""
+    for i in range(1, 5):
+        d = 0.3
+        t = t_axis(d)
+        splash = bandpass(noise(d), 600, 6000) * np.exp(-t / 0.05) * 0.6
+        drops = bandpass(noise(d) * (rng.random(len(t)) < 0.01), 1500, 5000) * np.exp(-t / 0.12) * 0.8
+        plop = np.sin(2 * np.pi * (rng.uniform(380, 460) - 900 * t) * t) * np.exp(-t / 0.03) * 0.3
+        save("step_puddle", splash + drops + plop, i)
+
+
 # ------------------------------------------------------------------ interface
 def ui():
     for i, f in enumerate((1180, 1240, 1120), 1):
@@ -301,6 +312,7 @@ def loops():
 if __name__ == "__main__":
     os.makedirs(SFX, exist_ok=True)
     steps()
+    step_puddle()
     ui()
     paper_and_pencil()
     fabric()

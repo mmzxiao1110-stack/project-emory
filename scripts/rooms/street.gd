@@ -1,6 +1,12 @@
 extends Room
 ## The walk between home and school, seen from the side, with parallax layers.
 ##
+## Claire walks along the park side of Elm Street. Behind her is a black iron fence and the
+## park (forest, a pond, trails, benches); in front of her is the road, so the traffic passes
+## between her and the camera. At the end of the walk the school stands back from the road
+## behind the park fence. It is drawn in 3D from many angles (assets/street/school_3d.png),
+## and the frame is picked from where it is on screen, so it turns as you walk up to it.
+##
 ## Everything is built from data/street_layouts.json (one layout per day) and the sprites in
 ## assets/street/. To move, add or remove things on a day's walk, edit the JSON; to redraw
 ## something, replace its PNG (same name).
@@ -8,8 +14,23 @@ extends Room
 ## Morning: from home (left) to school (right). Afternoon on day 2: back home with Anna.
 
 const ART := "res://assets/street/"
-const GROUND_Y := 118          # where feet touch the sidewalk
-const PROP_BASE_Y := 112       # where things on the sidewalk stand (its back edge)
+const GROUND_Y := 97           # where Claire's feet are
+const FENCE_Y := 92            # bottom of the fence, back edge of the sidewalk
+const BACK_BASE := 93          # things standing against the fence (behind Claire)
+const CURB_BASE := 101         # things standing at the curb (in front of Claire)
+const SCREEN := Vector2(240, 135)
+## The park's layers, farthest first: scroll speed, where things stand, draw order, grass.
+const PARK_LAYERS := [
+	{"key": "far", "scale": 0.3, "base": 71, "z": -86, "tufts": "tufts_far"},
+	{"key": "mid", "scale": 0.45, "base": 75, "z": -83, "tufts": "tufts_mid"},
+	{"key": "trail", "scale": 0.6, "base": 80, "z": -76, "tufts": "tufts_trail", "strip": "trail"},
+	{"key": "near", "scale": 0.8, "base": 86, "z": -72, "tufts": "tufts_near"},
+]
+const SCHOOL_Z := -80          # between the trees behind it and the trail in front
+const LANES := [               # [scroll speed, bottom of the cars, draw order, direction]
+	[1.06, 116.0, 12, -1],
+	[1.16, 127.0, 20, 1],
+]
 
 var layout: Dictionary
 var going_home := false
@@ -19,7 +40,12 @@ var _looped := false
 var _car_timer := 1.5
 var _rng := RandomNumberGenerator.new()
 var _emory: AnimatedSprite2D
-var _far_layer: Parallax2D
+var _water: Array[Sprite2D] = []
+var _water_timer := 0.0
+var _lanes: Array[Parallax2D] = []
+var _school: Sprite2D
+var _school_meta: Dictionary
+var _path: Array[Polygon2D] = []
 
 
 func _ready() -> void:
@@ -41,11 +67,13 @@ func _tex(name: String) -> Texture2D:
 	return load(ART + name + ".png")
 
 
-func _layer(scale: float, z: int) -> Parallax2D:
+func _layer(scale: float, z: int, layer_name := "") -> Parallax2D:
 	var p := Parallax2D.new()
 	p.scroll_scale = Vector2(scale, 0.0)
 	p.z_index = z
 	p.ignore_camera_scroll = false
+	if layer_name != "":
+		p.name = layer_name
 	add_child(p)
 	return p
 
@@ -64,27 +92,33 @@ func _strip(parent: Node, name: String, y: int, from_x: float, to_x: float, z :=
 	return s
 
 
-func _prop(parent: Node, name: String, x: float, base_y: float, z := 0) -> Sprite2D:
+func _prop(parent: Node, name: String, x: float, base_y: float, z := 0, frames := 1) -> Sprite2D:
 	var t := _tex(name)
 	var s := Sprite2D.new()
 	s.texture = t
+	s.hframes = frames
 	s.centered = false
-	s.offset = Vector2(-floorf(t.get_width() / 2.0), -t.get_height())
+	s.offset = Vector2(-floorf(t.get_width() / frames / 2.0), -t.get_height())
 	s.position = Vector2(x, base_y)
 	s.z_index = z
 	parent.add_child(s)
 	return s
 
 
+## Where a layer's x lines up with the sidewalk when Claire is at world x (the screen centre).
+func _layer_x(world_x: float, scale: float) -> float:
+	return SCREEN.x / 2.0 + (world_x - SCREEN.x / 2.0) * scale
+
+
 func _build() -> void:
 	var length: float = layout["length"]
-	var sky_name: String = "sky_afternoon" if going_home else String(layout["sky"])
+	var start: float = layout["start"]
+	var school_x: float = layout["school_x"]
 	# sky: fixed to the screen
-	var sky_layer := _layer(0.0, -100)
 	var sky := Sprite2D.new()
-	sky.texture = _tex(sky_name)
+	sky.texture = _tex("sky_afternoon" if going_home else String(layout["sky"]))
 	sky.centered = false
-	sky_layer.add_child(sky)
+	_layer(0.0, -100).add_child(sky)
 	# clouds drift slowly (backwards on day 3)
 	_cloud_speed = float(layout["clouds_speed"])
 	var cloud_layer := _layer(0.08, -95)
@@ -92,63 +126,77 @@ func _build() -> void:
 		var c := Sprite2D.new()
 		c.texture = _tex("cloud_%d" % (i % 3 + 1))
 		c.centered = false
-		c.position = Vector2(i * 95 + _rng.randi_range(0, 40), 6 + (i * 13) % 26)
+		c.position = Vector2(i * 95 + _rng.randi_range(0, 40), 4 + (i * 11) % 22)
 		cloud_layer.add_child(c)
 		_clouds.append(c)
-	# distant trees
-	var trees := _layer(0.3, -90)
-	_strip(trees, "far_trees", 34, -40, length * 0.3 + 300)
-	# across the street: houses, telephone poles, wires and birds
-	_far_layer = _layer(0.65, -80)
-	for h in layout["far"]:
-		var t := _tex(h["sprite"])
-		var s := Sprite2D.new()
-		s.texture = t
-		s.centered = false
-		s.position = Vector2(float(h["x"]), 80 - t.get_height())
-		_far_layer.add_child(s)
-	_strip(_far_layer, "far_sidewalk", 78, -40, length * 0.65 + 300)
-	var poles: Array = layout["poles"]
-	for i in poles.size():
-		_prop(_far_layer, "utility_pole", float(poles[i]), 80, 2)
-		if i + 1 < poles.size():
-			for wire in 2:
-				var line := Line2D.new()
-				line.width = 1
-				line.default_color = Color("3a3442")
-				line.z_index = 2
-				var a := Vector2(float(poles[i]) - 5 + wire * 8, 23)
-				var b := Vector2(float(poles[i + 1]) - 5 + wire * 8, 23)
-				for k in 9:
-					var t := k / 8.0
-					line.add_point(a.lerp(b, t) + Vector2(0, roundf(sin(t * PI) * 4)))
-				_far_layer.add_child(line)
-			if i % 2 == 0:
-				for b in _rng.randi_range(1, 3):
-					_add_bird(_far_layer, float(poles[i]) + 20 + b * 9, 19 + roundf(sin(((20 + b * 9) / 110.0) * PI) * 4), true)
-	# the road and its traffic
-	var road := _layer(0.85, -70)
-	road.name = "Road"
-	_strip(road, "road", 84, -60, length * 0.85 + 300)
-	# Claire's side: curb, gutter, sidewalk and everything standing on it
-	_strip(self, "curb", 104, -60, length + 60, -6)
-	_strip(self, "sidewalk", 110, -60, length + 60, -6)
+	# the park: the forest at the back, the grass, then each layer of trees and bushes
+	var forest := _layer(0.15, -90)
+	_strip(forest, "park_forest", 68 - _tex("park_forest").get_height(), -60, length * 0.15 + 300)
+	var ground := Sprite2D.new()
+	ground.texture = _tex("park_ground")
+	ground.centered = false
+	ground.position = Vector2(0, 64)
+	_layer(0.0, -88).add_child(ground)
+	var park: Dictionary = layout["park"]
+	for info in PARK_LAYERS:
+		var scale: float = info["scale"]
+		var base: int = info["base"]
+		var layer := _layer(scale, info["z"], "Park_" + str(info["key"]))
+		if info.has("strip"):
+			_strip(layer, info["strip"], base - 3, -60, length * scale + 300, -2)
+		var tufts := _tex(info["tufts"])
+		_strip(layer, info["tufts"], base - tufts.get_height() + 1, -60, length * scale + 300, -1)
+		for item in park.get(info["key"], []):
+			var animated: bool = item.get("anim", false)
+			var s := _prop(layer, item["sprite"], float(item["x"]), base + float(item.get("y", 0)), int(item.get("z", 0)), 2 if animated else 1)
+			if animated:
+				s.frame = _rng.randi_range(0, 1)
+				_water.append(s)
+	# the school, set back behind the fence, and the path up to it
+	_build_school()
+	# the fence, with Claire's house at the start and the school gate at the end
+	var fence_h := _tex("fence").get_height()
+	var home := _prop(self, "home", start - 10, BACK_BASE, -58)
+	var home_right := start - 10 + home.texture.get_width() / 2.0
+	_strip(self, "fence", FENCE_Y - fence_h, home_right + 4, school_x - 15, -60)
+	_strip(self, "fence", FENCE_Y - fence_h, school_x + 15, length + 60, -60)
+	for x in [home_right + 2, school_x - 18, school_x + 18]:
+		_prop(self, "fence_pillar", x, FENCE_Y, -59)
+	_prop(self, "gate_open", school_x - 10, FENCE_Y, -59)
+	var gate_r := _prop(self, "gate_open", school_x + 10, FENCE_Y, -59)
+	gate_r.flip_h = true
+	# Claire's side: sidewalk, curb and gutter, and everything standing on them
+	_strip(self, "sidewalk", FENCE_Y, -60, length + 60, -55)
+	_strip(self, "curb", 100, -60, length + 60, -54)
 	for g in layout["gutter"]:
-		var s := _prop(self, g["sprite"], float(g["x"]), 107, -5)
-		_add_spot("Interact_" + str(g["id"]) + "_%d" % int(g["x"]), preload("res://scripts/interactable.gd"), Rect2(float(g["x"]) - 10, 100, 20, 24), {"id": g["id"]})
-	var home := _prop(self, "home", float(layout["start"]) - 58, PROP_BASE_Y)
-	home.z_index = -3
-	var school := _prop(self, "school", float(layout["school_x"]) + 40, PROP_BASE_Y)
-	school.z_index = -3
+		_prop(self, g["sprite"], float(g["x"]), 104, -53)
+		_add_spot("Interact_" + str(g["id"]) + "_%d" % int(g["x"]), preload("res://scripts/interactable.gd"), Rect2(float(g["x"]) - 10, 84, 20, 20), {"id": g["id"]})
 	for n in layout["near"]:
-		var s := _prop(self, n["sprite"], float(n["x"]), PROP_BASE_Y)
-		s.z_index = -2
-		var w: float = s.texture.get_width()
-		_add_spot("Interact_" + str(n["id"]) + "_%d" % int(n["x"]), preload("res://scripts/interactable.gd"), Rect2(float(n["x"]) - w / 2 - 3, 100, w + 6, 24), {"id": n["id"]})
-	# in front: the lawn, fence and hedges
-	var fore := _layer(1.12, 40)
-	for f in layout["fore"]:
-		_strip(fore, f["sprite"], 124, float(f["from"]) * 1.12, float(f["to"]) * 1.12)
+		var x := float(n["x"])
+		var w := 14.0
+		var sprite_name := str(n["sprite"])
+		if sprite_name != "":
+			var at := str(n.get("at", "back"))
+			var base := BACK_BASE if at == "back" else (CURB_BASE if at == "curb" else GROUND_Y + 2)
+			var z := -40 if at == "back" else (5 if at == "curb" else -52)
+			var s := _prop(self, sprite_name, x, base, z)
+			w = s.texture.get_width()
+			if sprite_name.begins_with("puddle"):
+				_add_surface("puddle", Rect2(x - w / 2.0 + 2, GROUND_Y - 3, w - 4, 6))
+		_add_spot("Interact_" + str(n["id"]) + "_%d" % int(x), preload("res://scripts/interactable.gd"), Rect2(x - w / 2 - 3, 82, w + 6, 22), {"id": n["id"]})
+	# the road, with the traffic in front of Claire, and the near curb at the bottom
+	var road := _layer(1.1, 10, "Road")
+	_strip(road, "road", 106, -60, length * 1.1 + 300)
+	for lane in LANES:
+		_lanes.append(_layer(lane[0], lane[2]))
+	var near := _layer(1.24, 30)
+	_strip(near, "near_curb", 128, -60, length * 1.24 + 300)
+	# birds on the fence (and, on day 3, stuck in the air)
+	for x in layout.get("birds", []):
+		_add_bird(self, float(x), FENCE_Y - fence_h - 2, true).z_index = -59
+	var mid_layer := get_node("Park_mid")
+	for b in layout.get("flying_birds", []):
+		_add_bird(mid_layer, _layer_x(float(b[0]), 0.45), float(b[1]), false)
 	# falling leaves
 	if layout.get("leaves", false):
 		_add_leaves()
@@ -158,26 +206,26 @@ func _build() -> void:
 	add_child(spots)
 	var home_spawn := Marker2D.new()
 	home_spawn.name = "Spawn_home"
-	home_spawn.position = Vector2(float(layout["start"]), GROUND_Y)
+	home_spawn.position = Vector2(start, GROUND_Y)
 	home_spawn.set_meta("facing", "right")
 	spots.add_child(home_spawn)
 	var school_spawn := Marker2D.new()
 	school_spawn.name = "Spawn_school"
-	school_spawn.position = Vector2(float(layout["school_x"]) - 16, GROUND_Y)
+	school_spawn.position = Vector2(school_x - 16, GROUND_Y)
 	school_spawn.set_meta("facing", "left")
 	spots.add_child(school_spawn)
-	_add_spot("Exit_school", preload("res://scripts/exit_area.gd"), Rect2(float(layout["school_x"]), 96, 30, 30), {"id": "school"}, spots)
-	_add_spot("Exit_home", preload("res://scripts/exit_area.gd"), Rect2(float(layout["start"]) - 60, 96, 30, 30), {"id": "home"}, spots)
+	_add_spot("Exit_school", preload("res://scripts/exit_area.gd"), Rect2(school_x - 4, 86, 30, 20), {"id": "school"}, spots)
+	_add_spot("Exit_home", preload("res://scripts/exit_area.gd"), Rect2(start - 60, 86, 30, 20), {"id": "home"}, spots)
 	if layout.get("loop") != null and not going_home:
-		_add_spot("Exit_loop", preload("res://scripts/exit_area.gd"), Rect2(float(layout["loop"]["at"]), 96, 6, 30), {"id": "loop"}, spots)
+		_add_spot("Exit_loop", preload("res://scripts/exit_area.gd"), Rect2(float(layout["loop"]["at"]), 86, 6, 20), {"id": "loop"}, spots)
 	# edges Claire can't walk past
 	var walls := StaticBody2D.new()
-	for x in [float(layout["start"]) - 70, float(layout["school_x"]) + 40]:
+	for x in [start - 70, school_x + 40]:
 		var shape := CollisionShape2D.new()
 		var r := RectangleShape2D.new()
 		r.size = Vector2(10, 60)
 		shape.shape = r
-		shape.position = Vector2(x, 110)
+		shape.position = Vector2(x, GROUND_Y)
 		walls.add_child(shape)
 	add_child(walls)
 	# people
@@ -186,18 +234,79 @@ func _build() -> void:
 			continue
 		match str(p["kind"]):
 			"dog_walker":
-				var npc := add_npc("neighbor", "res://assets/sprites/neighbor/spr_neighbor.json", Vector2(float(p["x"]), GROUND_Y + 2), "left")
+				var npc := add_npc("neighbor", "res://assets/sprites/neighbor/spr_neighbor.json", Vector2(float(p["x"]), GROUND_Y + 1), "left")
 				npc.walk_speed = 14.0
 				_walk_dog(npc)
 			"emory":
+				# in the park, on the trail, behind the fence
 				_emory = AnimatedSprite2D.new()
 				_emory.sprite_frames = AsepriteSheet.load_frames("res://assets/sprites/emory/spr_emory.json")
 				_emory.centered = false
 				_emory.offset = Vector2(-8, -28)
-				_emory.position = Vector2(float(p["x"]) * 0.65, 80)
-				_emory.z_index = 3
-				_far_layer.add_child(_emory)
+				_emory.position = Vector2(_layer_x(float(p["x"]), 0.6) + 20, 80)
+				_emory.z_index = 1
+				get_node("Park_trail").add_child(_emory)
 				_emory.play("idle_down")
+
+
+func _build_school() -> void:
+	_school_meta = JSON.parse_string(FileAccess.get_file_as_string(ART + "school_3d.json"))
+	_school = Sprite2D.new()
+	_school.name = "School"
+	_school.texture = _tex("school_3d")
+	_school.hframes = int(_school_meta["cols"])
+	_school.vframes = int(_school_meta["rows"])
+	_school.centered = false
+	_school.offset = -Vector2(_school_meta["anchor"][0], _school_meta["anchor"][1])
+	_school.z_index = SCHOOL_Z
+	add_child(_school)
+	# the concrete path from the gate to the school's steps, in slabs (redrawn every frame
+	# in perspective, so it lines up with the gate and with the school)
+	for i in 7:
+		var slab := Polygon2D.new()
+		slab.color = Color("bdbbb3") if i % 2 == 0 else Color("b0aea6")
+		slab.z_index = -69
+		add_child(slab)
+		_path.append(slab)
+	_update_school()
+
+
+## Puts the school where it should be for the camera, picks the frame drawn from that angle
+## and redraws the path. The school is twice as far away as the fence, so it moves half as fast.
+func _update_school() -> void:
+	if _school == null:
+		return
+	var cam_left := -get_viewport().get_canvas_transform().origin.x
+	var centre := cam_left + SCREEN.x / 2.0
+	var focal: float = _school_meta["focal"]
+	var eye: float = _school_meta["eye"]
+	var dc: float = _school_meta["fence_distance"]
+	var ds: float = _school_meta["school_distance"]
+	var horizon: float = _school_meta["horizon"]
+	var school_x: float = layout["school_x"]
+	var sx := (school_x - centre) * dc / ds
+	var visible_now := sx < 330.0 and sx > -260.0
+	_school.visible = visible_now
+	for slab in _path:
+		slab.visible = visible_now
+	if not visible_now:
+		return
+	var i := int(roundf((sx - float(_school_meta["sx_min"])) / float(_school_meta["sx_step"])))
+	_school.frame = clampi(i, 0, int(_school_meta["frames"]) - 1)
+	_school.position = Vector2(roundf(centre + sx), roundf(horizon + focal * eye / ds))
+	# camera position in metres, relative to the school's centre line
+	var cam_m := (centre - school_x) * dc / focal
+	var hw: float = _school_meta["path_half_width"]
+	var z0: float = _school_meta["path_from"]
+	var z1: float = _school_meta["path_to"]
+	for k in _path.size():
+		var za := lerpf(z0, z1, float(k) / _path.size())
+		var zb := lerpf(z0, z1, float(k + 1) / _path.size())
+		var pts := PackedVector2Array()
+		for corner in [[-hw, za], [hw, za], [hw, zb], [-hw, zb]]:
+			var z: float = corner[1]
+			pts.append(Vector2(roundf(centre + focal * (corner[0] - cam_m) / z), roundf(horizon + focal * eye / z)))
+		_path[k].polygon = pts
 
 
 func _add_spot(node_name: String, script: Script, rect: Rect2, props: Dictionary, parent: Node = null) -> Area2D:
@@ -220,6 +329,19 @@ func _add_spot(node_name: String, script: Script, rect: Rect2, props: Dictionary
 	return a
 
 
+## A patch of ground with its own footstep sound (the puddle).
+func _add_surface(surface: String, rect: Rect2) -> void:
+	var a := Area2D.new()
+	a.name = "Surface_" + surface
+	var shape := CollisionPolygon2D.new()
+	shape.name = "Shape"
+	shape.polygon = PackedVector2Array([rect.position, Vector2(rect.end.x, rect.position.y), rect.end, Vector2(rect.position.x, rect.end.y)])
+	a.add_child(shape)
+	a.set_script(preload("res://scripts/surface_area.gd"))
+	a.set("surface", surface)
+	add_child(a)
+
+
 func _add_bird(parent: Node, x: float, y: float, sitting: bool) -> AnimatedSprite2D:
 	var frames := SpriteFrames.new()
 	frames.remove_animation(&"default")
@@ -239,7 +361,7 @@ func _add_bird(parent: Node, x: float, y: float, sitting: bool) -> AnimatedSprit
 	b.flip_h = _rng.randf() < 0.5
 	parent.add_child(b)
 	if layout.get("frozen_birds", false):
-		b.play("fly" if not sitting else "sit")
+		b.play("sit" if sitting else "fly")
 		b.pause()
 	else:
 		b.play("sit" if sitting else "fly")
@@ -256,7 +378,7 @@ func _add_leaves() -> void:
 	mat.particles_anim_h_frames = 4
 	mat.particles_anim_v_frames = 1
 	p.material = mat
-	p.amount = 14
+	p.amount = 8
 	p.lifetime = 9.0
 	p.preprocess = 9.0
 	p.emission_shape = CPUParticles2D.EMISSION_SHAPE_RECTANGLE
@@ -300,24 +422,33 @@ func _walk_dog(npc: NPC) -> void:
 	npc.add_child(leash)
 	await get_tree().create_timer(0.5).timeout
 	if is_instance_valid(npc):
-		npc.walk_to(Vector2(float(layout["start"]) - 120, GROUND_Y + 2), 14.0)
+		npc.walk_to(Vector2(float(layout["start"]) - 120, GROUND_Y + 1), 14.0)
 
 
 func _process(delta: float) -> void:
+	var cam_left := -get_viewport().get_canvas_transform().origin.x
 	# clouds drift, wrapping around
 	for c in _clouds:
 		c.position.x += _cloud_speed * delta
-		var cam_x: float = Scenes.camera.global_position.x * 0.08 if Scenes.camera else 0.0
-		if c.position.x > cam_x + 300:
+		if c.position.x > cam_left * 0.08 + 300:
 			c.position.x -= 600
-		elif c.position.x < cam_x - 300:
+		elif c.position.x < cam_left * 0.08 - 300:
 			c.position.x += 600
+	# the pond ripples and the ducks bob (not on day 3)
+	if not layout.get("still_water", false):
+		_water_timer -= delta
+		if _water_timer <= 0.0:
+			_water_timer = 0.6
+			for w in _water:
+				if _rng.randf() < 0.6:
+					w.frame = 1 - w.frame
 	# cars come by now and then
 	_car_timer -= delta
 	if _car_timer <= 0.0:
-		_car_timer = _rng.randf_range(3.5, 8.0)
-		_spawn_car()
-	# Emory, across the street on day 3, turns to keep watching her
+		_car_timer = _rng.randf_range(3.0, 7.0)
+		_spawn_car(cam_left)
+	_update_school()
+	# Emory, in the park on day 3, turns to keep watching her
 	if _emory != null and Scenes.claire != null:
 		var emory_screen := _emory.get_global_transform_with_canvas().origin.x
 		var claire_screen := Scenes.claire.get_global_transform_with_canvas().origin.x
@@ -330,30 +461,30 @@ func _process(delta: float) -> void:
 			_emory.play(want)
 
 
-func _spawn_car() -> void:
-	var road := get_node("Road") as Parallax2D
+func _spawn_car(cam_left: float) -> void:
 	var names := ["car_sedan", "car_wagon", "car_pickup"]
 	var t := _tex(names[_rng.randi() % names.size()])
+	var lane_i := _rng.randi() % LANES.size()
+	var lane: Array = LANES[lane_i]
+	var layer := _lanes[lane_i]
+	var dir: int = lane[3]
 	var car := Sprite2D.new()
 	car.texture = t
 	car.hframes = 2
 	car.centered = false
-	var dir := 1 if _rng.randf() < 0.5 else -1
-	var lane_y := 82.0 if dir > 0 else 92.0
-	var cam_left := Scenes.camera.global_position.x - 120.0
-	var x := cam_left * 0.85 + (-70.0 if dir > 0 else 330.0)
-	car.position = Vector2(x, lane_y - 4)
+	var x := cam_left * float(lane[0]) + (-100.0 if dir > 0 else SCREEN.x + 20.0)
+	car.position = Vector2(x, float(lane[1]) - t.get_height())
 	car.flip_h = dir < 0
-	road.add_child(car)
+	layer.add_child(car)
 	var sound := AudioStreamPlayer2D.new()
 	sound.stream = load("res://assets/audio/ambience/amb_car_pass_0%d.wav" % _rng.randi_range(1, 2))
 	sound.bus = &"Ambience"
-	sound.volume_db = -10.0
+	sound.volume_db = -8.0 if lane_i == 1 else -10.0
 	sound.max_distance = 600
 	car.add_child(sound)
 	sound.play()
 	var speed := _rng.randf_range(70.0, 105.0)
-	var travel := 420.0
+	var travel := 480.0
 	var tween := create_tween()
 	tween.tween_property(car, "position:x", x + dir * travel, travel / speed)
 	tween.tween_callback(car.queue_free)
@@ -368,6 +499,11 @@ func on_exit(id: String) -> void:
 			if going_home:
 				return
 			GameState.phase = "school"
+			# turn in at the gate and walk up the path
+			lock(true)
+			await claire.walk_to(Vector2(float(layout["school_x"]), GROUND_Y), 40.0)
+			claire.face("up")
+			lock(false)
 			Scenes.change_room("classroom", "door")
 		"home":
 			if not going_home:

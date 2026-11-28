@@ -47,6 +47,7 @@ assets/ui/                    Pictures shown on screen (Claire's paintings)
 assets/audio/                 music/, ambience/, sfx/
 tools/                        Scripts that made the placeholder art and sound (not needed to play)
 tests/chapter1_autoplay.gd    Plays the whole chapter by itself, as a test
+tests/walk_and_shoot.gd       Walks one way and saves screenshots (for checking the street)
 ```
 
 ## Swapping in your own art
@@ -73,9 +74,16 @@ in `assets/rooms/<room>/`. Replacing a PNG with one the same size swaps it in pl
 layout, the room is described in `tools/placeholder_art/rooms.py` (run it to rebuild the room's
 art and scene); the story code in `scripts/rooms/` doesn't need to change.
 
-**Street.** Every piece (houses, signs, benches, cars, trees, clouds, birds...) is its own PNG in
-`assets/street/`. Replace any of them with the same file name. To move things, edit
-`data/street_layouts.json`.
+**Street.** Claire walks along the park side of the road: the iron fence and the park are
+behind her, the road and its traffic in front. Every piece (trees, bushes, the pond, the fence,
+signs, benches, cars, clouds, birds...) is its own PNG in `assets/street/`. Replace any of them
+with the same file name. To move things, edit `data/street_layouts.json`.
+
+The school is drawn in 3D from 91 angles (`assets/street/school_3d.png`, a grid of frames,
+described by `school_3d.json`); the game picks the frame for where the school is on screen, so
+it turns as you walk up to it. It's rendered by `tools/placeholder_art/school3d.py`; to use
+your own flat drawing instead, save it as `school_3d.png` and set `"frames": 1, "cols": 1,
+"rows": 1` (and the size and `anchor`, the bottom middle of the front wall) in the JSON.
 
 ## Swapping in your own sounds
 
@@ -119,6 +127,8 @@ script (cutscenes, changing scenes). The full list is at the top of `scripts/aut
   Main Run Args).
 - **Play the whole chapter automatically:** `-- --autoplay` plays all three days by itself and
   prints every line; add `--shots=<folder>` to save screenshots along the way.
+- **Walk and take pictures:** `-- --start=street:home:3:morning --walk=right --shots=<folder>`
+  holds the arrow key and saves a screenshot every second (`--every=2` for every 2 seconds).
 
 ## How the screen works
 

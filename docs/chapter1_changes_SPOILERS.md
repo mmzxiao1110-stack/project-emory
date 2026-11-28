@@ -16,10 +16,11 @@ Nothing is "wrong", it's just not quite how it was. Most players won't notice.
 **The walk to school** (30 seconds instead of 20)
 - The mailbox is a little further along.
 - The bench near the start isn't there (there's one much later on instead).
-- The second tree is closer than it was.
 - The first drain is in a different spot.
-- One of the houses across the street is a different house.
 - The stop sign is further along.
+- There's one more bird on the fence near the start.
+- There are three ducks on the pond instead of two.
+- One of the big trees in the park is a pine now.
 
 **At school**
 - Two classmates have swapped seats.
@@ -34,12 +35,14 @@ Nothing is "wrong", it's just not quite how it was. Most players won't notice.
 
 **The walk to school**
 - The clouds drift the wrong way.
-- The same yellow house appears four times in a row across the street.
+- The same tree appears four times in a row in the park, evenly spaced.
 - Three drains in a row.
 - The stop sign has no letters on it.
-- The birds on the telephone wires don't move.
+- The puddle doesn't reflect the sky ("There's no sky in it").
+- The pond is perfectly still and the ducks don't move.
+- The birds on the fence don't move, and a few are stuck in mid-air.
 - Part of the street repeats: walking past a certain point puts you back a stretch.
-- Someone is standing across the street, and turns to watch you pass. (Emory.)
+- Someone is standing in the park behind the fence, and turns to watch you pass. (Emory.)
 
 **At school**
 - Emory sits at the desk right next to yours, and says "That isn't your name."
@@ -50,7 +53,8 @@ Nothing is "wrong", it's just not quite how it was. Most players won't notice.
 ## Where these live
 
 - Furniture and wall changes: `days` on the props/overlays in `tools/placeholder_art/rooms.py`.
-- The street: `data/street_layouts.json` (one layout per day; day 3 has `loop`, `frozen_birds`
-  and a negative `clouds_speed`).
+- The street: `data/street_layouts.json` (one layout per day; day 3 has `loop`, `frozen_birds`,
+  `flying_birds`, `still_water` and a negative `clouds_speed`), made by `layouts()` in
+  `tools/placeholder_art/street.py`.
 - Dialogue changes: sections ending in `.d2` / `.d3` in `dialogue/*.txt`.
 - The classroom: `scripts/rooms/classroom.gd` (`setup`).
