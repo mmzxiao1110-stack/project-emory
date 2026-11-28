@@ -143,14 +143,12 @@ sharp square: 6× in the default 1440 × 810 window, 8× in fullscreen on a 1920
 Anything placed in the **Overlay** layer of `scenes/main.tscn` is drawn at full screen resolution
 on top (reserved for the 3D jumpscares). Each time of day tints the world (`Scenes.PHASE_TINT`).
 
-## Parallax in the rooms
+## Parallax in the rooms (off)
 
-Everything that stands up from the floor (walls, furniture, people) leans and slides with
-height: the higher a pixel, the more it moves sideways as the camera moves, the way a real
-camera looking down into a room would see it. It's one small shader (`shaders/depth.gdshader`)
-driven by three global values that the camera and Claire set each frame, so it costs nothing
-per object. Turn it up or down with `depth_strength` on a room (`r.depth_strength` in
-`rooms.py`, 0 for none).
+The rooms use a flat, straight-on camera. There is an optional height parallax that makes tall
+things lean and slide as the camera moves (`shaders/depth.gdshader`). It's off because it looks
+fish-eyed. To try it, set `depth_strength` on a room (`r.depth_strength` in `rooms.py`, or in
+the room scene): around 0.0005 is subtle, 0.002 is strong, 0 is off.
 
 ## Drawing for the angled view
 

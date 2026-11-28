@@ -44,7 +44,7 @@ room_size = Vector2i(283, 198)
 room_yaw_degrees = 20.0
 depth_scale = 0.6428
 floor_origin = Vector2(63.71, 48.42)
-depth_strength = 0.0022
+depth_strength = 0.0
 room_id = "classroom"
 default_surface = "tile"
 

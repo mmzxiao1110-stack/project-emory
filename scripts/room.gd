@@ -24,7 +24,7 @@ extends Node2D
 ## work out which part of the floor Claire is standing on.
 @export var floor_origin := Vector2.ZERO
 ## Height parallax: how much tall things lean and slide as the camera moves (0 = none).
-@export var depth_strength := 0.0022
+@export var depth_strength := 0.0
 
 var claire: CharacterBody2D
 var npcs := {}

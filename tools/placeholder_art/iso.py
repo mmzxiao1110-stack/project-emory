@@ -118,7 +118,7 @@ class Room:
         self.side_h = H           # height of the visible side wall (lower for a garden fence)
         self.walls = []           # explicit walls (see wall_x / wall_z); empty = the classic box shell
         self.areas = []           # named floor rectangles (rooms of a house), for walls that lower
-        self.depth_strength = 0.0022
+        self.depth_strength = 0.0
 
     # ---- camera
     def cam(self, p):
