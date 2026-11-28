@@ -5,6 +5,9 @@ extends Node
 ## put on its spawn point; the camera, lighting and background sounds follow the room.
 
 signal room_changed(room: Node)
+## The four-colour look is on (Project Settings > Emory > Four Colours; F8 in game).
+signal palette_changed
+var four_colours: bool = ProjectSettings.get_setting("emory/four_colours", true)
 
 ## How each time of day tints the world (rooms and characters, not the text box).
 var PHASE_TINT := {

@@ -164,6 +164,20 @@ sharp square: 6× in the default 1440 × 810 window, 8× in fullscreen on a 1920
 Anything placed in the **Overlay** layer of `scenes/main.tscn` is drawn at full screen resolution
 on top (reserved for the 3D jumpscares). Each time of day tints the world (`Scenes.PHASE_TINT`).
 
+## The four-colour look
+
+The game can be shown in four colours only, after the pixel artist Arts of Win: black
+`#000000`, cream `#d8c8aa`, grey `#969396` and orange `#ff4908`. It's on by default.
+
+- **Switch:** Project Settings > Emory > Four Colours (turn on Advanced Settings to see it).
+  Press **F8** while playing to flip between four colours and full colour.
+- **Your sprites never change.** A filter on the game screen (`shaders/four_colours.gdshader`)
+  turns everything into the four colours as it's drawn: light → cream, mid → grey, dark →
+  black, a checker where they meet, strong reds → orange. You can draw in any colours, or
+  straight in these four.
+- **Rooms** also have a hand-styled four-colour picture (`background_d1_4c.png`, made by
+  `rooms.py`): cream paper, black line work, grey detail, orange only on warm things.
+
 ## Drawing for the angled view
 
 Rooms are seen from a three-quarter angle (about 60°, like OMORI or EarthBound), turned 20°:

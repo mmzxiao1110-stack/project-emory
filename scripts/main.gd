@@ -17,6 +17,7 @@ const GAME_SIZE := Vector2i(240, 135)
 
 func _ready() -> void:
 	get_viewport().size_changed.connect(_fit_game_view)
+	apply_palette()
 	_fit_game_view()
 	Scenes.setup(viewport.get_node("World"), viewport.get_node("Camera"), viewport.get_node("World/Claire"),
 		viewport.get_node("FadeLayer/Fade"), viewport.get_node("Tint"))
@@ -43,7 +44,24 @@ func _ready() -> void:
 		Scenes.current_room.on_enter(spawn)
 
 
+## The four-colour look (Arts of Win palette): on/off from Project Settings > Emory > Four
+## Colours, and F8 flips it while playing to compare.
+func apply_palette() -> void:
+	var on: bool = Scenes.four_colours
+	if on:
+		var m := ShaderMaterial.new()
+		m.shader = preload("res://shaders/four_colours.gdshader")
+		m.set_shader_parameter("game_size", Vector2(GAME_SIZE))
+		game_view.material = m
+	else:
+		game_view.material = null
+
+
 func _unhandled_input(event: InputEvent) -> void:
+	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_F8:
+		Scenes.four_colours = not Scenes.four_colours
+		apply_palette()
+		Scenes.palette_changed.emit()
 	if event.is_action_pressed(&"toggle_fullscreen"):
 		var fullscreen := DisplayServer.window_get_mode() == DisplayServer.WINDOW_MODE_FULLSCREEN
 		DisplayServer.window_set_mode(
