@@ -69,3 +69,18 @@ environment/defaults/default_clear_color=Color(0.051, 0.039, 0.071, 1)
 textures/canvas_textures/default_texture_filter=0
 2d/snap/snap_2d_transforms_to_pixel=true
 2d/snap/snap_2d_vertices_to_pixel=true
+
+[shader_globals]
+
+view_center={
+"type": "vec2",
+"value": Vector2(0, 0)
+}
+depth_k={
+"type": "float",
+"value": 0.0
+}
+player_feet={
+"type": "vec2",
+"value": Vector2(0, 0)
+}

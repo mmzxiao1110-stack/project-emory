@@ -63,6 +63,8 @@ func _swap(room_id: String, spawn: String) -> void:
 	claire.reparent(room, false)
 	if room.has_method("place_claire"):
 		room.place_claire(claire, spawn)
+	Depth.apply_to_room(room)
+	Depth.set_strength(0.0 if room.get("side_scroll") else float(room.get("depth_strength") if room.get("depth_strength") != null else 0.0))
 	camera.room = room
 	camera.set_bounds(Rect2i(Vector2i.ZERO, room.room_size))
 	camera.reset_smoothing()

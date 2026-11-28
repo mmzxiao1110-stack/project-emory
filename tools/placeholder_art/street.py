@@ -2,16 +2,25 @@
 layout of each day's walk.
 
 Run from the repo root:  python tools/placeholder_art/street.py
-Writes sprites to assets/street/ and the layouts to data/street_layouts.json.
-scripts/rooms/street.gd builds the scene from them, so each piece can be redrawn on its own
-(keep the file name) and each day's layout can be edited in the JSON.
+Writes sprites to assets/street/ and the layouts to data/street_layouts.json, and renders
+the 3D school (school3d.py). scripts/rooms/street.gd builds the scene from them, so each piece
+can be redrawn on its own (keep the file name) and each day's layout can be edited in the JSON.
 
-Layers, nearest first: fence/hedge in front, the sidewalk Claire walks on, the curb and
-gutter, the road, the far sidewalk and the houses across the street, distant trees, clouds, sky.
+What you see, from the top of the screen down:
+  sky, clouds
+  the park: a wall of forest, then the lake and small trees, bigger trees, the trail with
+            benches and lamps, bushes and plants close to the fence (each its own parallax layer)
+  the school, set back on its own grounds (rendered in 3D, see school3d.py)
+  a black iron fence, right behind Claire
+  the sidewalk Claire walks on (things against the fence are behind her, things at the curb
+            are in front of her)
+  the curb and gutter, then the road with traffic, in front of her
+  the near curb and verge at the very bottom
 """
 import json
 import math
 import os
+import random
 import numpy as np
 from PIL import Image
 
@@ -19,6 +28,16 @@ ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 OUT = os.path.join(ROOT, "assets", "street")
 B4 = (np.array([[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]]) + 0.5) / 16.0
 OUTLINE = (46, 31, 26)
+
+# screen heights (the screen is 240 x 135); street.gd uses the same numbers
+HORIZON = 62
+FENCE_Y = 92           # bottom of the fence = back edge of the sidewalk
+PARK = {               # parallax layers of the park: scroll speed and where things stand
+    "far": (0.3, 71),
+    "mid": (0.45, 75),
+    "trail": (0.6, 80),
+    "near": (0.8, 86),
+}
 
 
 def hx(h):
@@ -42,6 +61,9 @@ class Canvas:
         if 0 <= x < self.w and 0 <= y < self.h:
             self.a[y, x, :3] = c[:3] if isinstance(c, tuple) else hx(c)
             self.a[y, x, 3] = alpha
+
+    def get(self, x, y):
+        return self.a[int(y), int(x), 3] > 0 if 0 <= x < self.w and 0 <= y < self.h else False
 
     def rect(self, x, y, w, h, c):
         for yy in range(int(y), int(y + h)):
@@ -73,6 +95,11 @@ class Canvas:
         Image.fromarray(self.a).save(os.path.join(OUT, name + ".png"))
 
 
+def save_frames(name, frames):
+    os.makedirs(OUT, exist_ok=True)
+    Image.fromarray(np.concatenate([f.a for f in frames], axis=1)).save(os.path.join(OUT, name + ".png"))
+
+
 # 3x5 pixel letters for signs
 FONT = {
     "A": ["010", "101", "111", "101", "101"], "B": ["110", "101", "110", "101", "110"], "C": ["011", "100", "100", "100", "011"],
@@ -95,19 +122,19 @@ def text(cv, x, y, s, c):
                     cv.px(x + i * 4 + gx, y + gy, c)
 
 
-# --------------------------------------------------------------------------- sky and far layers
+# --------------------------------------------------------------------------- sky
 def sky(name, top, mid, bottom):
     cv = Canvas(240, 135)
     t, m, b = hx(top), hx(mid), hx(bottom)
     for y in range(135):
-        f = y / 134
+        f = y / 70
         for x in range(240):
-            if f < 0.5:
-                c = m if (f / 0.5) > B4[y % 4, x % 4] * 0.9 + 0.05 and f > 0.3 else t
-                if f < 0.3:
-                    c = t
+            if f < 0.45:
+                c = t
+            elif f < 0.8:
+                c = m if ((f - 0.45) / 0.35) > B4[y % 4, x % 4] else t
             else:
-                c = b if ((f - 0.5) / 0.3) > B4[y % 4, x % 4] else m
+                c = b if ((f - 0.8) / 0.2) > B4[y % 4, x % 4] else m
             cv.px(x, y, c)
     cv.save(name)
 
@@ -124,179 +151,470 @@ def cloud(name, w, h, seed):
     cv.save(name)
 
 
-def far_trees():
-    cv = Canvas(480, 46)
-    cols = [hx("6f8c7e"), hx("7d9a8a"), hx("8aa797")]
-    for x in range(480):
-        top = 14 + 8 * math.sin(x * 0.07) + 5 * math.sin(x * 0.19 + 1) + 4 * h2(x // 6, 3)
-        for y in range(int(top), 46):
-            k = 0 if y > top + 10 else (1 if y > top + 3 else 2)
-            if h2(x, y) < 0.08:
-                k = max(0, k - 1)
-            cv.px(x, y, cols[k])
-    cv.save("far_trees")
+# --------------------------------------------------------------------------- the park
+FAR_GREENS = ["6c9a7a", "79a684", "88b28f", "97bd9a"]
+GREENS_3 = ["4c7b55", "5a8a5c", "6d9b66", "82ad74"]
+GREENS_4 = ["3d6b47", "4b7b4f", "5e8f58", "75a465", "8cb874"]
+GREENS_N = ["2c5235", "386441", "48784b", "5e9156", "7aab65", "97c27a"]
 
 
-def utility_pole():
-    cv = Canvas(14, 64)
-    cv.rect(6, 4, 2, 60, "6b5544")
-    cv.rect(7, 4, 1, 60, "7d6652")
-    cv.rect(1, 8, 12, 2, "5b4738")
-    for x in (2, 6, 10):
-        cv.rect(x, 6, 1, 2, "a9b8bd")
-    cv.save("utility_pole")
+def canopy(cv, blobs, pal, light=(-0.6, -0.8), jitter=0.22, seed=0):
+    cols = [hx(c) for c in pal]
+    for (cx, cy, rx, ry) in blobs:
+        for y in range(int(cy - ry) - 1, int(cy + ry) + 2):
+            for x in range(int(cx - rx) - 1, int(cx + rx) + 2):
+                d = ((x - cx) / rx) ** 2 + ((y - cy) / ry) ** 2
+                if d <= 1.0 + jitter * (h2(x * 3 + seed, y * 3) - 0.5):
+                    shade = 0.5 - 0.5 * ((x - cx) / rx * light[0] + (y - cy) / ry * light[1])
+                    shade += 0.25 * (h2(x // 2 + seed, y // 2) - 0.5)
+                    k = int(np.clip(shade * len(cols), 0, len(cols) - 1))
+                    cv.px(x, y, cols[k])
 
 
-def house(name, siding, trim, roof, door, curtains, seed, w=76):
-    h = 62
+def trunk(cv, cx, y0, y1, w0, w1, c1="4a3a2e", c2="5f4a39"):
+    for y in range(int(y0), int(y1)):
+        f = (y - y0) / max(1, y1 - y0)
+        tw = w0 + (w1 - w0) * f
+        for x in range(int(cx - tw / 2), int(cx + tw / 2) + 1):
+            cv.px(x, y, c1 if x < cx else c2)
+
+
+def tree_round(name, w, h, pal, trunk_h, seed, outline=True, trunk_cols=("4a3a2e", "5f4a39")):
     cv = Canvas(w, h)
-    s, sl = hx(siding), tuple(int(v * 0.88) for v in hx(siding))
-    r, rl = hx(roof), tuple(int(v * 0.8) for v in hx(roof))
-    base_y = 52
-    # lawn
-    cv.rect(0, base_y, w, h - base_y, "7aa35a")
-    for x in range(0, w, 3):
-        cv.px(x, base_y, "8fb86a")
-    # walls
-    cv.rect(6, 24, w - 12, base_y - 24, s)
-    for y in range(26, base_y, 3):
-        cv.hline(6, w - 6, y, sl)
-    # roof
-    for y in range(6, 25):
-        inset = (24 - y) * 1.6
-        for x in range(int(2 + inset), int(w - 2 - inset)):
-            cv.px(x, y, r if (x + y) % 4 else rl)
-        cv.px(int(2 + inset), y, rl)
-    cv.hline(2, w - 2, 24, trim)
-    # chimney
-    cv.rect(w - 22, 4, 6, 12, "8f4f3a")
-    cv.rect(w - 23, 3, 8, 2, "6f3b2b")
-    # windows with curtains and shutters
-    for wx in (12, w - 26):
-        cv.rect(wx - 2, 30, 2, 12, trim)
-        cv.rect(wx + 14, 30, 2, 12, trim)
-        cv.rect(wx, 30, 14, 12, "cfe3ea")
-        cv.rect(wx, 30, 3, 12, curtains)
-        cv.rect(wx + 11, 30, 3, 12, curtains)
-        cv.vline(wx + 7, 30, 42, "f2efe6")
-        cv.hline(wx, wx + 14, 36, "f2efe6")
-        cv.rect(wx - 1, 42, 16, 1, "f2efe6")
-    # door and steps
-    dx = w // 2 - 5
-    cv.rect(dx, 34, 10, base_y - 34, door)
-    cv.px(dx + 7, 44, "d8b45c")
-    cv.rect(dx - 2, base_y, 14, 2, "b8b2a4")
-    cv.rect(dx - 1, 32, 12, 2, trim)
-    # bushes
-    for bx in (8, w - 16):
-        for y in range(46, 53):
-            for x in range(bx, bx + 9):
-                if ((x - bx - 4) / 4.5) ** 2 + ((y - 50) / 4) ** 2 < 1:
-                    cv.px(x, y, "4f7340" if h2(x, y) > 0.3 else "5f8a4b")
-    cv.outline()
+    cx = w // 2
+    trunk(cv, cx, h - trunk_h - 4, h, max(2, w * 0.06), max(3, w * 0.1), *trunk_cols)
+    rnd = random.Random(seed)
+    top = h - trunk_h
+    blobs = [(cx, top * 0.52, w * 0.42, top * 0.42)]
+    for i in range(6):
+        bx = cx + rnd.uniform(-0.3, 0.3) * w
+        by = top * rnd.uniform(0.25, 0.75)
+        blobs.append((bx, by, w * rnd.uniform(0.16, 0.26), top * rnd.uniform(0.16, 0.26)))
+    canopy(cv, blobs, pal, seed=seed)
+    if outline:
+        cv.outline((34, 52, 38))
     cv.save(name)
 
 
+def tree_pine(name, w, h, pal, seed, outline=True):
+    cv = Canvas(w, h)
+    cx = w / 2 - 0.5
+    trunk(cv, cx, h - 6, h, 2, 3)
+    cols = [hx(c) for c in pal]
+    tiers = 5
+    for t in range(tiers):
+        ty0 = 1 + t * (h - 8) / (tiers + 0.6)
+        ty1 = ty0 + (h - 8) / tiers * 1.5
+        for y in range(int(ty0), min(int(ty1), h - 5)):
+            f = (y - ty0) / (ty1 - ty0)
+            half = (w / 2 - 1) * (0.35 + 0.65 * (t + 1) / tiers) * f
+            for x in range(int(cx - half), int(cx + half) + 2):
+                side = (x - cx) / max(half, 1)
+                k = int(np.clip((0.55 - side * 0.35 + 0.3 * f - 0.2 + 0.25 * (h2(x + seed, y) - 0.5)) * len(cols), 0, len(cols) - 1))
+                cv.px(x, y, cols[len(cols) - 1 - k])
+    if outline:
+        cv.outline((30, 48, 36))
+    cv.save(name)
+
+
+def tree_willow(name, w, h, pal, seed):
+    cv = Canvas(w, h)
+    cx = w // 2
+    trunk(cv, cx, h * 0.35, h, 3, 5)
+    cols = [hx(c) for c in pal]
+    canopy(cv, [(cx, h * 0.3, w * 0.4, h * 0.26), (cx - w * 0.2, h * 0.36, w * 0.2, h * 0.18), (cx + w * 0.2, h * 0.36, w * 0.2, h * 0.18)], pal, seed=seed)
+    rnd = random.Random(seed)
+    for x in range(int(cx - w * 0.46), int(cx + w * 0.46)):
+        if rnd.random() < 0.7:
+            y0 = h * 0.3 + rnd.uniform(0, h * 0.15)
+            ln = rnd.uniform(h * 0.3, h * 0.6)
+            for y in range(int(y0), int(min(h - 2, y0 + ln))):
+                cv.px(x, y, cols[min(len(cols) - 1, 1 + (x + y) % 2 + (1 if y < y0 + 3 else 0))])
+    cv.outline((30, 48, 36))
+    cv.save(name)
+
+
+def tree_birch(name, w, h, pal, seed):
+    cv = Canvas(w, h)
+    cx = w // 2
+    trunk(cv, cx, h * 0.3, h, 2, 3, "e9e6dc", "d6d2c4")
+    for y in range(int(h * 0.35), h, 4):
+        cv.px(cx - 1 + (y // 4) % 2, y, "3a3430")
+    rnd = random.Random(seed)
+    blobs = [(cx, h * 0.3, w * 0.36, h * 0.24)] + [(cx + rnd.uniform(-0.3, 0.3) * w, h * rnd.uniform(0.15, 0.45), w * 0.18, h * 0.12) for _ in range(5)]
+    canopy(cv, blobs, pal, seed=seed)
+    cv.outline((30, 48, 36))
+    cv.save(name)
+
+
+def bush(name, w, h, pal, seed, outline=True, berries=False):
+    cv = Canvas(w, h)
+    rnd = random.Random(seed)
+    blobs = [(w / 2, h * 0.6, w * 0.46, h * 0.42)]
+    for i in range(4):
+        blobs.append((w * rnd.uniform(0.25, 0.75), h * rnd.uniform(0.35, 0.7), w * rnd.uniform(0.18, 0.3), h * rnd.uniform(0.25, 0.4)))
+    canopy(cv, blobs, pal, seed=seed, jitter=0.3)
+    for x in range(w):  # flat bottom
+        for y in range(h - 1, h):
+            if cv.get(x, y - 1):
+                cv.px(x, y, pal[0])
+    if outline:
+        cv.outline((30, 48, 36))
+    cv.save(name)
+
+
+def fern(name, seed, pal=GREENS_N):
+    cv = Canvas(16, 10)
+    rnd = random.Random(seed)
+    for k in range(7):
+        ang = math.pi * (0.12 + 0.76 * k / 6)
+        ln = rnd.uniform(6, 9)
+        for i in range(int(ln)):
+            f = i / ln
+            x = 8 + math.cos(ang) * i * 1.1
+            y = 9 - math.sin(ang) * i + f * f * 3
+            cv.px(x, y, pal[2 + (i % 2)])
+            if i % 2 == 0 and i > 1:
+                cv.px(x, y - 1, pal[3])
+    cv.save(name)
+
+
+def plant_tall(name, seed, pal=GREENS_N):
+    cv = Canvas(12, 16)
+    rnd = random.Random(seed)
+    for k in range(9):
+        x0 = rnd.uniform(3, 9)
+        lean = rnd.uniform(-0.35, 0.35)
+        ln = rnd.uniform(8, 15)
+        for i in range(int(ln)):
+            cv.px(x0 + lean * i, 15 - i, pal[1 + (k + i // 4) % 4])
+    cv.save(name)
+
+
+def rock(name):
+    cv = Canvas(14, 7)
+    cv.ellipse(7, 5, 6.5, 4, "8e9488")
+    cv.ellipse(6, 4, 4, 2.5, "a3a99b")
+    for x in range(2, 12):
+        cv.px(x, 2 + (x % 3 == 0), "6f9a5a")   # moss on top
+    cv.rect(0, 6, 14, 1, "4b6a40")
+    cv.outline((40, 48, 40))
+    cv.save(name)
+
+
+def forest_wall():
+    """The far edge of the park: a wall of trees, tiles horizontally."""
+    w, h = 320, 48
+    cv = Canvas(w, h)
+    cols = [hx(c) for c in FAR_GREENS]
+    rnd = random.Random(7)
+    crowns = []
+    x = -10
+    while x < w + 10:
+        if rnd.random() < 0.3:
+            crowns.append(("pine", x, rnd.uniform(4, 14), rnd.uniform(6, 9)))
+        else:
+            crowns.append(("round", x, rnd.uniform(8, 18), rnd.uniform(9, 15)))
+        x += rnd.uniform(7, 13)
+    for kind, cx, top, r in crowns:
+        for xx in range(int(cx - r - 1), int(cx + r + 2)):
+            if kind == "pine":
+                y_top = top + abs(xx - cx) * 2.2
+            else:
+                d = (xx - cx) / r
+                if abs(d) > 1:
+                    continue
+                y_top = top + r * 0.8 * (1 - math.sqrt(1 - d * d))
+            for y in range(int(y_top), h):
+                shade = 0.6 - 0.4 * (xx - cx) / (r + 1) * -0.5 + (y - y_top) / 30 + 0.25 * (h2(xx, y) - 0.5)
+                k = int(np.clip(shade * 4, 0, 3))
+                xw = xx % w
+                cv.px(xw, y, cols[3 - k])
+    cv.save("park_forest")
+
+
+def park_ground():
+    """The grass of the park, from the trees at the back down to the fence. It stays put on
+    screen; the tufts, paths and the lake on top of it move with their layers."""
+    cv = Canvas(240, FENCE_Y - 64)
+    bands = [("5b8a5a", 0), ("6a9a5e", 3), ("74a462", 8), ("6e9e5b", 14), ("67985a", 20), ("5f9054", 25)]
+    for y in range(cv.h):
+        c = bands[0][0]
+        for col, y0 in bands:
+            if y >= y0:
+                c = col
+        for x in range(240):
+            cv.px(x, y, c)
+    cv.save("park_ground")
+
+
+def tufts(name, w, h, pal, density, seed):
+    cv = Canvas(w, h)
+    rnd = random.Random(seed)
+    for x in range(w):
+        if rnd.random() < density:
+            ln = rnd.randint(1, h - 1)
+            for i in range(ln):
+                cv.px(x, h - 1 - i, pal[(i + x) % len(pal)])
+    cv.save(name)
+
+
+def trail():
+    """A dirt trail through the park (tiles horizontally)."""
+    cv = Canvas(48, 5)
+    for y in range(5):
+        for x in range(48):
+            edge = y == 0 or y == 4
+            c = "8f8a64" if edge else ("a69d72" if h2(x, y) > 0.2 else "b5ad82")
+            if edge and h2(x, 9) > 0.6:
+                c = "6d9a5c"
+            cv.px(x, y, c)
+    cv.px(10, 2, "8a8360")
+    cv.px(30, 1, "8a8360")
+    cv.save("trail")
+
+
+def lake():
+    """The pond: 2 frames of shimmer."""
+    frames = []
+    for k in range(2):
+        cv = Canvas(200, 11)
+        for y in range(11):
+            for x in range(200):
+                d = ((x - 100) / 100) ** 2 + ((y - 5) / 5.5) ** 2
+                if d > 1:
+                    continue
+                c = "a9d0dc" if y < 3 else ("8fbccd" if y < 7 else "79aabf")
+                if d > 0.82:
+                    c = "4f7a4a" if y > 5 else "6d9a5c"     # muddy, grassy bank
+                cv.px(x, y, c)
+        rnd = random.Random(3 + k)
+        for i in range(16):
+            x = rnd.randint(25, 175)
+            y = rnd.randint(2, 8)
+            ln = rnd.randint(2, 6)
+            if ((x - 100) / 96) ** 2 + ((y - 5) / 5) ** 2 < 0.8:
+                cv.hline(x, x + ln, y, "e2f0f2")
+        frames.append(cv)
+    save_frames("lake", frames)
+
+
+def reeds():
+    cv = Canvas(14, 12)
+    rnd = random.Random(5)
+    for k in range(10):
+        x = rnd.randint(1, 12)
+        ln = rnd.randint(6, 11)
+        for i in range(ln):
+            cv.px(x + (i // 5) * (1 if k % 2 else -1), 11 - i, GREENS_4[1 + (k + i) % 3])
+        if k % 3 == 0:
+            cv.rect(x, 11 - ln - 1, 1, 3, "6b5040")    # cattail
+    cv.save("reeds")
+
+
+def duck():
+    frames = []
+    for k in range(2):
+        cv = Canvas(7, 5)
+        cv.rect(1, 2 + k, 5, 2, "8a7a5a")
+        cv.rect(4, 0 + k, 2, 2, "3f6a45")
+        cv.px(6, 1 + k, "d8a83c")
+        cv.px(2, 2 + k, "6b5c44")
+        frames.append(cv)
+    save_frames("duck", frames)
+
+
+def park_bench():
+    """A small park bench seen from the street side, by the trail."""
+    cv = Canvas(20, 10)
+    for y in (1, 3):
+        cv.rect(1, y, 18, 1, "3f6a45")
+    cv.rect(1, 5, 18, 1, "4b7b4f")
+    for x in (2, 16):
+        cv.rect(x, 1, 2, 9, "26292b")
+    cv.outline((24, 30, 26))
+    cv.save("park_bench")
+
+
+def park_lamp():
+    cv = Canvas(7, 30)
+    cv.rect(3, 6, 1, 24, "26292b")
+    cv.rect(2, 27, 3, 3, "26292b")
+    cv.rect(1, 1, 5, 5, "e9e4c8")
+    cv.rect(0, 0, 7, 1, "26292b")
+    cv.rect(2, 6, 3, 1, "26292b")
+    cv.outline((24, 30, 26))
+    cv.save("park_lamp")
+
+
+def trail_puddle():
+    cv = Canvas(16, 3)
+    cv.ellipse(8, 1, 7.5, 1.4, "9cc6d6")
+    cv.hline(5, 9, 1, "d8ecf2")
+    cv.save("trail_puddle")
+
+
+# --------------------------------------------------------------------------- the fence
+FENCE_H = 19
+
+
+def fence():
+    """Black wrought-iron fence on a low stone footing, right behind the sidewalk (tiles)."""
+    cv = Canvas(32, FENCE_H)
+    iron, iron_l = "1f2124", "3a3e43"
+    cv.rect(0, FENCE_H - 3, 32, 3, "8f9088")          # stone footing
+    cv.hline(0, 32, FENCE_H - 3, "a7a89f")
+    for x in range(1, 32, 3):
+        cv.vline(x, 3, FENCE_H - 3, iron)
+        cv.px(x, 2, iron)                              # spear tips
+        cv.px(x, 1, iron)
+        cv.px(x - 1, 3, iron)
+        cv.px(x + 1, 3, iron)
+    for y in (5, FENCE_H - 6):
+        cv.hline(0, 32, y, iron)
+        cv.hline(0, 32, y + 1, iron_l if y == 5 else iron)
+    # a post with a ball on top every tile
+    cv.rect(30, 1, 2, FENCE_H - 3, iron)
+    cv.rect(30, 0, 2, 1, iron_l)
+    for x in range(0, 32, 6):                          # little rings between the rails
+        cv.px(x + 2, FENCE_H - 8, iron)
+    cv.save("fence")
+
+
+def fence_pillar():
+    cv = Canvas(10, FENCE_H + 7)
+    cv.rect(1, 4, 8, FENCE_H + 3, "8f9088")
+    for y in range(6, FENCE_H + 7, 4):
+        cv.hline(1, 9, y, "7a7b74")
+        cv.vline(1 + (4 if (y // 4) % 2 else 0) + 2, y, y + 4, "7a7b74")
+    cv.rect(0, 2, 10, 3, "a7a89f")
+    cv.rect(2, 0, 6, 2, "a7a89f")
+    cv.outline((40, 40, 40))
+    cv.save("fence_pillar")
+
+
+def gate_open():
+    """The school gate, swung open (one leaf, seen edge-on; flipped for the other side)."""
+    cv = Canvas(8, FENCE_H)
+    iron = "1f2124"
+    for i, x in enumerate(range(0, 8, 2)):
+        cv.vline(x, 2 + i, FENCE_H - 1, iron)
+        cv.px(x, 1 + i, iron)
+    for y in (5, FENCE_H - 5):
+        for x in range(8):
+            cv.px(x, y + x // 2, iron)
+    cv.save("gate_open")
+
+
+def picket_fence():
+    """Claire's front yard: a white picket fence (tiles), lower than the park's."""
+    cv = Canvas(30, 13)
+    for x in range(0, 30, 5):
+        cv.rect(x + 1, 2, 3, 11, "f2efe6")
+        cv.px(x + 2, 1, "f2efe6")
+        cv.vline(x + 3, 2, 13, "d6d2c6")
+    cv.rect(0, 4, 30, 2, "e6e2d4")
+    cv.rect(0, 9, 30, 2, "e6e2d4")
+    cv.hline(0, 30, 12, "b9b2a0")
+    cv.save("picket_fence")
+
+
+def picket_post():
+    cv = Canvas(5, 16)
+    cv.rect(0, 2, 5, 14, "f2efe6")
+    cv.vline(4, 2, 16, "d6d2c6")
+    cv.rect(1, 0, 3, 2, "f2efe6")
+    cv.outline((120, 112, 100))
+    cv.save("picket_post")
+
+
 # --------------------------------------------------------------------------- ground strips (tiles)
+def sidewalk():
+    cv = Canvas(32, 8)
+    for y in range(8):
+        for x in range(32):
+            r = h2(x, y)
+            c = "c6c0b2" if r > 0.1 else ("b3ad9f" if r > 0.04 else "d4cec0")
+            cv.px(x, y, c)
+    cv.hline(0, 32, 0, "a19b8e")      # shadow of the fence footing
+    cv.vline(0, 0, 8, "9a9486")
+    cv.vline(16, 0, 8, "a8a294")
+    for i in range(5):
+        cv.px(21 + i, 2 + i // 2 + (i % 2), "8a8478")
+    cv.save("sidewalk")
+
+
+def curb():
+    cv = Canvas(32, 6)
+    cv.rect(0, 0, 32, 2, "d2ccbe")    # curb top
+    cv.rect(0, 2, 32, 2, "a39d8f")    # curb face
+    cv.hline(0, 32, 3, "8f897c")
+    cv.rect(0, 4, 32, 2, "56545a")    # gutter
+    for x in range(0, 32, 5):
+        if h2(x, 2) > 0.5:
+            cv.px(x, 4, "6d9a5c")     # weeds in the gutter
+    cv.save("curb")
+
+
 def road():
     cv = Canvas(64, 22)
     for y in range(22):
         for x in range(64):
             r = h2(x, y)
             cv.px(x, y, "4d4b4f" if r > 0.12 else ("5a585c" if r > 0.05 else "424044"))
-    for x in range(4, 26):
+    for x in range(4, 30):
         cv.px(x, 10, "e8dfb8")
         cv.px(x, 11, "d9cfa4")
     for (x, y, l) in [(40, 4, 6), (50, 16, 5)]:
         for i in range(l):
             cv.px(x + i, y + (i % 2), "35333a")
-    cv.rect(30, 15, 6, 3, "3d3b40")  # tar patch
+    cv.rect(34, 15, 6, 3, "3d3b40")
     cv.save("road")
 
 
-def far_sidewalk():
-    cv = Canvas(32, 6)
-    cv.rect(0, 0, 32, 4, "b8b2a4")
-    cv.vline(0, 0, 4, "9a9486")
-    cv.hline(0, 32, 4, "8a8478")
-    cv.hline(0, 32, 5, "6f6a60")
-    cv.save("far_sidewalk")
-
-
-def curb():
+def near_curb():
+    """The near side of the road, at the very bottom of the screen (tiles)."""
     cv = Canvas(32, 7)
-    cv.rect(0, 0, 32, 3, "5a585c")   # gutter
-    cv.hline(0, 32, 1, "48464b")
-    cv.rect(0, 3, 32, 2, "c9c3b5")   # curb top
-    cv.rect(0, 5, 32, 2, "a39d8f")   # curb face
-    cv.save("curb")
+    cv.rect(0, 0, 32, 1, "56545a")
+    cv.rect(0, 1, 32, 2, "d2ccbe")
+    cv.rect(0, 3, 32, 4, "5f9054")
+    for x in range(32):
+        if h2(x, 3) > 0.4:
+            cv.vline(x, 2, 4, "4b7b4f")
+    cv.save("near_curb")
 
 
-def sidewalk():
-    cv = Canvas(32, 16)
-    for y in range(16):
-        for x in range(32):
-            r = h2(x, y)
-            c = "c6c0b2" if r > 0.1 else ("b3ad9f" if r > 0.04 else "d4cec0")
-            cv.px(x, y, c)
-    cv.vline(0, 0, 16, "9a9486")
-    cv.vline(16, 0, 16, "a8a294")
-    for i in range(7):  # an old crack
-        cv.px(22 + i, 4 + i + (i % 2), "8a8478")
-    cv.px(3, 15, "6f8f52")
-    cv.px(4, 14, "86a96c")
-    cv.px(17, 15, "6f8f52")
-    cv.save("sidewalk")
-
-
-def lawn_fence():
-    """Foreground: the front lawn with a white picket fence (tiles along the bottom)."""
-    cv = Canvas(36, 22)
-    cv.rect(0, 12, 36, 10, "6f9a4f")
-    for x in range(36):
-        if h2(x, 3) > 0.5:
-            cv.px(x, 11, "86ad5e")
-    for x in range(0, 36, 6):
-        cv.rect(x + 1, 2, 3, 16, "f2efe6")
-        cv.px(x + 2, 1, "f2efe6")
-        cv.vline(x + 3, 2, 18, "d6d2c6")
-    cv.rect(0, 6, 36, 2, "e6e2d4")
-    cv.rect(0, 13, 36, 2, "e6e2d4")
-    cv.save("lawn_fence")
-
-
-def lawn_hedge():
-    cv = Canvas(40, 22)
-    cv.rect(0, 14, 40, 8, "6f9a4f")
-    for x in range(40):
-        top = 3 + 2 * math.sin(x * 0.5) + h2(x, 1) * 2
-        for y in range(int(top), 18):
-            cv.px(x, y, "3f5e34" if y > 13 else ("4f7340" if h2(x, y) > 0.3 else "5f8a4b"))
-    cv.save("lawn_hedge")
+def sidewalk_puddle(dark=False):
+    cv = Canvas(22, 4)
+    cv.ellipse(11, 2, 10.5, 1.6, "3a3a40" if dark else "8fb6c6")
+    if not dark:
+        cv.hline(6, 11, 1, "d8ecf2")
+        cv.hline(13, 15, 2, "c4dde6")
+    cv.save("puddle_dark" if dark else "puddle")
 
 
 # --------------------------------------------------------------------------- props on the sidewalk
 def bench():
     cv = Canvas(30, 18)
     for y in (4, 7):
-        cv.rect(1, y, 28, 2, "8a5a3a")
-        cv.hline(1, 29, y, "a5704a")
-    cv.rect(1, 11, 28, 2, "8a5a3a")
-    cv.hline(1, 29, 11, "a5704a")
+        cv.rect(1, y, 28, 2, "3f6a45")
+        cv.hline(1, 29, y, "4f7d4e")
+    cv.rect(1, 11, 28, 2, "3f6a45")
+    cv.hline(1, 29, 11, "4f7d4e")
     for x in (3, 25):
-        cv.rect(x, 4, 2, 14, "3a3442")
+        cv.rect(x, 4, 2, 14, "26292b")
     cv.outline()
     cv.save("bench")
 
 
 def lamp_post():
     cv = Canvas(12, 60)
-    cv.rect(5, 10, 2, 48, "3a3d48")
-    cv.rect(4, 56, 4, 4, "2e3039")
+    cv.rect(5, 10, 2, 48, "26292b")
+    cv.rect(4, 56, 4, 4, "1f2124")
     cv.rect(2, 4, 8, 7, "e9e2c4")
     cv.rect(3, 5, 6, 5, "f6efd0")
-    cv.rect(1, 3, 10, 2, "3a3d48")
-    cv.rect(4, 1, 4, 2, "3a3d48")
+    cv.rect(1, 3, 10, 2, "26292b")
+    cv.rect(4, 1, 4, 2, "26292b")
     cv.outline()
     cv.save("lamp_post")
 
@@ -324,12 +642,13 @@ def stop_sign(blank=False):
 
 
 def school_sign():
+    """The yellow 'children crossing' sign (no words)."""
     cv = Canvas(16, 44)
     cv.rect(7, 14, 2, 30, "8a8478")
     for y in range(15):
         inset = max(0, 7 - y) if y < 7 else 0
         cv.hline(inset, 16 - inset, y, "e6c33c")
-    cv.rect(5, 7, 2, 5, "26222b")  # two little walking figures
+    cv.rect(5, 7, 2, 5, "26222b")
     cv.rect(9, 8, 2, 4, "26222b")
     cv.px(5, 6, "26222b")
     cv.px(9, 7, "26222b")
@@ -362,74 +681,22 @@ def mailbox():
 
 def trash_can():
     cv = Canvas(10, 14)
-    cv.rect(1, 2, 8, 12, "8f979b")
+    cv.rect(1, 2, 8, 12, "3f6a45")
     for x in range(2, 9, 2):
-        cv.vline(x, 3, 13, "747c80")
-    cv.rect(0, 1, 10, 2, "a9b1b5")
-    cv.rect(4, 0, 2, 1, "a9b1b5")
+        cv.vline(x, 3, 13, "33573a")
+    cv.rect(0, 1, 10, 2, "26292b")
+    cv.rect(4, 0, 2, 1, "26292b")
     cv.outline()
     cv.save("trash_can")
 
 
 def sewer():
+    """A storm drain in the curb."""
     cv = Canvas(14, 4)
     cv.rect(0, 0, 14, 4, "2a2a2e")
     for x in range(1, 14, 2):
-        cv.vline(x, 0, 4, "4a4a50")
+        cv.vline(x, 1, 4, "4a4a50")
     cv.save("sewer")
-
-
-def verge_tree(name, leaf_cols):
-    cv = Canvas(52, 84)
-    for y in range(44, 84):
-        tw = 4 + (y - 44) * 0.06
-        for x in range(int(26 - tw / 2), int(26 + tw / 2) + 1):
-            cv.px(x, y, "4a3229" if x < 26 else "5e4031")
-    blobs = [(26, 22, 22, 18), (14, 30, 12, 10), (38, 30, 12, 10), (26, 10, 14, 9), (20, 36, 10, 6), (33, 36, 10, 6)]
-    cols = [hx(c) for c in leaf_cols]
-    for (cx, cy, rx, ry) in blobs:
-        for y in range(int(cy - ry), int(cy + ry) + 1):
-            for x in range(int(cx - rx), int(cx + rx) + 1):
-                d = ((x - cx) / rx) ** 2 + ((y - cy) / ry) ** 2
-                if d <= 1.0 + 0.2 * (h2(x * 3, y * 3) - 0.5):
-                    shade = 0.5 - 0.5 * ((x - cx) / rx * -0.6 + (y - cy) / ry * -0.8)
-                    k = int(np.clip(shade * len(cols) + (h2(x, y) - 0.5), 0, len(cols) - 1))
-                    cv.px(x, y, cols[len(cols) - 1 - k])
-    cv.outline()
-    cv.save(name)
-
-
-def school():
-    w, h = 190, 96
-    cv = Canvas(w, h)
-    for y in range(18, h - 6):
-        for x in range(4, w - 4):
-            brick = (x + (6 if (y // 4) % 2 else 0)) % 12 == 0 or y % 4 == 0
-            cv.px(x, y, "9a5a46" if brick else ("b3664f" if h2(x // 12, y // 4) > 0.4 else "a65f4a"))
-    cv.rect(0, 12, w, 7, "c9c3b5")
-    cv.rect(2, 10, w - 4, 3, "a39d8f")
-    text(cv, w // 2 - 22, 13, "ELM SCHOOL", hx("3a3442"))
-    for wx in range(14, w - 20, 30):
-        if abs(wx - w // 2 + 10) < 22:
-            continue
-        for wy in (26, 52):
-            cv.rect(wx, wy, 18, 16, "f2efe6")
-            cv.rect(wx + 1, wy + 1, 16, 14, "9cc0d0")
-            cv.vline(wx + 9, wy + 1, wy + 15, "f2efe6")
-            cv.hline(wx + 1, wx + 17, wy + 8, "f2efe6")
-    dx = w // 2 - 14
-    cv.rect(dx - 4, 44, 36, 4, "c9c3b5")
-    cv.rect(dx, 48, 28, h - 6 - 48, "5e3f2c")
-    cv.vline(dx + 14, 48, h - 6, "40291f")
-    cv.rect(dx + 11, 66, 2, 2, "d8b45c")
-    cv.rect(dx + 15, 66, 2, 2, "d8b45c")
-    for i in range(3):
-        cv.rect(dx - 6 - i * 3, h - 6 + i * 2, 40 + i * 6, 2, "b8b2a4" if i % 2 == 0 else "a39d8f")
-    cv.rect(w - 14, 0, 2, h - 6, "c9cfd2")  # flagpole
-    cv.rect(w - 26, 2, 12, 8, "a5443e")
-    cv.rect(w - 26, 2, 5, 4, "33405e")
-    cv.outline()
-    cv.save("school")
 
 
 def home():
@@ -454,8 +721,8 @@ def home():
         cv.rect(wx + 16, 38, 4, 18, "c47f8c")
         cv.vline(wx + 10, 38, 56, "f2efe6")
     dx = w // 2 - 7
-    cv.rect(dx - 8, 34, 30, 3, "f2efe6")       # porch roof
-    cv.rect(dx - 7, 37, 2, h - 43, "f2efe6")   # porch posts
+    cv.rect(dx - 8, 34, 30, 3, "f2efe6")
+    cv.rect(dx - 7, 37, 2, h - 43, "f2efe6")
     cv.rect(dx + 19, 37, 2, h - 43, "f2efe6")
     cv.rect(dx, 42, 14, h - 48, "4f6f9a")
     cv.px(dx + 10, 58, "d8b45c")
@@ -467,42 +734,50 @@ def home():
 
 # --------------------------------------------------------------------------- moving things
 def car(name, body, roof=None, wood=False, pickup=False):
-    w, h = 46, 18
+    """A 1960s car, big because it's in front of Claire. 2 frames (wheels turning)."""
+    w, h = 84, 28
     frames = []
+    b = hx(body)
+    bl = tuple(int(v * 0.78) for v in b)
+    bh = tuple(min(255, int(v * 1.15)) for v in b)
     for k in range(2):
         cv = Canvas(w, h)
-        b, bl, bh = hx(body), tuple(int(v * 0.8) for v in hx(body)), tuple(min(255, int(v * 1.15)) for v in hx(body))
-        cv.rect(2, 8, w - 4, 6, b)          # body
-        cv.hline(2, w - 2, 8, bh)
-        cv.rect(1, 12, w - 2, 2, "c9cfd2")  # chrome bumper line
-        cv.rect(0, 11, 3, 3, "c9cfd2")
-        cv.rect(w - 3, 11, 3, 3, "c9cfd2")
+        # body, with tail fins at the back (left)
+        cv.rect(2, 12, w - 4, 10, b)
+        cv.hline(2, w - 2, 12, bh)
+        cv.rect(1, 10, 10, 3, b)                 # fin
+        cv.hline(1, 11, 10, bh)
+        cv.rect(w - 12, 13, 10, 2, bh)           # hood
+        cv.hline(4, w - 4, 16, bl)               # side crease
+        cv.rect(0, 19, w, 3, "c9cfd2")           # chrome bumpers and trim
+        cv.hline(2, w - 2, 15, "dfe3e5")
         if wood:
-            cv.rect(6, 9, w - 14, 3, "8a5a3a")
-            cv.hline(6, w - 8, 9, "a5704a")
+            cv.rect(8, 13, w - 22, 5, "8a5a3a")
+            cv.hline(8, w - 14, 13, "a5704a")
         if pickup:
-            cv.rect(24, 2, 14, 7, roof or body)
-            cv.rect(26, 3, 10, 4, "9cc0d0")
-            cv.rect(2, 6, 20, 3, bl)        # truck bed
+            cv.rect(44, 2, 24, 11, roof or body)
+            cv.rect(47, 4, 18, 7, "9cc0d0")
+            cv.rect(2, 8, 40, 5, bl)              # the bed
+            cv.hline(2, 42, 8, bh)
         else:
-            rx0, rx1 = (10, 36) if not wood else (8, 40)
-            cv.rect(rx0, 2, rx1 - rx0, 7, roof or b)
-            cv.rect(rx0 + 2, 3, (rx1 - rx0) // 2 - 3, 4, "9cc0d0")
-            cv.rect(rx0 + (rx1 - rx0) // 2 + 1, 3, (rx1 - rx0) // 2 - 3, 4, "9cc0d0")
-        cv.rect(w - 4, 9, 2, 2, "f6efd0")  # headlight
-        cv.rect(2, 9, 2, 2, "c4342e")      # tail light
-        for wx in (9, w - 12):
-            cv.ellipse(wx, 14, 3, 3, (30, 30, 34))
-            cv.px(wx, 14, (200, 204, 208))
-            if k == 0:
-                cv.px(wx - 1, 13, (120, 124, 128))
-            else:
-                cv.px(wx + 1, 15, (120, 124, 128))
+            rx0, rx1 = (18, 64) if not wood else (12, 70)
+            for y in range(2, 13):
+                inset = max(0, 4 - (y - 2)) * 2
+                cv.hline(rx0 + inset, rx1 - inset // 2, y, roof or b)
+            mid = (rx0 + rx1) // 2
+            cv.rect(rx0 + 6, 5, mid - rx0 - 8, 6, "9cc0d0")
+            cv.rect(mid + 2, 5, rx1 - mid - 7, 6, "9cc0d0")
+            cv.hline(rx0 + 7, mid - 3, 5, "cfe3ea")
+        cv.rect(w - 4, 14, 3, 3, "f6efd0")      # headlight
+        cv.rect(1, 12, 2, 4, "c4342e")          # tail light
+        for wx in (16, w - 18):
+            cv.ellipse(wx, 22, 5.5, 5.5, (28, 28, 32))
+            cv.ellipse(wx, 22, 3, 3, (236, 234, 226))    # whitewalls
+            cv.ellipse(wx, 22, 1.6, 1.6, (170, 174, 178))
+            cv.px(wx + (1 if k else -1), 22 + (1 if k else -1), (90, 94, 98))
         cv.outline()
-        frames.append(cv.a)
-    sheet = np.concatenate(frames, axis=1)
-    os.makedirs(OUT, exist_ok=True)
-    Image.fromarray(sheet).save(os.path.join(OUT, name + ".png"))
+        frames.append(cv)
+    save_frames(name, frames)
 
 
 def bird():
@@ -528,21 +803,22 @@ def bird():
             else:
                 cv.px(2, 4, wing)
                 cv.px(5, 4, wing)
-        frames.append(cv.a)
-    Image.fromarray(np.concatenate(frames, axis=1)).save(os.path.join(OUT, "bird.png"))
+        frames.append(cv)
+    save_frames("bird", frames)
 
 
 def leaf():
+    """Green leaves drifting down from the park (4 frames, 3x3)."""
     frames = []
-    for c in ("d9893a", "c4523a", "e6c35c", "a5703a"):
+    for c in ("5e9156", "7aab65", "48784b", "97c27a"):
         cv = Canvas(3, 3)
         cv.px(0, 1, c)
         cv.px(1, 0, c)
         cv.px(1, 1, c)
         cv.px(2, 1, c)
         cv.px(1, 2, tuple(int(v * 0.8) for v in hx(c)))
-        frames.append(cv.a)
-    Image.fromarray(np.concatenate(frames, axis=1)).save(os.path.join(OUT, "leaves.png"))
+        frames.append(cv)
+    save_frames("leaves", frames)
 
 
 def dog():
@@ -556,111 +832,247 @@ def dog():
         cv.px(13, 3, (30, 22, 22))
         cv.px(10, 0, d)
         cv.px(2, 2 + k, c)
-        legs = (3, 9) if k == 0 else (4, 8)
-        for lx in legs:
+        for lx in ((3, 9) if k == 0 else (4, 8)):
             cv.rect(lx, 6, 1, 3, d)
         cv.outline()
-        frames.append(cv.a)
-    Image.fromarray(np.concatenate(frames, axis=1)).save(os.path.join(OUT, "dog.png"))
+        frames.append(cv)
+    save_frames("dog", frames)
 
 
 # --------------------------------------------------------------------------- layouts
+PARK_PIECES = {
+    # layer: [(sprite, weight, width, gap after)]
+    "far": [("tree_far_round", 5, 26, 6), ("tree_far_pine", 3, 14, 4), ("bush_far", 3, 16, 3)],
+    "mid": [("tree_oak", 5, 42, 8), ("tree_pine", 3, 22, 6), ("tree_birch", 2, 28, 6), ("bush_mid", 3, 20, 4)],
+    "trail": [("bush_a", 4, 22, 10), ("fern", 3, 16, 8), ("plant_tall", 2, 12, 8), ("rock", 1, 14, 10)],
+    "near": [("bush_b", 4, 30, 14), ("fern", 3, 16, 12), ("plant_tall", 3, 12, 12), ("bush_a", 2, 22, 14), ("tree_big", 1, 70, 30)],
+}
+
+
+def park_layout(length, seed=11):
+    """Fills each park layer from left to right. Coordinates are along each layer (which
+    scrolls slower than the sidewalk), so a layer at 0.5 covers about half the walk's length."""
+    rnd = random.Random(seed)
+    park = {}
+    for key, (scale, base) in PARK.items():
+        items = []
+        x = -30.0
+        end = (length - 240) * scale + 300
+        pieces = PARK_PIECES[key]
+        total = sum(p[1] for p in pieces)
+        while x < end:
+            r = rnd.uniform(0, total)
+            for sprite, weight, width, gap in pieces:
+                r -= weight
+                if r <= 0:
+                    break
+            items.append({"sprite": sprite, "x": round(x + width / 2)})
+            x += width * rnd.uniform(0.55, 1.1) + gap * rnd.uniform(0.5, 2.0)
+        park[key] = items
+    return park
+
+
+def add_lake(park, cx, ducks):
+    """A pond in the far layer with willows and reeds around it (clears the trees in the way)."""
+    far = [i for i in park["far"] if abs(i["x"] - cx) > 118]
+    far += [{"sprite": "lake", "x": cx, "z": -1, "anim": True},
+            {"sprite": "tree_willow", "x": cx - 108}, {"sprite": "tree_willow", "x": cx + 104},
+            {"sprite": "reeds", "x": cx - 86}, {"sprite": "reeds", "x": cx - 74}, {"sprite": "reeds", "x": cx + 80}]
+    for i in range(ducks):
+        far.append({"sprite": "duck", "x": cx - 40 + i * 31, "y": -5 + (i % 2), "anim": True})
+    park["far"] = sorted(far, key=lambda i: i.get("z", 0))
+
+
+def add_trail_things(park, benches, lamps, puddles):
+    trail = park["trail"]
+    for kind, xs in (("park_bench", benches), ("park_lamp", lamps), ("trail_puddle", puddles)):
+        for x in xs:
+            trail[:] = [i for i in trail if abs(i["x"] - x) > 16]
+            trail.append({"sprite": kind, "x": x, **({"y": -1} if kind == "trail_puddle" else {})})
+    park["trail"] = sorted(trail, key=lambda i: (i["sprite"] != "trail_puddle", i["x"]))
+
+
+def clear_school(park, length, school_x):
+    """Keeps the path to the school and the front of the school clear of bushes and trees in
+    front of it, and puts tidy lawns there. At the end of the walk the camera stops with the
+    gate in the middle of the screen; a thing in a layer at speed s is then at x - cam_end * s."""
+    cam_end = length - 240
+    for key in ("trail", "near"):
+        scale = PARK[key][0]
+        keep = []
+        for i in park[key]:
+            screen = i["x"] - cam_end * scale
+            big = i["sprite"] in ("tree_big", "park_lamp", "bush_b", "bush_a", "park_bench", "plant_tall")
+            if abs(screen - 120) < 30 or (big and -40 < screen - 120 < 150 - (40 if key == "near" else 0)):
+                continue
+            # the near layer moves faster than the school, so a big tree there slides across
+            # it on the way up: keep those well away
+            if i["sprite"] == "tree_big" and -230 < screen - 120 < 160:
+                continue
+            keep.append(i)
+        park[key] = keep
+    # two small trees framing the school grounds
+    s = PARK["mid"][0]
+    park["mid"] = [i for i in park["mid"] if not (-150 < i["x"] - cam_end * s - 120 < 100)]
+    park["mid"] += [{"sprite": "tree_oak", "x": round(cam_end * s + 120 - 175)}, {"sprite": "tree_pine", "x": round(cam_end * s + 120 + 118)}]
+
+
+def clear_home(park, start):
+    """Nothing in front of Claire's house: at the start of the walk the camera is at the
+    left end, so a thing in a layer is at its own x on screen."""
+    park["near"] = [i for i in park["near"] if not (-40 < i["x"] < start + 170)]
+    park["trail"] = [i for i in park["trail"] if not (-20 < i["x"] < start + 150 and i["sprite"] in ("park_lamp", "park_bench", "trail_puddle"))]
+
+
 def layouts():
-    """Positions are in pixels along each layer. 'near' things stand on Claire's sidewalk,
-    'gutter' things sit in the gutter, 'far' things are across the street."""
-    houses = ["house_mint", "house_yellow", "house_blue", "house_white", "house_salmon", "house_grey"]
-    d1 = dict(
-        length=1180, start=60, school_x=1080, sky="sky_morning", leaves=True, clouds_speed=4,
-        far=[{"sprite": houses[i % 6], "x": 20 + i * 84} for i in range(11)],
-        poles=[40 + i * 110 for i in range(9)],
+    """'near' things stand on Claire's sidewalk: "at": "back" (against the fence, behind her)
+    or "curb" (at the edge of the road, in front of her). 'gutter' things sit in the curb.
+    'park' holds each park layer's trees, bushes and so on. 'birds' sit on the fence."""
+    def walk(length, school_x, near, gutter, birds, ducks, benches, lamps, puddles, seed=11):
+        park = park_layout(length, seed)
+        add_lake(park, round((560 - 120) * PARK["far"][0] + 140), ducks)
+        add_trail_things(park, benches, lamps, puddles)
+        clear_school(park, length, school_x)
+        clear_home(park, 60)
+        for k in park:
+            park[k].sort(key=lambda i: (i.get("z", 0), i["x"]))
+        return dict(length=length, start=60, school_x=school_x, sky="sky_morning", leaves=True,
+                    clouds_speed=4, near=near, gutter=gutter, park=park, birds=birds,
+                    flying_birds=[], people=[], loop=None, frozen_birds=False, still_water=False)
+
+    d1 = walk(
+        1180, 1060,
         near=[
-            {"sprite": "mailbox", "x": 170, "id": "mailbox"},
-            {"sprite": "verge_tree_a", "x": 230, "id": "tree"},
-            {"sprite": "bench", "x": 300, "id": "bench"},
-            {"sprite": "lamp_post", "x": 360, "id": "lamp"},
-            {"sprite": "sign_elm", "x": 430, "id": "street_sign"},
-            {"sprite": "hydrant", "x": 470, "id": "hydrant"},
-            {"sprite": "verge_tree_b", "x": 540, "id": "tree"},
-            {"sprite": "trash_can", "x": 610, "id": "trash"},
-            {"sprite": "lamp_post", "x": 680, "id": "lamp"},
-            {"sprite": "sign_stop", "x": 760, "id": "stop_sign"},
-            {"sprite": "verge_tree_a", "x": 840, "id": "tree"},
-            {"sprite": "sign_school", "x": 920, "id": "school_sign"},
-            {"sprite": "lamp_post", "x": 990, "id": "lamp"},
+            {"sprite": "mailbox", "x": 170, "id": "mailbox", "at": "curb"},
+            {"sprite": "", "x": 230, "id": "park", "at": "back"},
+            {"sprite": "bench", "x": 300, "id": "bench", "at": "back"},
+            {"sprite": "lamp_post", "x": 360, "id": "lamp", "at": "curb"},
+            {"sprite": "sign_elm", "x": 430, "id": "street_sign", "at": "curb"},
+            {"sprite": "hydrant", "x": 470, "id": "hydrant", "at": "curb"},
+            {"sprite": "puddle", "x": 540, "id": "puddle", "at": "ground"},
+            {"sprite": "trash_can", "x": 610, "id": "trash", "at": "back"},
+            {"sprite": "lamp_post", "x": 680, "id": "lamp", "at": "curb"},
+            {"sprite": "sign_stop", "x": 760, "id": "stop_sign", "at": "curb"},
+            {"sprite": "", "x": 830, "id": "park", "at": "back"},
+            {"sprite": "sign_school", "x": 920, "id": "school_sign", "at": "curb"},
+            {"sprite": "lamp_post", "x": 990, "id": "lamp", "at": "curb"},
         ],
         gutter=[{"sprite": "sewer", "x": 260, "id": "sewer"}, {"sprite": "sewer", "x": 720, "id": "sewer"}],
-        fore=[{"sprite": "lawn_fence", "from": 0, "to": 500}, {"sprite": "lawn_hedge", "from": 500, "to": 860}, {"sprite": "lawn_fence", "from": 860, "to": 1300}],
-        people=[{"kind": "dog_walker", "x": 820, "dir": -1}],
-        loop=None,
+        birds=[205, 213, 520, 640, 648, 656, 870],
+        ducks=2, benches=[240, 330], lamps=[230, 300, 410], puddles=[260],
     )
+    d1["people"] = [{"kind": "dog_walker", "x": 820}]
+
     # Day 2: a longer walk. Nothing is wrong exactly, things are just not quite where they were.
-    d2 = dict(
-        length=1680, start=60, school_x=1580, sky="sky_morning", leaves=True, clouds_speed=4,
-        far=[{"sprite": houses[(i + (1 if i == 3 else 0)) % 6], "x": 20 + i * 84} for i in range(17)],
-        poles=[40 + i * 110 for i in range(14)],
+    d2 = walk(
+        1680, 1560,
         near=[
-            {"sprite": "mailbox", "x": 190, "id": "mailbox"},            # was at 170
-            {"sprite": "verge_tree_a", "x": 230, "id": "tree"},
+            {"sprite": "mailbox", "x": 190, "id": "mailbox", "at": "curb"},      # was at 170
+            {"sprite": "", "x": 230, "id": "park", "at": "back"},
             # the bench that was at 300 isn't here
-            {"sprite": "lamp_post", "x": 360, "id": "lamp"},
-            {"sprite": "sign_elm", "x": 430, "id": "street_sign"},
-            {"sprite": "hydrant", "x": 470, "id": "hydrant"},
-            {"sprite": "verge_tree_b", "x": 500, "id": "tree"},          # was at 540
-            {"sprite": "trash_can", "x": 610, "id": "trash"},
-            {"sprite": "lamp_post", "x": 680, "id": "lamp"},
-            {"sprite": "verge_tree_a", "x": 760, "id": "tree"},
-            {"sprite": "sign_stop", "x": 860, "id": "stop_sign"},
-            {"sprite": "bench", "x": 960, "id": "bench"},
-            {"sprite": "lamp_post", "x": 1040, "id": "lamp"},
-            {"sprite": "verge_tree_b", "x": 1120, "id": "tree"},
-            {"sprite": "mailbox", "x": 1200, "id": "mailbox"},
-            {"sprite": "trash_can", "x": 1260, "id": "trash"},
-            {"sprite": "verge_tree_a", "x": 1340, "id": "tree"},
-            {"sprite": "sign_school", "x": 1420, "id": "school_sign"},
-            {"sprite": "lamp_post", "x": 1490, "id": "lamp"},
+            {"sprite": "lamp_post", "x": 360, "id": "lamp", "at": "curb"},
+            {"sprite": "sign_elm", "x": 430, "id": "street_sign", "at": "curb"},
+            {"sprite": "hydrant", "x": 470, "id": "hydrant", "at": "curb"},
+            {"sprite": "puddle", "x": 540, "id": "puddle", "at": "ground"},
+            {"sprite": "trash_can", "x": 610, "id": "trash", "at": "back"},
+            {"sprite": "lamp_post", "x": 680, "id": "lamp", "at": "curb"},
+            {"sprite": "", "x": 830, "id": "park", "at": "back"},
+            {"sprite": "sign_stop", "x": 860, "id": "stop_sign", "at": "curb"},  # was at 760
+            {"sprite": "bench", "x": 960, "id": "bench", "at": "back"},
+            {"sprite": "lamp_post", "x": 1040, "id": "lamp", "at": "curb"},
+            {"sprite": "mailbox", "x": 1200, "id": "mailbox", "at": "curb"},
+            {"sprite": "trash_can", "x": 1260, "id": "trash", "at": "back"},
+            {"sprite": "", "x": 1320, "id": "park", "at": "back"},
+            {"sprite": "sign_school", "x": 1420, "id": "school_sign", "at": "curb"},
+            {"sprite": "lamp_post", "x": 1490, "id": "lamp", "at": "curb"},
         ],
         gutter=[{"sprite": "sewer", "x": 330, "id": "sewer"}, {"sprite": "sewer", "x": 720, "id": "sewer"}, {"sprite": "sewer", "x": 1180, "id": "sewer"}],
-        fore=[{"sprite": "lawn_fence", "from": 0, "to": 560}, {"sprite": "lawn_hedge", "from": 560, "to": 1100}, {"sprite": "lawn_fence", "from": 1100, "to": 1800}],
-        people=[],
-        loop=None,
+        birds=[205, 213, 221, 520, 640, 648, 656, 870, 1100],   # one more bird at the start
+        ducks=3, benches=[240, 330, 560], lamps=[230, 300, 410, 600, 760], puddles=[260, 640],
     )
+    # one of the oaks in the park has become a pine
+    oaks = [i for i in d2["park"]["mid"] if i["sprite"] == "tree_oak"]
+    if len(oaks) > 2:
+        oaks[2]["sprite"] = "tree_pine"
+
     # Day 3: things that a careful player will definitely notice.
-    near3 = [dict(n) for n in d2["near"]]
-    near3[9] = {"sprite": "sign_stop_blank", "x": 860, "id": "stop_sign_blank"}
-    d3 = dict(
-        length=1680, start=60, school_x=1580, sky="sky_morning", leaves=True, clouds_speed=-5,   # clouds drift backwards
-        far=[{"sprite": "house_yellow" if 5 <= i <= 8 else houses[i % 6], "x": 20 + i * 84} for i in range(17)],  # the same house four times
-        poles=[40 + i * 110 for i in range(14)],
-        near=near3,
-        gutter=[{"sprite": "sewer", "x": 330, "id": "sewer"}, {"sprite": "sewer", "x": 380, "id": "sewer"}, {"sprite": "sewer", "x": 430, "id": "sewer"}],
-        fore=d2["fore"],
-        people=[{"kind": "emory", "x": 1300, "dir": 0}],
-        frozen_birds=True,
-        loop={"at": 1000, "back_to": 640},   # walking past 1000 once puts you back at 640
-    )
+    d3 = json.loads(json.dumps(d2))
+    for n in d3["near"]:
+        if n["id"] == "stop_sign":
+            n.update(sprite="sign_stop_blank", id="stop_sign_blank")
+        if n["id"] == "puddle":
+            n["sprite"] = "puddle_dark"              # it doesn't reflect the sky
+    d3["gutter"] = [{"sprite": "sewer", "x": 330, "id": "sewer"}, {"sprite": "sewer", "x": 380, "id": "sewer"}, {"sprite": "sewer", "x": 430, "id": "sewer"}]
+    d3["clouds_speed"] = -5                      # clouds drift backwards
+    d3["frozen_birds"] = True                    # birds don't move, some stuck mid-flight
+    d3["flying_birds"] = [[300, 40], [316, 36], [700, 30], [1240, 44]]
+    d3["still_water"] = True                     # the pond doesn't ripple, the ducks don't bob
+    # the same oak, four times in a row, evenly spaced
+    mid = d3["park"]["mid"]
+    s = PARK["mid"][0]
+    x0 = round((700 - 120) * s + 120)
+    mid[:] = [i for i in mid if not (x0 - 30 < i["x"] < x0 + 4 * 48 + 10)]
+    mid += [{"sprite": "tree_oak", "x": x0 + k * 48} for k in range(4)]
+    mid.sort(key=lambda i: i["x"])
+    d3["people"] = [{"kind": "emory", "x": 1150}]   # standing in the park, behind the fence
+    d3["loop"] = {"at": 1000, "back_to": 640}      # walking past 1000 once puts you back at 640
     os.makedirs(os.path.join(ROOT, "data"), exist_ok=True)
     json.dump({"1": d1, "2": d2, "3": d3}, open(os.path.join(ROOT, "data", "street_layouts.json"), "w"), indent=1)
 
 
+def remove_old():
+    for name in ("far_trees", "far_sidewalk", "utility_pole", "lawn_fence", "lawn_hedge", "school", "verge_tree_a", "verge_tree_b", "home",
+                 "house_mint", "house_yellow", "house_blue", "house_white", "house_salmon", "house_grey"):
+        for ext in (".png", ".png.import"):
+            p = os.path.join(OUT, name + ext)
+            if os.path.exists(p):
+                os.remove(p)
+
+
 if __name__ == "__main__":
+    remove_old()
     sky("sky_morning", "8fbcd4", "b3d3e0", "e8e2cc")
     sky("sky_afternoon", "9fb6c9", "d8c9a8", "edc48f")
     for i, (w, h) in enumerate([(44, 14), (36, 12), (56, 16)]):
         cloud(f"cloud_{i + 1}", w, h, i)
-    far_trees()
-    utility_pole()
-    house("house_mint", "b8d6c2", "f2efe6", "6f6a74", "a5443e", "f2efe6", 1)
-    house("house_yellow", "e8d79a", "f2efe6", "7a5a4a", "4f6f9a", "c47f8c", 2)
-    house("house_blue", "aac4d6", "f2efe6", "5c5762", "8a5a3a", "e6c35c", 3)
-    house("house_white", "ece6d6", "4f6f9a", "6f6a74", "2f4f8a", "f2efe6", 4, w=70)
-    house("house_salmon", "e3b5a0", "f2efe6", "6b4a3a", "3f7a52", "f2efe6", 5)
-    house("house_grey", "b9b6ae", "a5443e", "4a4650", "a5443e", "d9b45e", 6, w=72)
-    road()
-    far_sidewalk()
-    curb()
+    # the park
+    forest_wall()
+    park_ground()
+    tufts("tufts_far", 64, 3, GREENS_3[1:], 0.25, 1)
+    tufts("tufts_mid", 64, 4, GREENS_4[1:], 0.3, 2)
+    tufts("tufts_trail", 64, 4, GREENS_4[1:], 0.35, 3)
+    tufts("tufts_near", 64, 6, GREENS_N[1:], 0.45, 4)
+    trail()
+    lake()
+    reeds()
+    duck()
+    tree_round("tree_far_round", 26, 30, GREENS_3, 6, 1, outline=False)
+    tree_pine("tree_far_pine", 14, 34, GREENS_3, 2, outline=False)
+    bush("bush_far", 16, 8, GREENS_3, 3, outline=False)
+    tree_willow("tree_willow", 40, 36, GREENS_3, 4)
+    tree_round("tree_oak", 42, 50, GREENS_4, 10, 5)
+    tree_pine("tree_pine", 22, 52, GREENS_4, 6)
+    tree_birch("tree_birch", 28, 48, GREENS_4, 7)
+    bush("bush_mid", 20, 10, GREENS_4, 8)
+    bush("bush_a", 22, 12, GREENS_N, 9)
+    bush("bush_b", 30, 16, GREENS_N, 10)
+    fern("fern", 11)
+    plant_tall("plant_tall", 12)
+    rock("rock")
+    tree_round("tree_big", 70, 96, GREENS_N, 22, 13)
+    park_bench()
+    park_lamp()
+    trail_puddle()
+    # the fence and Claire's side of the street
+    fence()
+    fence_pillar()
+    gate_open()
     sidewalk()
-    lawn_fence()
-    lawn_hedge()
+    curb()
+    road()
+    near_curb()
+    sidewalk_puddle()
+    sidewalk_puddle(dark=True)
     bench()
     lamp_post()
     street_sign("sign_elm", "ELM ST")
@@ -671,10 +1083,8 @@ if __name__ == "__main__":
     mailbox()
     trash_can()
     sewer()
-    verge_tree("verge_tree_a", ["3f5e34", "5f8a4b", "c9a24e", "d9893a", "e6c35c"])
-    verge_tree("verge_tree_b", ["4f7340", "5f8a4b", "78a35c", "93bb6e", "c9a24e"])
-    school()
-    home()
+    picket_fence()
+    picket_post()
     car("car_sedan", "7fa7c9", roof="f2efe6")
     car("car_wagon", "a5443e", wood=True)
     car("car_pickup", "6f8a5a", pickup=True)
@@ -682,4 +1092,8 @@ if __name__ == "__main__":
     leaf()
     dog()
     layouts()
+    import school3d
+    import house3d
+    school3d.main()
+    house3d.main()
     print("wrote", OUT)

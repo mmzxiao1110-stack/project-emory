@@ -47,6 +47,7 @@ assets/ui/                    Pictures shown on screen (Claire's paintings)
 assets/audio/                 music/, ambience/, sfx/
 tools/                        Scripts that made the placeholder art and sound (not needed to play)
 tests/chapter1_autoplay.gd    Plays the whole chapter by itself, as a test
+tests/walk_and_shoot.gd       Walks one way and saves screenshots (for checking the street)
 ```
 
 ## Swapping in your own art
@@ -68,14 +69,27 @@ with tags `idle_down/up/left/right` and `walk_down/up/left/right`. Export over t
 
 Children are 17 × 20 per frame, adults 17 × 28. The feet are at the bottom of the frame.
 
-**Rooms.** Each room is a `background.png`, one PNG per piece of furniture and a `sunlight.png`
-in `assets/rooms/<room>/`. Replacing a PNG with one the same size swaps it in place. For a new
-layout, the room is described in `tools/placeholder_art/rooms.py` (run it to rebuild the room's
-art and scene); the story code in `scripts/rooms/` doesn't need to change.
+**Rooms.** Each room is a `background.png` (the floor), one `wall_NN.png` per straight stretch
+of wall, one PNG per piece of furniture and a `sunlight.png` in `assets/rooms/<room>/`.
+Replacing a PNG with one the same size swaps it in place. For a new layout, the room is
+described in `tools/placeholder_art/rooms.py` (run it to rebuild the room's art and scene); the
+story code in `scripts/rooms/` doesn't need to change.
 
-**Street.** Every piece (houses, signs, benches, cars, trees, clouds, birds...) is its own PNG in
-`assets/street/`. Replace any of them with the same file name. To move things, edit
-`data/street_layouts.json`.
+The ground floor (`downstairs()` in `rooms.py`) is a whole house plan: walls are listed with
+`wall_x` / `wall_z` (with doorway gaps) and rooms with `area`. Its docstring has a map.
+
+**Street.** Claire walks along the park side of the road: the iron fence and the park are
+behind her, the road and its traffic in front. Every piece (trees, bushes, the pond, the fence,
+signs, benches, cars, clouds, birds...) is its own PNG in `assets/street/`. Replace any of them
+with the same file name. To move things, edit `data/street_layouts.json`.
+
+The school is drawn in 3D from 91 angles (`assets/street/school_3d.png`, a grid of frames,
+described by `school_3d.json`); the game picks the frame for where the school is on screen, so
+it turns as you walk up to it. It's rendered by `tools/placeholder_art/school3d.py`; to use
+your own flat drawing instead, save it as `school_3d.png` and set `"frames": 1, "cols": 1,
+"rows": 1` (and the size and `anchor`, the bottom middle of the front wall) in the JSON.
+Claire's house at the start of the walk works the same way (`home_3d.png`, rendered by
+`tools/placeholder_art/house3d.py`).
 
 ## Swapping in your own sounds
 
@@ -119,6 +133,8 @@ script (cutscenes, changing scenes). The full list is at the top of `scripts/aut
   Main Run Args).
 - **Play the whole chapter automatically:** `-- --autoplay` plays all three days by itself and
   prints every line; add `--shots=<folder>` to save screenshots along the way.
+- **Walk and take pictures:** `-- --start=street:home:3:morning --walk=right --shots=<folder>`
+  holds the arrow key and saves a screenshot every second (`--every=2` for every 2 seconds).
 
 ## How the screen works
 
@@ -127,11 +143,22 @@ sharp square: 6× in the default 1440 × 810 window, 8× in fullscreen on a 1920
 Anything placed in the **Overlay** layer of `scenes/main.tscn` is drawn at full screen resolution
 on top (reserved for the 3D jumpscares). Each time of day tints the world (`Scenes.PHASE_TINT`).
 
+## Parallax in the rooms
+
+Everything that stands up from the floor (walls, furniture, people) leans and slides with
+height: the higher a pixel, the more it moves sideways as the camera moves, the way a real
+camera looking down into a room would see it. It's one small shader (`shaders/depth.gdshader`)
+driven by three global values that the camera and Claire set each frame, so it costs nothing
+per object. Turn it up or down with `depth_strength` on a room (`r.depth_strength` in
+`rooms.py`, 0 for none).
+
 ## Drawing for the angled view
 
 Rooms are seen from a three-quarter angle (about 60°, like OMORI or EarthBound), turned 20°:
 
-- **Walls:** the back wall is drawn face-on; walls between rooms are cut down low so you can see in.
+- **Walls:** full height. A wall between two rooms slides down to a low ledge while Claire is in
+  the room behind it, and comes back up when she leaves. Tall things get a dithered see-through
+  hole when Claire is behind them.
 - **Floors:** squashed vertically. Boards, tiles and rug patterns look shorter than they are wide.
 - **Furniture:** show the **front face** plus a **strip of the top**.
 - **Origin at the front-bottom corner:** each piece blocks only the floor it stands on, so Claire
