@@ -26,10 +26,6 @@ func _physics_process(_delta: float) -> void:
 ## Keeps the camera within `bounds` (the room's rectangle in game pixels).
 func set_bounds(bounds: Rect2i) -> void:
 	_bounds = bounds
-	limit_left = bounds.position.x
-	limit_top = bounds.position.y
-	limit_right = bounds.end.x
-	limit_bottom = bounds.end.y
 	_follow()
 	reset_smoothing()
 
@@ -41,8 +37,10 @@ func _follow() -> void:
 	var half := Vector2(get_viewport_rect().size) / 2.0
 	if _bounds.has_area():
 		# Clamp ourselves (not just via limits) so the rounded position is the one shown.
-		desired.x = clampf(desired.x, _bounds.position.x + half.x, maxf(_bounds.position.x + half.x, _bounds.end.x - half.x))
-		desired.y = clampf(desired.y, _bounds.position.y + half.y, maxf(_bounds.position.y + half.y, _bounds.end.y - half.y))
+		# A room smaller than the screen stays centred.
+		var centre := Vector2(_bounds.get_center())
+		desired.x = centre.x if _bounds.size.x <= half.x * 2.0 else clampf(desired.x, _bounds.position.x + half.x, _bounds.end.x - half.x)
+		desired.y = centre.y if _bounds.size.y <= half.y * 2.0 else clampf(desired.y, _bounds.position.y + half.y, _bounds.end.y - half.y)
 	# Round the screen's top-left corner, not its centre: with an odd screen size
 	# (135 px tall) a whole-pixel centre would leave everything half a pixel off.
 	global_position = (desired - half).round() + half

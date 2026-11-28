@@ -34,6 +34,8 @@ assets/sprites/<character>/   Aseprite files and their sprite sheet exports
 scenes/main.tscn              The game's root: pixel screen + full-resolution overlay
 scenes/characters/            Characters (claire.tscn is the player)
 scenes/rooms/                 Rooms (test_room.tscn is a placeholder bedroom)
+assets/rooms/<room>/          Room art: background, furniture sprites, light layers
+tools/placeholder_art/        Scripts that generated the placeholder art (not needed to play)
 scripts/                      GDScript code
 ```
 
@@ -51,12 +53,24 @@ so new frames and timing changes show up the next time you run it.
 Tag names must follow `action_direction` in lowercase, for example:
 `idle_down`, `idle_up`, `idle_left`, `idle_right`, `walk_down`, `walk_up`, `walk_left`, `walk_right`.
 
+## How a room is put together
+
+`scenes/rooms/test_room.tscn` shows the pattern for every room:
+
+- **Background:** one picture with the walls, floor, window and anything flat, including shadows
+  that never move (under furniture, in corners).
+- **Furniture:** separate sprites, so Claire can walk behind them. Each has a **footprint**,
+  the floor area it blocks (shown in blue in the editor).
+- **Light:** an extra picture drawn on top of everything with **Add** blending, like the sunlight
+  patch. Anything that walks into it, including Claire, gets lit.
+- **Walls:** a list of rectangles on the room node that Claire can't walk into.
+
 ## Drawing for the angled view
 
 The game is seen from a three-quarter angle (roughly 60°, like OMORI or EarthBound), not straight down:
 
-- **Walls:** the back wall is drawn tall and face-on (about 72 px in the test room). Side walls are thin strips.
-- **Floors:** squashed vertically. Floor boards and tiles look shorter than they are wide.
+- **Walls:** the back wall is drawn tall and face-on (40 px in the test bedroom). The tops of the other walls are dark strips framing the room.
+- **Floors:** squashed vertically. Boards, tiles and rug patterns look shorter than they are wide.
 - **Furniture:** show the **front face** plus a **thin strip of the top**. A dresser is mostly front; a bed is mostly top.
 - **Origin at the front-bottom edge:** place each piece where its front edge meets the floor. Its collision
   covers only the floor it stands on, so Claire can walk behind it and be hidden by it.
