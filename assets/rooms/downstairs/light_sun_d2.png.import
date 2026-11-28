@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://c5euc3caqv7ak"
-path="res://.godot/imported/sunlight_d3.png-102a96a84d9dd444aeb02fdc49adbaa9.ctex"
+uid="uid://dljbou3buc8q8"
+path="res://.godot/imported/light_sun_d2.png-eb97de81a6336997b0ce4015f7898193.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/rooms/classroom/sunlight_d3.png"
-dest_files=["res://.godot/imported/sunlight_d3.png-102a96a84d9dd444aeb02fdc49adbaa9.ctex"]
+source_file="res://assets/rooms/downstairs/light_sun_d2.png"
+dest_files=["res://.godot/imported/light_sun_d2.png-eb97de81a6336997b0ce4015f7898193.ctex"]
 
 [params]
 

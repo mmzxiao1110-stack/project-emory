@@ -3,8 +3,8 @@
 Run after tools/pixel_lighter/light_rooms.js:  python tools/pixel_lighter/combine.py
 Each pass is cut off where that lamp's light can't reach (walls and furniture in the way, worked
 out by the room generator: reach_<lamp>_d<day>.png), then they're added together and banded into
-a few steps with ordered dithering. The result, assets/rooms/<room>/lamplight_d<day>.png, is laid
-over the room in the evening.
+a few steps with ordered dithering. The result, assets/rooms/<room>/light_lamps_d<day>.png, is a
+light map (light only, no art): the room's Lamplight node (a Godot 2D light) uses it in the evening.
 """
 import glob
 import os
@@ -31,7 +31,9 @@ def main():
                 i = re.search(r"pass_(\d+)_", os.path.basename(p)).group(1)
                 lit = np.array(Image.open(p).convert("RGB"), float)
                 reach = np.array(Image.open(os.path.join(d, f"reach_{i}_d{day}.png")).convert("L"), float) / 255.0
-                total += lit * reach[..., None]
+                # the light alone: the lit picture divided by the unlit one (no art left in it)
+                light = np.clip(lit / np.maximum(base, 24.0), 0, 1.6) * 255.0
+                total += light * reach[..., None]
             # band the brightness into steps, dithered between them
             lum = total.max(axis=2) / 255.0
             H, W = lum.shape
@@ -39,9 +41,9 @@ def main():
             q = np.clip(np.floor(lum * 5 + B4[yy % 4, xx % 4] - 0.5) / 5, 0, 1)
             scale = np.where(lum > 1e-4, q / np.maximum(lum, 1e-4), 0)
             out = np.zeros((H, W, 4))
-            out[..., :3] = np.clip(total * scale[..., None], 0, 255)
-            out[..., 3] = 255 * STRENGTH
-            dst = os.path.join(ROOT, "assets", "rooms", room, f"lamplight_d{day}.png")
+            out[..., :3] = np.clip(total * scale[..., None] * STRENGTH, 0, 255)
+            out[..., 3] = 255
+            dst = os.path.join(ROOT, "assets", "rooms", room, f"light_lamps_d{day}.png")
             Image.fromarray(out.astype(np.uint8), "RGBA").save(dst)
             print("wrote", os.path.relpath(dst, ROOT))
 

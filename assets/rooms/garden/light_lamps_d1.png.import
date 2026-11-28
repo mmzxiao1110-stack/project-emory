@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dbgq62a3ywfqi"
-path="res://.godot/imported/lamplight_d3.png-80c620f66f63af52f36cc63d9e79fc55.ctex"
+uid="uid://ll7fqvdvk2mj"
+path="res://.godot/imported/light_lamps_d1.png-e61718dfaa8c9f5e93095d6920cb2105.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/rooms/classroom/lamplight_d3.png"
-dest_files=["res://.godot/imported/lamplight_d3.png-80c620f66f63af52f36cc63d9e79fc55.ctex"]
+source_file="res://assets/rooms/garden/light_lamps_d1.png"
+dest_files=["res://.godot/imported/light_lamps_d1.png-e61718dfaa8c9f5e93095d6920cb2105.ctex"]
 
 [params]
 

@@ -73,16 +73,23 @@ Besides `idle_` and `walk_`, characters have `crouch_up`, `sit_up`, `crouch_down
 
 **Rooms.** Each angled room is drawn as one picture (`background_d1.png`; `_d2`, `_d3` when
 the room changes between days) with a depth map beside it, so walls and furniture hide people
-exactly where they stand in front of them (`shaders/occlusion.gdshader`). Two light pictures go
-over it: `sunlight_d*.png` (through the windows, daytime) and `lamplight_d*.png` (evening). All
-of these are in `assets/rooms/<room>/` and can be repainted in place (keep the size). The room
-is described in `tools/placeholder_art/rooms.py`; run it to rebuild, then relight the lamps:
+exactly where they stand in front of them (`shaders/occlusion.gdshader`). The pictures have **no
+lighting in them**, so you can redraw them freely (keep the size).
+
+**Lighting** is separate from the art: each room has two Godot 2D lights, `Sunlight` (daytime,
+through the windows) and `Lamplight` (evening), shaped by light maps (`light_sun_d1.png`,
+`light_lamps_d1.png`: light only, no art). They light everything drawn under them, people
+included, and the evening tint is the darkness between the lamps. To redo the lights after
+changing a room:
 
 ```
-python tools/placeholder_art/rooms.py
-node tools/pixel_lighter/light_rooms.js      # lights each lamp with Moonfell's Pixel Art Lighter
-python tools/pixel_lighter/combine.py        # adds them up into lamplight_d*.png
+python tools/placeholder_art/rooms.py         # rooms, depth maps, window light, lamp positions
+node tools/pixel_lighter/light_rooms.js       # lights each lamp with Moonfell's Pixel Art Lighter
+python tools/pixel_lighter/combine.py         # turns them into the light_lamps_d*.png light maps
 ```
+
+You can also paint a light map yourself (white = full light, black = none), or turn a light's
+`energy` up or down on its node in the room scene.
 
 The ground floor (`downstairs()` in `rooms.py`) is a whole house plan: walls are listed with
 `wall_x` / `wall_z` (with doorways), doors with `door_leaf`, lamps with `light`. Its docstring
