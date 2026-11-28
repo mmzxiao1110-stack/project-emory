@@ -35,7 +35,9 @@ scenes/main.tscn              The game's root: pixel screen + full-resolution ov
 scenes/characters/            Characters (claire.tscn is the player)
 scenes/rooms/                 Rooms (test_room_angled.tscn is the placeholder bedroom)
 assets/rooms/<room>/          Room art: background, furniture sprites, light layers
+assets/audio/                 music/, ambience/ and sfx/ sounds
 tools/placeholder_art/        Scripts that generated the placeholder art (not needed to play)
+tools/placeholder_audio/      Script that synthesised the placeholder sounds (not needed to play)
 scripts/                      GDScript code
 ```
 
@@ -75,6 +77,25 @@ straight, for rooms drawn straight on.
 
 The earlier straight-on version of the room is kept in `scenes/main_straight.tscn`. Open it and
 press **F6** (Run Current Scene) to compare.
+
+## Sound
+
+Each room has a sound setup scene; the bedroom's is `scenes/rooms/bedroom_audio.tscn`:
+
+- **Music:** `assets/audio/music/mus_bedroom.ogg`, looping.
+- **Loops:** sounds that play all the time, like the leaves outside.
+- **Occasional sounds:** birds, a car passing, a dog. Each picks a random file and waits a
+  random time between plays. Select the node and adjust the volumes and wait times in the Inspector.
+- **Footsteps:** set on Claire under **Footsteps**. A sound plays on the walk frames listed in
+  `footstep_frames`.
+
+Everything goes through three volume channels (buses): **Music**, **Ambience** and **SFX**, set in
+`default_bus_layout.tres`, ready for a volume menu later.
+
+The ambience and footstep sounds are synthesised placeholders made by
+`tools/placeholder_audio/make_ambience.py`. To use real recordings, replace a file with one of
+the same name, or drag new files into the lists in the Inspector. Music works best as `.ogg`
+(export it from FL Studio, or convert an MP3 to OGG); sound effects as `.wav`.
 
 ## Drawing for the angled view
 

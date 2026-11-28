@@ -2,6 +2,10 @@
 
 [ext_resource type="Script" path="res://scripts/player.gd" id="1_player"]
 [ext_resource type="Script" path="res://scripts/blob_shadow.gd" id="2_shadow"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/sfx_step_carpet_01.wav" id="3_step1"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/sfx_step_carpet_02.wav" id="4_step2"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/sfx_step_carpet_03.wav" id="5_step3"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/sfx_step_carpet_04.wav" id="6_step4"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_feet"]
 size = Vector2(8, 4)
@@ -9,6 +13,7 @@ size = Vector2(8, 4)
 [node name="Claire" type="CharacterBody2D"]
 motion_mode = 1
 script = ExtResource("1_player")
+footstep_sounds = Array[AudioStream]([ExtResource("3_step1"), ExtResource("4_step2"), ExtResource("5_step3"), ExtResource("6_step4")])
 
 [node name="Shadow" type="Node2D" parent="."]
 z_index = -1
