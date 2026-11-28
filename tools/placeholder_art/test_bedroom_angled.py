@@ -534,6 +534,7 @@ def write_scene(nodes, walls, offset, scr):
         '[ext_resource type="Texture2D" path="res://assets/rooms/test_bedroom_angled/background.png" id="2_bg"]',
         '[ext_resource type="Texture2D" path="res://assets/rooms/test_bedroom_angled/sunlight.png" id="3_sun"]',
         '[ext_resource type="Script" path="res://scripts/dust_motes.gd" id="4_dust"]',
+        '[ext_resource type="PackedScene" path="res://scenes/rooms/bedroom_audio.tscn" id="4_audio"]',
     ]
     for i, (name, *_rest) in enumerate(nodes):
         lines.append(f'[ext_resource type="Texture2D" path="res://assets/rooms/test_bedroom_angled/{name}.png" id="{5 + i}_{name}"]')
@@ -583,6 +584,8 @@ def write_scene(nodes, walls, offset, scr):
         "z_index = 21",
         'script = ExtResource("4_dust")',
         f"area = Rect2({scr((60, 0, 30))[0]:.0f}, {scr((60, 30, 0))[1]:.0f}, 50, 60)",
+        "",
+        '[node name="BedroomAudio" parent="." instance=ExtResource("4_audio")]',
         "",
     ]
     with open(SCENE, "w") as f:

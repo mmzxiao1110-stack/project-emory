@@ -1,0 +1,54 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/room_audio.gd" id="1_audio"]
+[ext_resource type="Script" path="res://scripts/ambient_sound.gd" id="2_amb"]
+[ext_resource type="AudioStream" path="res://assets/audio/music/mus_bedroom.ogg" id="3_music"]
+[ext_resource type="AudioStream" path="res://assets/audio/ambience/amb_leaves_loop.wav" id="4_leaves"]
+[ext_resource type="AudioStream" path="res://assets/audio/ambience/amb_bird_01.wav" id="5_amb_bird_01"]
+[ext_resource type="AudioStream" path="res://assets/audio/ambience/amb_bird_02.wav" id="6_amb_bird_02"]
+[ext_resource type="AudioStream" path="res://assets/audio/ambience/amb_bird_03.wav" id="7_amb_bird_03"]
+[ext_resource type="AudioStream" path="res://assets/audio/ambience/amb_bird_04.wav" id="8_amb_bird_04"]
+[ext_resource type="AudioStream" path="res://assets/audio/ambience/amb_bird_05.wav" id="9_amb_bird_05"]
+[ext_resource type="AudioStream" path="res://assets/audio/ambience/amb_bird_06.wav" id="10_amb_bird_06"]
+[ext_resource type="AudioStream" path="res://assets/audio/ambience/amb_car_pass_01.wav" id="11_amb_car_pass_01"]
+[ext_resource type="AudioStream" path="res://assets/audio/ambience/amb_car_pass_02.wav" id="12_amb_car_pass_02"]
+[ext_resource type="AudioStream" path="res://assets/audio/ambience/amb_dog_bark_01.wav" id="13_amb_dog_bark_01"]
+[ext_resource type="AudioStream" path="res://assets/audio/ambience/amb_dog_bark_02.wav" id="14_amb_dog_bark_02"]
+
+[sub_resource type="Resource" id="Resource_birds"]
+script = ExtResource("2_amb")
+name = "Birds"
+streams = Array[AudioStream]([ExtResource("5_amb_bird_01"), ExtResource("6_amb_bird_02"), ExtResource("7_amb_bird_03"), ExtResource("8_amb_bird_04"), ExtResource("9_amb_bird_05"), ExtResource("10_amb_bird_06")])
+min_interval = 2.0
+max_interval = 9.0
+first_delay = 1.0
+volume_db = -24.0
+pitch_variation = 0.08
+
+[sub_resource type="Resource" id="Resource_car"]
+script = ExtResource("2_amb")
+name = "Car"
+streams = Array[AudioStream]([ExtResource("11_amb_car_pass_01"), ExtResource("12_amb_car_pass_02")])
+min_interval = 25.0
+max_interval = 70.0
+first_delay = 12.0
+volume_db = -15.0
+pitch_variation = 0.05
+
+[sub_resource type="Resource" id="Resource_dog"]
+script = ExtResource("2_amb")
+name = "Dog"
+streams = Array[AudioStream]([ExtResource("13_amb_dog_bark_01"), ExtResource("14_amb_dog_bark_02")])
+min_interval = 35.0
+max_interval = 90.0
+first_delay = 20.0
+volume_db = -18.0
+pitch_variation = 0.06
+
+[node name="BedroomAudio" type="Node"]
+script = ExtResource("1_audio")
+music = ExtResource("3_music")
+music_volume_db = -5.0
+loops = Array[AudioStream]([ExtResource("4_leaves")])
+loops_volume_db = -27.0
+occasional = Array[ExtResource("2_amb")]([SubResource("Resource_birds"), SubResource("Resource_car"), SubResource("Resource_dog")])

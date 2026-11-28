@@ -8,6 +8,7 @@
 [ext_resource type="Texture2D" path="res://assets/rooms/test_bedroom/bed.png" id="6_bed"]
 [ext_resource type="Texture2D" path="res://assets/rooms/test_bedroom/sunlight.png" id="7_sun"]
 [ext_resource type="Script" path="res://scripts/dust_motes.gd" id="8_dust"]
+[ext_resource type="PackedScene" path="res://scenes/rooms/bedroom_audio.tscn" id="9_audio"]
 
 [sub_resource type="CanvasItemMaterial" id="CanvasItemMaterial_add"]
 blend_mode = 1
@@ -56,3 +57,5 @@ centered = false
 z_index = 21
 script = ExtResource("8_dust")
 area = Rect2(100, 44, 44, 62)
+
+[node name="BedroomAudio" parent="." instance=ExtResource("9_audio")]

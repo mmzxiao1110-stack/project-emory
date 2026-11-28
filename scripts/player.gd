@@ -27,11 +27,39 @@ extends CharacterBody2D
 ## Which way she faces: "down", "up", "left" or "right".
 @export_enum("down", "up", "left", "right") var facing := "down"
 
+@export_group("Footsteps")
+## One is picked at random for each step.
+@export var footstep_sounds: Array[AudioStream] = []
+@export_range(-60, 6, 0.5, "suffix:dB") var footstep_volume_db := -17.0
+## Frames of each walk animation where a foot touches the ground.
+@export var footstep_frames: Array[int] = [0, 4]
+@export_group("")
+
 @onready var sprite: AnimatedSprite2D = $Sprite
+
+var _footsteps: AudioStreamPlayer
+var _rng := RandomNumberGenerator.new()
 
 
 func _ready() -> void:
 	_load_sheet()
+	if Engine.is_editor_hint():
+		return
+	_rng.randomize()
+	_footsteps = AudioStreamPlayer.new()
+	_footsteps.bus = &"SFX"
+	_footsteps.volume_db = footstep_volume_db
+	add_child(_footsteps)
+	sprite.frame_changed.connect(_on_frame_changed)
+
+
+func _on_frame_changed() -> void:
+	if footstep_sounds.is_empty() or not String(sprite.animation).begins_with("walk_"):
+		return
+	if sprite.frame in footstep_frames:
+		_footsteps.stream = footstep_sounds[_rng.randi() % footstep_sounds.size()]
+		_footsteps.pitch_scale = _rng.randf_range(0.9, 1.1)
+		_footsteps.play()
 
 
 func _physics_process(_delta: float) -> void:
