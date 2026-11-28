@@ -1,0 +1,1128 @@
+{
+ "frames": [
+  {
+   "filename": "emory 0.aseprite",
+   "frame": {
+    "x": 0,
+    "y": 0,
+    "w": 17,
+    "h": 28
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 17,
+    "h": 28
+   },
+   "sourceSize": {
+    "w": 17,
+    "h": 28
+   },
+   "duration": 250
+  },
+  {
+   "filename": "emory 1.aseprite",
+   "frame": {
+    "x": 17,
+    "y": 0,
+    "w": 17,
+    "h": 28
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 17,
+    "h": 28
+   },
+   "sourceSize": {
+    "w": 17,
+    "h": 28
+   },
+   "duration": 250
+  },
+  {
+   "filename": "emory 2.aseprite",
+   "frame": {
+    "x": 34,
+    "y": 0,
+    "w": 17,
+    "h": 28
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 17,
+    "h": 28
+   },
+   "sourceSize": {
+    "w": 17,
+    "h": 28
+   },
+   "duration": 250
+  },
+  {
+   "filename": "emory 3.aseprite",
+   "frame": {
+    "x": 51,
+    "y": 0,
+    "w": 17,
+    "h": 28
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 17,
+    "h": 28
+   },
+   "sourceSize": {
+    "w": 17,
+    "h": 28
+   },
+   "duration": 250
+  },
+  {
+   "filename": "emory 4.aseprite",
+   "frame": {
+    "x": 68,
+    "y": 0,
+    "w": 17,
+    "h": 28
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 17,
+    "h": 28
+   },
+   "sourceSize": {
+    "w": 17,
+    "h": 28
+   },
+   "duration": 250
+  },
+  {
+   "filename": "emory 5.aseprite",
+   "frame": {
+    "x": 85,
+    "y": 0,
+    "w": 17,
+    "h": 28
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 17,
+    "h": 28
+   },
+   "sourceSize": {
+    "w": 17,
+    "h": 28
+   },
+   "duration": 250
+  },
+  {
+   "filename": "emory 6.aseprite",
+   "frame": {
+    "x": 102,
+    "y": 0,
+    "w": 17,
+    "h": 28
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 17,
+    "h": 28
+   },
+   "sourceSize": {
+    "w": 17,
+    "h": 28
+   },
+   "duration": 250
+  },
+  {
+   "filename": "emory 7.aseprite",
+   "frame": {
+    "x": 119,
+    "y": 0,
+    "w": 17,
+    "h": 28
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 17,
+    "h": 28
+   },
+   "sourceSize": {
+    "w": 17,
+    "h": 28
+   },
+   "duration": 250
+  },
+  {
+   "filename": "emory 8.aseprite",
+   "frame": {
+    "x": 136,
+    "y": 0,
+    "w": 17,
+    "h": 28
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 17,
+    "h": 28
+   },
+   "sourceSize": {
+    "w": 17,
+    "h": 28
+   },
+   "duration": 250
+  },
+  {
+   "filename": "emory 9.aseprite",
+   "frame": {
+    "x": 153,
+    "y": 0,
+    "w": 17,
+    "h": 28
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 17,
+    "h": 28
+   },
+   "sourceSize": {
+    "w": 17,
+    "h": 28
+   },
+   "duration": 250
+  },
+  {
+   "filename": "emory 10.aseprite",
+   "frame": {
+    "x": 170,
+    "y": 0,
+    "w": 17,
+    "h": 28
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 17,
+    "h": 28
+   },
+   "sourceSize": {
+    "w": 17,
+    "h": 28
+   },
+   "duration": 250
+  },
+  {
+   "filename": "emory 11.aseprite",
+   "frame": {
+    "x": 187,
+    "y": 0,
+    "w": 17,
+    "h": 28
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 17,
+    "h": 28
+   },
+   "sourceSize": {
+    "w": 17,
+    "h": 28
+   },
+   "duration": 250
+  },
+  {
+   "filename": "emory 12.aseprite",
+   "frame": {
+    "x": 204,
+    "y": 0,
+    "w": 17,
+    "h": 28
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 17,
+    "h": 28
+   },
+   "sourceSize": {
+    "w": 17,
+    "h": 28
+   },
+   "duration": 250
+  },
+  {
+   "filename": "emory 13.aseprite",
+   "frame": {
+    "x": 221,
+    "y": 0,
+    "w": 17,
+    "h": 28
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 17,
+    "h": 28
+   },
+   "sourceSize": {
+    "w": 17,
+    "h": 28
+   },
+   "duration": 250
+  },
+  {
+   "filename": "emory 14.aseprite",
+   "frame": {
+    "x": 238,
+    "y": 0,
+    "w": 17,
+    "h": 28
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 17,
+    "h": 28
+   },
+   "sourceSize": {
+    "w": 17,
+    "h": 28
+   },
+   "duration": 250
+  },
+  {
+   "filename": "emory 15.aseprite",
+   "frame": {
+    "x": 255,
+    "y": 0,
+    "w": 17,
+    "h": 28
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 17,
+    "h": 28
+   },
+   "sourceSize": {
+    "w": 17,
+    "h": 28
+   },
+   "duration": 250
+  },
+  {
+   "filename": "emory 16.aseprite",
+   "frame": {
+    "x": 272,
+    "y": 0,
+    "w": 17,
+    "h": 28
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 17,
+    "h": 28
+   },
+   "sourceSize": {
+    "w": 17,
+    "h": 28
+   },
+   "duration": 75
+  },
+  {
+   "filename": "emory 17.aseprite",
+   "frame": {
+    "x": 289,
+    "y": 0,
+    "w": 17,
+    "h": 28
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 17,
+    "h": 28
+   },
+   "sourceSize": {
+    "w": 17,
+    "h": 28
+   },
+   "duration": 75
+  },
+  {
+   "filename": "emory 18.aseprite",
+   "frame": {
+    "x": 306,
+    "y": 0,
+    "w": 17,
+    "h": 28
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 17,
+    "h": 28
+   },
+   "sourceSize": {
+    "w": 17,
+    "h": 28
+   },
+   "duration": 75
+  },
+  {
+   "filename": "emory 19.aseprite",
+   "frame": {
+    "x": 323,
+    "y": 0,
+    "w": 17,
+    "h": 28
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 17,
+    "h": 28
+   },
+   "sourceSize": {
+    "w": 17,
+    "h": 28
+   },
+   "duration": 75
+  },
+  {
+   "filename": "emory 20.aseprite",
+   "frame": {
+    "x": 340,
+    "y": 0,
+    "w": 17,
+    "h": 28
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 17,
+    "h": 28
+   },
+   "sourceSize": {
+    "w": 17,
+    "h": 28
+   },
+   "duration": 75
+  },
+  {
+   "filename": "emory 21.aseprite",
+   "frame": {
+    "x": 357,
+    "y": 0,
+    "w": 17,
+    "h": 28
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 17,
+    "h": 28
+   },
+   "sourceSize": {
+    "w": 17,
+    "h": 28
+   },
+   "duration": 75
+  },
+  {
+   "filename": "emory 22.aseprite",
+   "frame": {
+    "x": 374,
+    "y": 0,
+    "w": 17,
+    "h": 28
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 17,
+    "h": 28
+   },
+   "sourceSize": {
+    "w": 17,
+    "h": 28
+   },
+   "duration": 75
+  },
+  {
+   "filename": "emory 23.aseprite",
+   "frame": {
+    "x": 391,
+    "y": 0,
+    "w": 17,
+    "h": 28
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 17,
+    "h": 28
+   },
+   "sourceSize": {
+    "w": 17,
+    "h": 28
+   },
+   "duration": 75
+  },
+  {
+   "filename": "emory 24.aseprite",
+   "frame": {
+    "x": 408,
+    "y": 0,
+    "w": 17,
+    "h": 28
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 17,
+    "h": 28
+   },
+   "sourceSize": {
+    "w": 17,
+    "h": 28
+   },
+   "duration": 75
+  },
+  {
+   "filename": "emory 25.aseprite",
+   "frame": {
+    "x": 425,
+    "y": 0,
+    "w": 17,
+    "h": 28
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 17,
+    "h": 28
+   },
+   "sourceSize": {
+    "w": 17,
+    "h": 28
+   },
+   "duration": 75
+  },
+  {
+   "filename": "emory 26.aseprite",
+   "frame": {
+    "x": 442,
+    "y": 0,
+    "w": 17,
+    "h": 28
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 17,
+    "h": 28
+   },
+   "sourceSize": {
+    "w": 17,
+    "h": 28
+   },
+   "duration": 75
+  },
+  {
+   "filename": "emory 27.aseprite",
+   "frame": {
+    "x": 459,
+    "y": 0,
+    "w": 17,
+    "h": 28
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 17,
+    "h": 28
+   },
+   "sourceSize": {
+    "w": 17,
+    "h": 28
+   },
+   "duration": 75
+  },
+  {
+   "filename": "emory 28.aseprite",
+   "frame": {
+    "x": 476,
+    "y": 0,
+    "w": 17,
+    "h": 28
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 17,
+    "h": 28
+   },
+   "sourceSize": {
+    "w": 17,
+    "h": 28
+   },
+   "duration": 75
+  },
+  {
+   "filename": "emory 29.aseprite",
+   "frame": {
+    "x": 493,
+    "y": 0,
+    "w": 17,
+    "h": 28
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 17,
+    "h": 28
+   },
+   "sourceSize": {
+    "w": 17,
+    "h": 28
+   },
+   "duration": 75
+  },
+  {
+   "filename": "emory 30.aseprite",
+   "frame": {
+    "x": 510,
+    "y": 0,
+    "w": 17,
+    "h": 28
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 17,
+    "h": 28
+   },
+   "sourceSize": {
+    "w": 17,
+    "h": 28
+   },
+   "duration": 75
+  },
+  {
+   "filename": "emory 31.aseprite",
+   "frame": {
+    "x": 527,
+    "y": 0,
+    "w": 17,
+    "h": 28
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 17,
+    "h": 28
+   },
+   "sourceSize": {
+    "w": 17,
+    "h": 28
+   },
+   "duration": 75
+  },
+  {
+   "filename": "emory 32.aseprite",
+   "frame": {
+    "x": 544,
+    "y": 0,
+    "w": 17,
+    "h": 28
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 17,
+    "h": 28
+   },
+   "sourceSize": {
+    "w": 17,
+    "h": 28
+   },
+   "duration": 75
+  },
+  {
+   "filename": "emory 33.aseprite",
+   "frame": {
+    "x": 561,
+    "y": 0,
+    "w": 17,
+    "h": 28
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 17,
+    "h": 28
+   },
+   "sourceSize": {
+    "w": 17,
+    "h": 28
+   },
+   "duration": 75
+  },
+  {
+   "filename": "emory 34.aseprite",
+   "frame": {
+    "x": 578,
+    "y": 0,
+    "w": 17,
+    "h": 28
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 17,
+    "h": 28
+   },
+   "sourceSize": {
+    "w": 17,
+    "h": 28
+   },
+   "duration": 75
+  },
+  {
+   "filename": "emory 35.aseprite",
+   "frame": {
+    "x": 595,
+    "y": 0,
+    "w": 17,
+    "h": 28
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 17,
+    "h": 28
+   },
+   "sourceSize": {
+    "w": 17,
+    "h": 28
+   },
+   "duration": 75
+  },
+  {
+   "filename": "emory 36.aseprite",
+   "frame": {
+    "x": 612,
+    "y": 0,
+    "w": 17,
+    "h": 28
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 17,
+    "h": 28
+   },
+   "sourceSize": {
+    "w": 17,
+    "h": 28
+   },
+   "duration": 75
+  },
+  {
+   "filename": "emory 37.aseprite",
+   "frame": {
+    "x": 629,
+    "y": 0,
+    "w": 17,
+    "h": 28
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 17,
+    "h": 28
+   },
+   "sourceSize": {
+    "w": 17,
+    "h": 28
+   },
+   "duration": 75
+  },
+  {
+   "filename": "emory 38.aseprite",
+   "frame": {
+    "x": 646,
+    "y": 0,
+    "w": 17,
+    "h": 28
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 17,
+    "h": 28
+   },
+   "sourceSize": {
+    "w": 17,
+    "h": 28
+   },
+   "duration": 75
+  },
+  {
+   "filename": "emory 39.aseprite",
+   "frame": {
+    "x": 663,
+    "y": 0,
+    "w": 17,
+    "h": 28
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 17,
+    "h": 28
+   },
+   "sourceSize": {
+    "w": 17,
+    "h": 28
+   },
+   "duration": 75
+  },
+  {
+   "filename": "emory 40.aseprite",
+   "frame": {
+    "x": 680,
+    "y": 0,
+    "w": 17,
+    "h": 28
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 17,
+    "h": 28
+   },
+   "sourceSize": {
+    "w": 17,
+    "h": 28
+   },
+   "duration": 75
+  },
+  {
+   "filename": "emory 41.aseprite",
+   "frame": {
+    "x": 697,
+    "y": 0,
+    "w": 17,
+    "h": 28
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 17,
+    "h": 28
+   },
+   "sourceSize": {
+    "w": 17,
+    "h": 28
+   },
+   "duration": 75
+  },
+  {
+   "filename": "emory 42.aseprite",
+   "frame": {
+    "x": 714,
+    "y": 0,
+    "w": 17,
+    "h": 28
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 17,
+    "h": 28
+   },
+   "sourceSize": {
+    "w": 17,
+    "h": 28
+   },
+   "duration": 75
+  },
+  {
+   "filename": "emory 43.aseprite",
+   "frame": {
+    "x": 731,
+    "y": 0,
+    "w": 17,
+    "h": 28
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 17,
+    "h": 28
+   },
+   "sourceSize": {
+    "w": 17,
+    "h": 28
+   },
+   "duration": 75
+  },
+  {
+   "filename": "emory 44.aseprite",
+   "frame": {
+    "x": 748,
+    "y": 0,
+    "w": 17,
+    "h": 28
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 17,
+    "h": 28
+   },
+   "sourceSize": {
+    "w": 17,
+    "h": 28
+   },
+   "duration": 75
+  },
+  {
+   "filename": "emory 45.aseprite",
+   "frame": {
+    "x": 765,
+    "y": 0,
+    "w": 17,
+    "h": 28
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 17,
+    "h": 28
+   },
+   "sourceSize": {
+    "w": 17,
+    "h": 28
+   },
+   "duration": 75
+  },
+  {
+   "filename": "emory 46.aseprite",
+   "frame": {
+    "x": 782,
+    "y": 0,
+    "w": 17,
+    "h": 28
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 17,
+    "h": 28
+   },
+   "sourceSize": {
+    "w": 17,
+    "h": 28
+   },
+   "duration": 75
+  },
+  {
+   "filename": "emory 47.aseprite",
+   "frame": {
+    "x": 799,
+    "y": 0,
+    "w": 17,
+    "h": 28
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 17,
+    "h": 28
+   },
+   "sourceSize": {
+    "w": 17,
+    "h": 28
+   },
+   "duration": 75
+  }
+ ],
+ "meta": {
+  "app": "tools/placeholder_art/characters.py",
+  "image": "spr_emory.png",
+  "format": "RGBA8888",
+  "size": {
+   "w": 816,
+   "h": 28
+  },
+  "scale": "1",
+  "frameTags": [
+   {
+    "name": "idle_down",
+    "from": 0,
+    "to": 3,
+    "direction": "forward",
+    "color": "#000000ff"
+   },
+   {
+    "name": "idle_up",
+    "from": 4,
+    "to": 7,
+    "direction": "forward",
+    "color": "#000000ff"
+   },
+   {
+    "name": "idle_left",
+    "from": 8,
+    "to": 11,
+    "direction": "forward",
+    "color": "#000000ff"
+   },
+   {
+    "name": "idle_right",
+    "from": 12,
+    "to": 15,
+    "direction": "forward",
+    "color": "#000000ff"
+   },
+   {
+    "name": "walk_down",
+    "from": 16,
+    "to": 23,
+    "direction": "forward",
+    "color": "#000000ff"
+   },
+   {
+    "name": "walk_up",
+    "from": 24,
+    "to": 31,
+    "direction": "forward",
+    "color": "#000000ff"
+   },
+   {
+    "name": "walk_left",
+    "from": 32,
+    "to": 39,
+    "direction": "forward",
+    "color": "#000000ff"
+   },
+   {
+    "name": "walk_right",
+    "from": 40,
+    "to": 47,
+    "direction": "forward",
+    "color": "#000000ff"
+   }
+  ]
+ }
+}

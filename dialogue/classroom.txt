@@ -1,0 +1,196 @@
+# Classroom. PLACEHOLDER LINES - replace with your own script.
+# "???" is Emory. Only Emory is allowed to be unsettling.
+
+== teacher_intro ==
+TEACHER: Good morning, children. Take your seats, please.
+TEACHER: Your desk is the one in the middle, dear. Second row.
+
+== teacher_intro.d2 ==
+TEACHER: Good morning! I hope everybody remembered. It's show-and-tell!
+
+== teacher_intro.d3 ==
+TEACHER: Good morning, everyone. Smocks on. Today we are painting.
+
+== door_before_class ==
+Class is about to start.
+
+# ---------------------------------------------------------------- the lessons
+== desk_lesson ==
+[do sit]
+TEACHER: Arithmetic worksheets today.
+TEACHER: Write your name at the top, please. Neatly.
+[do worksheet]
+TEACHER: Thank you, {name}. Now, number one.
+3 + 4...
+[choice]
+> 7 -> q1_right
+> 8 -> q1_wrong
+
+== q1_right ==
+[sfx pencil]
+[goto q2]
+
+== q1_wrong ==
+[sfx eraser]
+No... 7.
+[goto q2]
+
+== q2 ==
+8 - 2...
+[choice]
+> 5 -> q2_wrong
+> 6 -> q2_done
+
+== q2_wrong ==
+[sfx eraser]
+No, 6. Six.
+[goto q3]
+
+== q2_done ==
+[goto q3]
+
+== q3 ==
+5 + 5...
+[choice]
+> 10 -> q3_done
+> 55 -> q3_done
+
+== q3_done ==
+[sfx pencil]
+TEACHER: Pencils down, children.
+[do bell]
+TEACHER: That's the bell. Straight home, everybody.
+[do go_home]
+
+== desk_lesson.d2 ==
+[do sit]
+TEACHER: Who would like to go first?
+TEACHER: {name}? Come up to the front, dear.
+[do stand_front]
+[if chose_showtell == shell] This is my seashell. You can hear the sea in it.
+[if chose_showtell == shell] TOMMY: Can I listen? Can I?
+[if chose_showtell == music_box] This is my mom's music box.
+[if chose_showtell == music_box] [sfx music_box]
+[if chose_showtell == music_box] SUSAN: Ooh. It's so pretty.
+[if chose_showtell == piano_book] This is my piano book. I'm learning a song from it.
+[if chose_showtell == piano_book] ROBERT: Can you play the whole thing?
+TEACHER: Thank you, {name}. Wonderful.
+[do back_to_seat]
+TEACHER: Who's next? Robert?
+[wait 1.0]
+[do bell]
+ANNA: Walk home with me? Let's play at your house!
+[do go_home]
+
+== desk_lesson.d3 ==
+[do sit]
+TEACHER: Paint something you love. Anything at all.
+What should I paint?
+[choice]
+> Our garden -> paint_garden
+> Mom at the piano -> paint_mom
+> Our house -> paint_house
+
+== paint_garden ==
+[set chose_painting = garden]
+[do paint]
+[show res://assets/ui/painting_garden.png]
+The garden, with Mom's flowers.
+[hide]
+[goto after_paint]
+
+== paint_mom ==
+[set chose_painting = mom]
+[do paint]
+[show res://assets/ui/painting_mom.png]
+Mom, playing the piano.
+[hide]
+[goto after_paint]
+
+== paint_house ==
+[set chose_painting = house]
+[do paint]
+[show res://assets/ui/painting_house.png]
+Our house. I made the door brown.
+[hide]
+[goto after_paint]
+
+== after_paint ==
+TEACHER: Lovely, dear. Take it home and show your mother.
+[do bell]
+TEACHER: Careful with wet paint, everyone!
+[do go_home]
+
+== claire_desk ==
+My desk. Somebody carved a little star into it.
+
+# ---------------------------------------------------------------- people
+== teacher ==
+TEACHER: Sit down, dear. We're about to begin.
+
+== teacher.d2 ==
+TEACHER: Did you bring something lovely today?
+
+== teacher.d3 ==
+TEACHER: Smocks are on the hooks, dear.
+
+== anna ==
+ANNA: Hi! My mom packed me a pickle sandwich again.
+
+== anna.d2 ==
+ANNA: I can't wait to see what you brought!
+
+== anna.d3 ==
+ANNA: I'm going to paint a horse. A purple one.
+
+== kid ==
+They're busy with their work.
+
+== kid.d2 ==
+They're holding something behind their back for show-and-tell.
+
+== kid.d3 ==
+They have paint on their nose.
+
+== emory ==
+There's a man sitting at the little desk at the back.
+His knees don't fit under it.
+Nobody else is looking at him.
+
+== emory.d2 ==
+The man at the back is still here.
+He's looking at me.
+???: ...
+
+== emory.d3 ==
+He's sitting at the desk next to mine now.
+???: ...{name}.
+???: That isn't your name.
+
+# ---------------------------------------------------------------- the room
+== chalkboard ==
+Today's date, and our spelling words.
+
+== chalkboard.d3 ==
+The words on the board don't make any sense.
+
+== window ==
+The playground. The swings are empty.
+
+== bookshelf ==
+Picture books. My favorite is the one about the lighthouse.
+
+== cubbies ==
+Our cubbies. Mine has a star sticker.
+
+== flag ==
+We say the pledge every morning.
+
+== clock ==
+It's almost time for the bell.
+
+== clock.d3 ==
+The clock doesn't have any hands.
+
+== teacher_desk ==
+The teacher's desk. There's a red apple on it.

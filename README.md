@@ -7,103 +7,136 @@ A 2D pixel-art psychological horror game made in **Godot 4.7**.
 1. Clone this repo into a folder **outside OneDrive** (for example `C:\Users\<you>\Games\project-emory`).
    OneDrive syncing and Git in the same folder can corrupt the repository.
 2. Open Godot, click **Import**, and select the `project.godot` file in the cloned folder.
-3. Press **F5** (or the ▶ button) to run.
+3. Press **F5** (or the ▶ button) to play Chapter 1 from the start.
 
 ## Controls
 
 | Action | Keys |
 | --- | --- |
 | Walk | Arrow keys or WASD |
+| Interact / next line / pick a choice | Z, Enter or Space |
+| Move between choices | Up / Down |
 | Fullscreen | F11 |
+
+A small **!** appears over Claire's head when she can interact with something.
+
+## Chapter 1
+
+Three days, following the E1 outline: waking up, getting dressed, breakfast with Mom, the walk to
+school, the worksheet (where the player writes a name), show-and-tell, painting, TV, tag with Anna,
+dinner, Mom at the piano, and falling asleep. Everything in it is **placeholder art, sound and
+writing**, made to be replaced piece by piece.
+
+A spoiler list of what changes between the days is in `docs/chapter1_changes_SPOILERS.md`.
+
+## Folders
+
+```
+scenes/main.tscn              The game's root: pixel screen, text box, worksheet, fades
+scenes/rooms/                 bedroom, downstairs, street, classroom, garden
+scenes/characters/claire.tscn The player
+scripts/autoload/             Always-running systems: GameState, Audio, Dialogue, Scenes
+scripts/rooms/                The story in each room (what happens, when)
+scripts/ui/                   Text box, worksheet, captions, the "!" prompt
+dialogue/                     Every line of text, one file per room (plain text)
+data/street_layouts.json      What stands where on each day's walk to school
+assets/sprites/<character>/   Character sprite sheets (PNG + JSON)
+assets/rooms/<room>/          Room art: background, furniture, sunlight
+assets/street/                Every piece of the street, one PNG each
+assets/ui/                    Pictures shown on screen (Claire's paintings)
+assets/audio/                 music/, ambience/, sfx/
+tools/                        Scripts that made the placeholder art and sound (not needed to play)
+tests/chapter1_autoplay.gd    Plays the whole chapter by itself, as a test
+```
+
+## Swapping in your own art
+
+**Characters.** Every character uses the same format as Claire: an Aseprite **Export Sprite Sheet**
+(Output File `spr_<name>.png`, JSON Data `spr_<name>.json`, Format **Array**, Meta **Tags** checked),
+with tags `idle_down/up/left/right` and `walk_down/up/left/right`. Export over the files in
+`assets/sprites/<name>/` and the game picks them up next run. Special poses use their own tags:
+`spr_claire_sleeping` (`sleep`) and `spr_marie_piano` (`play`).
+
+| Character | Files |
+| --- | --- |
+| Claire in pyjamas / school dress | `claire/spr_claire_child`, `claire/spr_claire_dress` |
+| Mom (Marie) | `marie/spr_marie` |
+| Anna | `anna/spr_anna` |
+| Teacher, neighbour | `teacher/spr_teacher`, `neighbor/spr_neighbor` |
+| Classmates | `kids/spr_kid_<name>` |
+| Emory | `emory/spr_emory` |
+
+Children are 17 × 20 per frame, adults 17 × 28. The feet are at the bottom of the frame.
+
+**Rooms.** Each room is a `background.png`, one PNG per piece of furniture and a `sunlight.png`
+in `assets/rooms/<room>/`. Replacing a PNG with one the same size swaps it in place. For a new
+layout, the room is described in `tools/placeholder_art/rooms.py` (run it to rebuild the room's
+art and scene); the story code in `scripts/rooms/` doesn't need to change.
+
+**Street.** Every piece (houses, signs, benches, cars, trees, clouds, birds...) is its own PNG in
+`assets/street/`. Replace any of them with the same file name. To move things, edit
+`data/street_layouts.json`.
+
+## Swapping in your own sounds
+
+Sounds are found **by file name**, so replacing a file is all it takes:
+
+- **Music:** `assets/audio/music/mus_bedroom.ogg` (the chapter's soundtrack) and
+  `mus_marie_piano.ogg` (Mom's piano). OGG loops best; export it from FL Studio.
+- **Sound effects:** `assets/audio/sfx/sfx_<name>.wav`. Several versions of one sound are
+  `sfx_<name>_01.wav`, `_02`... and one is picked at random each time. Footsteps are
+  `sfx_step_carpet`, `_wood`, `_tile`, `_concrete`, `_grass` and `_stairs`.
+- **Background sounds:** `assets/audio/ambience/`. Which ones play where is in
+  `scripts/autoload/audio.gd` (`AMBIENCE`).
+
+Volume channels (buses) are **Music**, **Ambience** and **SFX** (`default_bus_layout.tres`).
+
+## Writing dialogue
+
+All text is in `dialogue/<room>.txt`. The format:
+
+```
+== bed ==                    a section: interacting with "bed" plays it
+== bed.d2 ==                 used instead on day 2
+== bed.evening ==            used instead in the evening (morning, school, afternoon, evening, night)
+It's my bed.                 a line with no speaker (Claire's thoughts)
+MOM: Time for bed.           a line with a speaker
+[if not d_dressed] ...       only if a condition is true
+[set saw_photo]              remember something ([set d_name] for today only)
+[choice]                     options, one per line:
+> Yes -> another_section
+> No
+[sfx door_open]   [do sleep]   [show res://assets/ui/painting_mom.png]   [hide]   [wait 1]   [goto x]   [end]
+```
+
+`{name}` is the name the player wrote on the worksheet. `[do ...]` runs an action in the room's
+script (cutscenes, changing scenes). The full list is at the top of `scripts/autoload/dialogue.gd`.
+
+## Testing
+
+- **Start anywhere:** run Godot with `-- --start=room:spawn:day:phase`, e.g.
+  `--start=downstairs:stairs:2:morning` (in the editor: Project → Project Settings → Run →
+  Main Run Args).
+- **Play the whole chapter automatically:** `-- --autoplay` plays all three days by itself and
+  prints every line; add `--shots=<folder>` to save screenshots along the way.
 
 ## How the screen works
 
 The game world is drawn at **240 × 135** and scaled up by a whole number so every pixel stays a
 sharp square: 6× in the default 1440 × 810 window, 8× in fullscreen on a 1920 × 1080 monitor.
-If the window doesn't divide evenly, the rest is black bars.
-
-Rooms can be bigger than the screen. The camera follows Claire and stops at the room's edges.
-
-Anything placed in the **Overlay** layer of `scenes/main.tscn` is drawn at the screen's full
-resolution, on top of the pixel game. That's reserved for the 3D jumpscares and large illustrations.
-
-## Folders
-
-```
-assets/sprites/<character>/   Aseprite files and their sprite sheet exports
-scenes/main.tscn              The game's root: pixel screen + full-resolution overlay
-scenes/characters/            Characters (claire.tscn is the player)
-scenes/rooms/                 Rooms (test_room_angled.tscn is the placeholder bedroom)
-assets/rooms/<room>/          Room art: background, furniture sprites, light layers
-assets/audio/                 music/, ambience/ and sfx/ sounds
-tools/placeholder_art/        Scripts that generated the placeholder art (not needed to play)
-tools/placeholder_audio/      Script that synthesised the placeholder sounds (not needed to play)
-scripts/                      GDScript code
-```
-
-## Updating a character's sprites
-
-Edit the `.aseprite` file, then in Aseprite use **File → Export Sprite Sheet**:
-
-- **Output File:** `spr_<name>.png` (with the `.png`)
-- **JSON Data:** checked, `spr_<name>.json` (with the `.json`)
-- **Format:** Array, **Meta:** Tags checked
-
-Save both next to the `.aseprite` file. The game reads the tags and frame timings from the JSON,
-so new frames and timing changes show up the next time you run it.
-
-Tag names must follow `action_direction` in lowercase, for example:
-`idle_down`, `idle_up`, `idle_left`, `idle_right`, `walk_down`, `walk_up`, `walk_left`, `walk_right`.
-
-## How a room is put together
-
-`scenes/rooms/test_room_angled.tscn` shows the pattern for every room:
-
-- **Background:** one picture with the walls, floor, window and anything flat, including shadows
-  that never move (under furniture, in corners).
-- **Furniture:** separate sprites, so Claire can walk behind them. Each one's position is the
-  front corner of the floor it stands on, and its **Footprint** collision shape covers that floor.
-- **Light:** an extra picture drawn on top of everything with **Add** blending, like the sunlight
-  patch. Anything that walks into it, including Claire, gets lit.
-- **Walls:** collision shapes under the **Walls** node, slanted to match the room's angle, with a
-  gap at the doorway.
-
-## The room angle
-
-The bedroom is turned about 20°, so the walls run diagonally and walking follows the room's
-floor: up heads toward the back wall at an angle. The angle comes from two settings on Claire,
-under **Room angle**: `room_yaw_degrees` (20) and `depth_scale` (0.643). At 0 and 1 she walks
-straight, for rooms drawn straight on.
-
-The earlier straight-on version of the room is kept in `scenes/main_straight.tscn`. Open it and
-press **F6** (Run Current Scene) to compare.
-
-## Sound
-
-Each room has a sound setup scene; the bedroom's is `scenes/rooms/bedroom_audio.tscn`:
-
-- **Music:** `assets/audio/music/mus_bedroom.ogg`, looping.
-- **Loops:** sounds that play all the time, like the leaves outside.
-- **Occasional sounds:** birds, a car passing, a dog. Each picks a random file and waits a
-  random time between plays. Select the node and adjust the volumes and wait times in the Inspector.
-- **Footsteps:** set on Claire under **Footsteps**. A sound plays on the walk frames listed in
-  `footstep_frames`.
-
-Everything goes through three volume channels (buses): **Music**, **Ambience** and **SFX**, set in
-`default_bus_layout.tres`, ready for a volume menu later.
-
-The ambience and footstep sounds are synthesised placeholders made by
-`tools/placeholder_audio/make_ambience.py`. To use real recordings, replace a file with one of
-the same name, or drag new files into the lists in the Inspector. Music works best as `.ogg`
-(export it from FL Studio, or convert an MP3 to OGG); sound effects as `.wav`.
+Anything placed in the **Overlay** layer of `scenes/main.tscn` is drawn at full screen resolution
+on top (reserved for the 3D jumpscares). Each time of day tints the world (`Scenes.PHASE_TINT`).
 
 ## Drawing for the angled view
 
-The game is seen from a three-quarter angle (roughly 60°, like OMORI or EarthBound), not straight down:
+Rooms are seen from a three-quarter angle (about 60°, like OMORI or EarthBound), turned 20°:
 
-- **Walls:** the back wall is drawn tall and face-on (40 px in the test bedroom). The tops of the other walls are dark strips framing the room.
+- **Walls:** the back wall is drawn face-on; walls between rooms are cut down low so you can see in.
 - **Floors:** squashed vertically. Boards, tiles and rug patterns look shorter than they are wide.
-- **Furniture:** show the **front face** plus a **thin strip of the top**. A dresser is mostly front; a bed is mostly top.
-- **Origin at the front-bottom edge:** place each piece where its front edge meets the floor. Its collision
-  covers only the floor it stands on, so Claire can walk behind it and be hidden by it.
-- **Characters:** origin at the feet, which is how the game decides who is drawn in front.
+- **Furniture:** show the **front face** plus a **strip of the top**.
+- **Origin at the front-bottom corner:** each piece blocks only the floor it stands on, so Claire
+  can walk behind it and be hidden by it. Characters' origin is at their feet.
+
+## Fonts and credits
+
+Text uses **Tiny5** by Stefan Schmidt, under the SIL Open Font License (`assets/fonts/tiny5_OFL.txt`).

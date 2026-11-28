@@ -1,0 +1,118 @@
+# Bedroom. PLACEHOLDER LINES - replace with your own script.
+# Sections: name, name.d2 (day 2 only), name.evening (evenings), name.d3.evening ...
+# Lines with no speaker are Claire's thoughts. {name} = the name the player typed.
+
+== wake ==
+MOM: Sweetheart! Time to get up!
+
+== wake.d2 ==
+MOM: Sweetheart! Up you get! It's show-and-tell today!
+
+== wake.d3 ==
+MOM: Rise and shine, sweetheart.
+
+== wake_up ==
+It's a school day.
+
+== wake_up.d2 ==
+Show-and-tell. I need to bring something.
+
+== wake_up.d3 ==
+The sun is very bright this morning.
+
+== closet_dress ==
+My school dress is in here.
+[choice]
+> Get dressed -> dress
+> Not yet
+
+== dress ==
+[do get_dressed]
+All ready.
+
+== closet ==
+My clothes.
+
+== closet.evening ==
+My nightgown was on the hook. I'm already wearing it.
+
+== door_pyjamas ==
+I can't go downstairs in my pajamas!
+
+== door_painting ==
+I want to hang up my painting first.
+
+== door_bedtime ==
+It's bedtime. Mom said no more coming downstairs.
+
+== bed ==
+My bed. I made it. Sort of.
+
+== bed.d2 ==
+My bed. I made it. Mom will fix the corners.
+
+== bed_evening ==
+Time to sleep?
+[choice]
+> Go to sleep -> sleep
+> Not yet
+
+== bed_evening.d3 ==
+[if not painting_hung] I want to hang up my painting first.
+[if not painting_hung] [end]
+Time to sleep?
+I can hear Mom playing downstairs.
+[choice]
+> Go to sleep -> sleep
+> Not yet
+
+== sleep ==
+[do sleep]
+
+== cabinet ==
+My lamp, and a picture of Mom and Daddy.
+
+== cabinet.d2 ==
+My lamp, and a picture of Mom and Daddy. Daddy is smiling.
+
+== cabinet.d3 ==
+My lamp, and a picture of Mom and a man.
+
+== monet ==
+Mom says a man named Monet painted this. Flowers floating on water.
+
+== monet.d2 ==
+Mom says a man named Monet painted this. If I squint, the flowers move.
+
+== monet.d3 ==
+Flowers floating on water. I think there used to be more flowers.
+
+== window ==
+It's sunny. A bird is sitting on the fence.
+
+== window.d2 ==
+It's sunny. Two birds are sitting on the fence.
+
+== window.evening ==
+The sky is turning orange.
+
+== window.night ==
+It's dark out.
+
+== wall_spot ==
+A bare spot on the wall.
+
+== wall_spot.d3.evening ==
+[if painting_hung] My painting. I can see it from my bed.
+[if painting_hung] [end]
+A bare spot on the wall.
+
+== hang_painting ==
+This is a good spot for my painting.
+[choice]
+> Hang it up -> hang
+> Not yet
+
+== hang ==
+[do hang_painting]
+There! Now I can see it from my bed.

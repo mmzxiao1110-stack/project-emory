@@ -1,0 +1,268 @@
+# Downstairs. PLACEHOLDER LINES - replace with your own script.
+
+# ---------------------------------------------------------------- Mom
+== marie_breakfast ==
+MOM: Good morning, sweetheart. Breakfast is on the table.
+MOM: Sit down before it gets cold.
+[do breakfast]
+
+== marie_breakfast.d2 ==
+MOM: There's my girl. Did you pick something for show-and-tell?
+[if not d2_showtell] MOM: Have a look around after breakfast. Something special.
+[do breakfast]
+
+== marie_breakfast.d3 ==
+MOM: Good morning, sweetheart. You slept so soundly.
+[do breakfast]
+
+== marie ==
+MOM: Hurry along now, you don't want to be late.
+
+== marie.afternoon ==
+MOM: How was school, sweetheart?
+MOM: You can watch one show before dinner.
+
+== marie.evening ==
+MOM: Bedtime soon. Go on up, I'll be there to tuck you in.
+
+== marie.d3.afternoon ==
+Mom is playing. Her eyes are closed.
+[choice]
+> Sit and listen -> listen
+> Leave her be
+
+== marie.d3.evening ==
+Mom is playing again. She plays this one every night.
+
+== listen ==
+[do listen_piano]
+
+== piano_listen ==
+[goto marie.d3.afternoon]
+
+== piano_listening ==
+MOM: I learned this one when I was about your age.
+MOM: My mother used to play it for me when I couldn't sleep.
+...
+
+# ---------------------------------------------------------------- meals
+== table_breakfast ==
+Toast and an egg. Mom cut the toast into soldiers.
+[do breakfast]
+
+== table_dinner ==
+Dinner smells good.
+[do dinner]
+
+== table ==
+Our kitchen table.
+
+== table.afternoon ==
+Dinner isn't ready yet.
+
+== breakfast_talk ==
+MOM: Eat up. Big day.
+
+== breakfast_talk.d2 ==
+MOM: Show-and-tell! I wonder what everyone will bring.
+
+== breakfast_talk.d3 ==
+MOM: You're very quiet this morning, sweetheart.
+
+== breakfast_after ==
+MOM: Off to school now. Straight there, no dawdling.
+
+== dinner_call ==
+MOM: Dinner's ready!
+
+== dinner_talk ==
+MOM: Elbows off the table, please.
+
+== dinner_talk.d2 ==
+ANNA: Thank you for having me, Mrs...
+MOM: You're always welcome, Anna dear.
+ANNA: We played tag. I let her win.
+I did NOT let her win.
+
+== dinner_talk.d3 ==
+MOM: Did you paint something today?
+I'll show her later. It's a surprise.
+
+== dinner_after ==
+MOM: Bedtime, sweetheart. Go on up.
+
+== dinner_after.d2 ==
+ANNA: I have to go home now. Bye! See you tomorrow!
+[do anna_leaves]
+MOM: Bedtime, sweetheart. Go on up.
+
+== dinner_after.d3 ==
+MOM: Off to bed. I'll play something for you while you fall asleep.
+
+== dinner_with_anna_call ==
+MOM: Wash your hands, girls! Then sit down.
+
+# ---------------------------------------------------------------- leaving
+== leave_no_breakfast ==
+MOM: Not without breakfast, young lady!
+
+== leave_no_showtell ==
+I still need something for show-and-tell.
+
+== front_door_later ==
+I'm not going out again today.
+
+== home_from_school ==
+MOM: There she is! How was school?
+MOM: There's milk in the fridge. You can watch one show.
+
+== hear_piano ==
+Someone's playing the piano.
+
+== stairs_morning ==
+I should go to school.
+
+== stairs_afternoon ==
+It's not bedtime yet.
+
+== stairs_before_dinner ==
+Dinner first.
+
+# ---------------------------------------------------------------- TV
+== tv_watch ==
+The television. Mom said I can watch one show.
+[choice]
+> Watch TV -> watch
+> Not now
+
+== watch ==
+[do watch_tv]
+
+== tv ==
+The television. It's off.
+
+== tv_show ==
+It's the one with the puppet who sings.
+TV: ...and don't forget to brush your teeth, boys and girls!
+
+# ---------------------------------------------------------------- show-and-tell (day 2)
+== bookshelf_showtell ==
+My seashell from the beach. If you hold it to your ear you can hear the sea.
+[choice]
+> Take it for show-and-tell -> take_shell
+> Keep looking
+
+== take_shell ==
+[do take_shell]
+I'll be careful with it.
+
+== music_box_showtell ==
+Mom's music box. It plays when you open the lid.
+[choice]
+> Take it for show-and-tell -> take_music_box
+> Keep looking
+
+== take_music_box ==
+[do take_music_box]
+[sfx music_box]
+I'll ask Mom. She'll say yes.
+
+== piano_book ==
+My piano lesson book is on the stand.
+[choice]
+> Take it for show-and-tell -> take_piano_book
+> Keep looking
+
+== take_piano_book ==
+[do take_piano_book]
+I can show them the song I'm learning.
+
+== bookshelf ==
+Mom's books, and my seashell on top.
+
+== bookshelf.d3 ==
+Mom's books. I can't read the names on them.
+
+== music_box ==
+Mom's music box. I'm not supposed to wind it too much.
+
+# ---------------------------------------------------------------- things around the house
+== piano ==
+Our piano. It's taller than me.
+
+== piano.d2 ==
+Our piano. It's taller than me. Mom polishes it on Sundays.
+
+== family_photo ==
+Mom and me at the lake.
+
+== family_photo.d2 ==
+Mom and me at the lake. It was summer.
+
+== family_photo.d3 ==
+Mom and me at the lake. I don't remember the lake.
+
+== clock ==
+Tick, tock.
+
+== clock.d3 ==
+The clock doesn't have any hands.
+
+== extra_door ==
+A door.
+
+== extra_door.d3 ==
+A door. It's locked.
+Was there always a door here?
+
+== sofa ==
+The sofa. I'm not allowed to jump on it.
+
+== armchair ==
+Mom's chair. It smells like her.
+
+== plant ==
+Mom's plant. It's bigger than last week.
+
+== plant_moved ==
+Mom's plant.
+
+== sink ==
+The kitchen sink. A drip goes plink.
+[sfx water_drip]
+
+== stove ==
+The stove. Hot. Don't touch.
+
+== fridge ==
+[sfx fridge_open]
+Milk, eggs, and a jelly.
+
+== counter ==
+The bread tin.
+
+== toilet ==
+[sfx toilet_flush]
+...
+
+== bath_sink ==
+[sfx water_tap]
+I washed my hands.
+
+== tub ==
+The bathtub. Bath night is Saturday.
+
+== phone ==
+The telephone. I'm not allowed to answer it.
+
+== phone.d3 ==
+The telephone. For a second I thought it rang.
+
+== coats ==
+Mom's coat and her blue scarf.
+
+== shoes ==
+My school shoes go here.
+
+== anna ==
+ANNA: Your mom makes the best mashed potatoes.

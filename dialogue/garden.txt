@@ -1,0 +1,41 @@
+# The back garden. PLACEHOLDER LINES - replace with your own script.
+
+== anna_tag_start ==
+ANNA: Let's play tag! You're it!
+ANNA: Bet you can't catch me three times!
+[do start_tag]
+
+== tag_done ==
+ANNA: Okay, okay! You win!
+MOM: Girls! Dinner's ready! Come inside and wash up!
+ANNA: Coming!
+[do anna_inside]
+
+== not_yet_tag ==
+Anna wants to play.
+
+== anna ==
+ANNA: Your garden is the best. We don't have a swing.
+
+# ---------------------------------------------------------------- the garden
+== back_door ==
+The back door. Mom leaves it open when it's warm.
+
+== tree ==
+The big tree. Mom says it's older than her.
+
+== swing ==
+[sfx swing_creak]
+The swing. It squeaks.
+
+== sandbox ==
+The sandbox. There's a spoon buried in it somewhere.
+
+== flowers ==
+Mom's flowers. I'm not allowed to pick the red ones.
+
+== bird_bath ==
+The bird bath. A bird was splashing in it this morning.
+
+== clothes ==
+Sheets drying on the line. They smell like soap.
