@@ -1,5 +1,5 @@
 extends Node
-## Plays through all of Chapter 1 by itself, as a test.
+## Plays through Chapter 1 (days 1 to 3) and Chapter 2 (day 4) by itself, as a test.
 ##
 ##   godot --path . -- --autoplay                 (add --shots=<folder> to save screenshots)
 ##
@@ -116,7 +116,7 @@ func _run() -> void:
 	box().auto = true
 	Scenes.camera.get_parent().get_node("Worksheet").auto_name = "Jerry"
 	await wait(3.0)
-	for day in range(GameState.day, 4):
+	for day in (range(GameState.day, 4) if GameState.day < 4 else []):
 		print("==== DAY %d ====" % day)
 		await wait_room("bedroom")
 		await shot("bedroom_morning")
@@ -173,15 +173,44 @@ func _run() -> void:
 		if day == 3:
 			await use("wall_spot", [0])
 			await shot("painting_hung")
-		if day < 3:
-			await use("bed", [0])
-			await wait(12.0)
-		else:
-			# the last sleep ends the chapter; Claire doesn't get up again
-			box().auto_choices.assign([0])
-			room().interact("bed")
-	await wait(16.0)
+		await use("bed", [0])
+		await wait(12.0)
+	await _day4()
+	await wait(8.0)
 	await shot("end_card")
 	print("WALK TIMES: ", walk_times)
 	print("AUTOPLAY FINISHED  name=%s  showtell=%s  painting=%s" % [GameState.player_name, GameState.get_flag("chose_showtell", "-"), GameState.get_flag("chose_painting", "-")])
 	get_tree().quit()
+
+
+## Chapter 2: the tidy room, breakfast (the house rearranges), the locked door, waiting for
+## night, finding the key and leaving.
+func _day4() -> void:
+	print("==== DAY 4 ====")
+	await wait_room("bedroom")
+	await shot("bedroom_tidy")
+	await use("closet", [0])
+	await use("cabinet")
+	await exit("door")
+	await wait_room("downstairs")
+	await shot("downstairs_before")
+	await use("marie", [0])
+	await idle()
+	if not room().scene_file_path.ends_with("downstairs_moved.tscn"):
+		push_error("AUTOPLAY: the house did not rearrange during breakfast")
+	await shot("downstairs_after_breakfast")
+	await exit("front_door")
+	await use("stairs")
+	await wait_room("bedroom")
+	await use("bed", [0])
+	await idle()
+	await shot("night_bedroom")
+	await exit("door")
+	await wait_room("downstairs")
+	await shot("night_downstairs")
+	await use("marie")
+	await use("coats")
+	await use("piano_bench")
+	if not GameState.get_flag("d4_key"):
+		push_error("AUTOPLAY: no key")
+	await exit("front_door")

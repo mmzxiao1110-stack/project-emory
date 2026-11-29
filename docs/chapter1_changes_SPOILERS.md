@@ -16,10 +16,8 @@ Nothing is "wrong", it's just not quite how it was. Most players won't notice.
   the Monet's flowers "move if I squint", there are two birds on the fence instead of one.
 
 **The walk to school** (30 seconds instead of 20)
-- The mailbox is a little further along.
 - The bench near the start isn't there (there's one much later on instead).
 - The first drain is in a different spot.
-- The stop sign is further along.
 - There's one more bird on the fence near the start.
 - There are three ducks on the pond instead of two.
 - One of the big trees in the park is a pine now.
@@ -39,12 +37,12 @@ Nothing is "wrong", it's just not quite how it was. Most players won't notice.
   The family photo: "I don't remember the lake." The book spines can't be read.
 
 **The walk to school** (three different stretches of street, one after another, about 40 seconds)
-- First stretch: the clouds drift the wrong way, three drains in a row, the stop sign has no
-  letters, the puddle doesn't reflect the sky, birds stuck in mid-air.
+- First stretch: the clouds drift the wrong way, three drains in a row, the puddle doesn't
+  reflect the sky, birds stuck in mid-air.
 - Second stretch, along the pond: the same tree four times in a row, evenly spaced; the pond is
   perfectly still and the ducks don't move; birds frozen on the fence and in the air; someone is
   standing in the park behind the fence and turns to watch you pass (Emory).
-- Third stretch: an ELM ST sign again, though you passed Elm Street already; more frozen birds.
+- Third stretch: more frozen birds.
 
 **At school**
 - Emory sits at the desk right next to yours, and says "That isn't your name."

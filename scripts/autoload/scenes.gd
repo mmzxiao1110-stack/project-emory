@@ -141,20 +141,25 @@ func fade_in(time := 0.45) -> void:
 	await t.finished
 
 
-## After Claire falls asleep (screen already black): the next morning, or the end of the chapter.
+## After Claire falls asleep (screen already black): the next morning. Day 3 runs straight on
+## into day 4 (Chapter 2); there are no chapter cards.
 func next_day() -> void:
 	await get_tree().create_timer(1.5).timeout
-	if GameState.day >= 3:
-		var caption := camera.get_parent().get_node("Caption")
-		await caption.show_text("End of Chapter 1", 2.0)
-		await get_tree().create_timer(3.0).timeout
-		await caption.hide_text(2.0)
-		await caption.show_text("Thank you for playing.", 2.0)
-		return
 	GameState.day += 1
 	GameState.phase = "morning"
-	Audio.play_music(Audio.CHAPTER_MUSIC, 3.0)
 	swap_now("bedroom", "bed")
 	await get_tree().create_timer(0.6).timeout
 	await fade_in(1.6)
 	current_room.on_enter("bed")
+
+
+## The downstairs Claire finds today: on day 4 it rearranges itself during breakfast.
+func downstairs_room() -> String:
+	return "downstairs_moved" if GameState.get_flag("d4_moved") else "downstairs"
+
+
+## The end of what there is to play so far (the screen is already black).
+func the_end(text := "Thank you for playing.") -> void:
+	var caption := camera.get_parent().get_node("Caption")
+	await get_tree().create_timer(2.0).timeout
+	await caption.show_text(text, 2.0)

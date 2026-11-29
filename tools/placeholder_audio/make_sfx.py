@@ -309,6 +309,34 @@ def loops():
     write(os.path.join(AMB, "amb_crickets.wav"), lowpass(cr[: len(cr) - fl], 7000))
 
 
+# ------------------------------------------------------------------ Chapter 2: locked in
+def locked_in():
+    """The front door rattling against its lock, keys, the lock turning, and Mom snoring."""
+    click = lambda f0=1500, f1=6000, k=1.0: bandpass(noise(0.04), f0, f1) * decay(0.04, 140) * k
+    knock = lambda f, d: np.sin(2 * np.pi * f * t_axis(d)) * decay(d, 30)
+    # a handle tried twice: the latch catches against the bolt
+    x = np.concatenate([click(800, 4000, 0.8), silence(0.04), knock(95, 0.12) * 0.7, silence(0.18),
+                        click(800, 4000, 0.9), silence(0.03), knock(90, 0.14) * 0.8])
+    save("door_locked", reverb(x, 0.35, 0.2, 2500))
+    # keys on a ring: a few small bright metal taps
+    parts = []
+    for i in range(6):
+        f = rng.uniform(3200, 5200)
+        d = rng.uniform(0.06, 0.12)
+        parts += [np.sin(2 * np.pi * f * t_axis(d)) * decay(d, 45) * 0.35 + click(3000, 9000, 0.4)[:int(d * SR)].sum() * 0, silence(rng.uniform(0.01, 0.05))]
+    save("keys", reverb(np.concatenate(parts), 0.2, 0.15, 6000))
+    # a key going in and the bolt sliding back
+    slide = bandpass(noise(0.18), 900, 3500) * np.linspace(0.2, 0.7, int(0.18 * SR))
+    x = np.concatenate([click(2000, 8000, 0.6), silence(0.12), slide, click(600, 3000, 1.2), knock(140, 0.1) * 0.6])
+    save("unlock", reverb(x, 0.3, 0.2, 3000))
+    # slow, soft snoring: breath in (noisy, low) and out
+    d = 4.0
+    t = t_axis(d)
+    breath = lowpass(noise(d), 500) * (0.5 + 0.5 * np.sin(2 * np.pi * t / d - np.pi / 2)) ** 2
+    rumble = np.sin(2 * np.pi * 60 * t + 2 * np.sin(2 * np.pi * 7 * t)) * np.clip(np.sin(2 * np.pi * t / d), 0, 1) ** 3 * 0.25
+    save("snore", (breath * 0.5 + rumble) * 0.7)
+
+
 if __name__ == "__main__":
     os.makedirs(SFX, exist_ok=True)
     steps()
@@ -323,4 +351,5 @@ if __name__ == "__main__":
     school()
     emory()
     loops()
+    locked_in()
     print("wrote", SFX)

@@ -116,3 +116,70 @@ This is a good spot for my painting.
 == hang ==
 [do hang_painting]
 There! Now I can see it from my bed.
+
+# ================================================================ day 4 (Chapter 2)
+# Someone has tidied the room the way you would for an old person, not a child.
+
+== wake.d4 ==
+MOM: Morning, sweetheart. Take your time.
+
+== wake_up.d4 ==
+This is my room. I think.
+It looks like my room, but everything is put away.
+It's so neat. It doesn't feel like mine.
+
+== closet_dress.d4 ==
+My clothes are folded. I didn't fold them.
+[choice]
+> Get dressed -> dress
+> Not yet
+
+== closet.d4 ==
+Everything is folded in little piles.
+
+== cabinet.d4 ==
+My lamp, and a little box with the days of the week on it.
+There are labels on the drawers. SOCKS. NIGHTGOWNS.
+The top one says EMORY.
+[set saw_emory_label]
+Who is Emory?
+Is this Emory's room?
+
+== bed.d4 ==
+The bed is made, very tight. It has a rail on the side, like a crib.
+
+== bed.d4.night ==
+I'm not going to sleep. Not tonight.
+
+== bed_wait ==
+Mom won't let me go to school.
+If I wait until she's asleep...
+[choice]
+> Lie down and wait for night -> wait
+> Not yet
+
+== wait ==
+[do wait_for_night]
+
+== mom_goodnight ==
+MOM: Goodnight, sweetheart.
+MOM: Sleep tight.
+...
+
+== night_awake ==
+She's gone to bed.
+Mom keeps the key somewhere downstairs. I just have to find it.
+I'll be very, very quiet.
+
+== monet.d4 ==
+The painting is still here. Flowers floating on water.
+That's the only thing that's the same.
+
+== wall_spot.d4 ==
+My painting was here. Where did it go?
+
+== window.d4 ==
+It's sunny. Nobody is walking to school.
+
+== door_pyjamas.d4 ==
+I can't go downstairs in my nightgown!

@@ -7,7 +7,7 @@ A 2D pixel-art psychological horror game made in **Godot 4.7**.
 1. Clone this repo into a folder **outside OneDrive** (for example `C:\Users\<you>\Games\project-emory`).
    OneDrive syncing and Git in the same folder can corrupt the repository.
 2. Open Godot, click **Import**, and select the `project.godot` file in the cloned folder.
-3. Press **F5** (or the ▶ button) to play Chapter 1 from the start.
+3. Press **F5** (or the ▶ button) to play from the start (Chapter 1, then Chapter 2).
 
 ## Controls
 
@@ -28,6 +28,20 @@ dinner, Mom at the piano, and falling asleep. Everything in it is **placeholder 
 writing**, made to be replaced piece by piece.
 
 A spoiler list of what changes between the days is in `docs/chapter1_changes_SPOILERS.md`.
+
+## Chapter 2
+
+Day 4. Claire wakes up in her room, but it has been tidied. She goes down to breakfast, and Mom
+looks a little odd. While Claire eats, the house rearranges itself out of sight. Mom won't let
+her go to school and the doors are locked, so Claire waits for night. Mom falls asleep in the
+armchair by the front door. Claire searches the house for the key and leaves.
+
+How it's built, and a spoiler list, are in `docs/chapter2_SPOILERS.md`. Day 3 runs straight on
+into day 4; the game shows no chapter cards.
+
+**Lamps:** every ceiling lamp in the house hangs from a long cord that runs up off the top of the
+picture, as if the house were a doll's house lit from above. Cords come from `ceiling_light()`
+in `tools/placeholder_art/iso.py`.
 
 ## Folders
 
@@ -138,8 +152,9 @@ for the Monet look. If you replace one, delete its `_out.png` or remake it with
 
 Sounds are found **by file name**, so replacing a file is all it takes:
 
-- **Music:** `assets/audio/music/mus_bedroom.ogg` (the chapter's soundtrack) and
-  `mus_marie_piano.ogg` (Mom's piano). OGG loops best; export it from FL Studio.
+- **Music:** there is no background music. The only music is Mom's piano
+  (`assets/audio/music/mus_marie_piano.ogg`), because it's part of the house. The old soundtrack
+  `mus_bedroom.ogg` is still in the folder but isn't played. OGG loops best; export it from FL Studio.
 - **Sound effects:** `assets/audio/sfx/sfx_<name>.wav`. Several versions of one sound are
   `sfx_<name>_01.wav`, `_02`... and one is picked at random each time. Footsteps are
   `sfx_step_carpet`, `_wood`, `_tile`, `_concrete`, `_grass` and `_stairs`.
@@ -174,8 +189,9 @@ script (cutscenes, changing scenes). The full list is at the top of `scripts/aut
 - **Start anywhere:** run Godot with `-- --start=room:spawn:day:phase`, e.g.
   `--start=downstairs:stairs:2:morning` (in the editor: Project → Project Settings → Run →
   Main Run Args).
-- **Play the whole chapter automatically:** `-- --autoplay` plays all three days by itself and
-  prints every line; add `--shots=<folder>` to save screenshots along the way.
+- **Play everything automatically:** `-- --autoplay` plays days 1 to 4 by itself and prints
+  every line; add `--shots=<folder>` to save screenshots along the way. To play only Chapter 2:
+  `-- --start=bedroom:bed:4:morning --autoplay`.
 - **Walk and take pictures:** `-- --start=street:home:3:morning --walk=right --shots=<folder>`
   holds the arrow key and saves a screenshot every second (`--every=2` for every 2 seconds).
 
