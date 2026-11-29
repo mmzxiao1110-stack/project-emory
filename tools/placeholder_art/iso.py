@@ -300,8 +300,10 @@ class Room:
 
     # ---- lighting
     def ceiling_light(self, x, z, y=38, color="ffe2b0", radius=80, strength=0.7):
-        """A lampshade floating in the air (no chain) with its light."""
-        self.billboards[f"ceiling_light_{len(self.billboards)}"] = dict(image=floating_shade(), x=x, z=z, y=y - 8, footprint=None, days=None)
+        """A lampshade hanging from a long cord that runs up past the top of the picture, as if
+        the house were a doll's house lit from above, with its light."""
+        self.billboards[f"ceiling_light_{len(self.billboards)}"] = dict(image=floating_shade(), x=x, z=z, y=y - 8, footprint=None, days=None,
+                                                                        cord=True)
         self.light(x, y, z, color, radius, strength)
 
     def light(self, x, y, z, color="ffd9a0", radius=90, strength=1.0):
@@ -577,7 +579,7 @@ class Room:
         for d in list(self.props.values()) + list(self.billboards.values()) + list(self.overlays.values()):
             if d.get("days"):
                 days.update(d["days"])
-        return [1, 2, 3] if days else [1]
+        return list(range(1, max(max(days), 3) + 1)) if days else [1]
 
     def compose(self, day):
         """The whole room as seen on a day: floor, walls, furniture and pictures, depth tested."""
@@ -601,7 +603,10 @@ class Room:
             k += 1
             if bb["days"] and day not in bb["days"]:
                 continue
-            self.render_billboard(bb["image"], bb["x"], bb["z"], buf, obj=k, y=bb.get("y", 0.0))
+            img = bb["image"]
+            if bb.get("cord"):
+                img = with_cord(img, self.scr((bb["x"], bb.get("y", 0.0), bb["z"]))[1])
+            self.render_billboard(img, bb["x"], bb["z"], buf, obj=k, y=bb.get("y", 0.0))
         return buf
 
     def build(self, art_dir, scene_path, script_path, extra=None, res_dir=None):
@@ -674,6 +679,22 @@ class Room:
             pictures.append(dict(name=name, pos=(sx0, sy0)))
         write_scene(self, nodes, pictures, len(days), scene_path, script_path, res_dir, extra or {})
         return nodes
+
+
+def with_cord(shade, anchor_y):
+    """The lampshade with its cord above it, long enough to reach the top of the picture."""
+    h, w = shade.shape[:2]
+    n = max(0, int(round(anchor_y)) - h)
+    img = np.zeros((n + h, w, 4))
+    img[n:] = shade
+    cx = (w - 1) // 2
+    img[:n, cx, :3] = (170, 150, 116)                       # a 2-pixel rope: lit on the left
+    img[:n, cx + 1, :3] = (112, 94, 70)                     # ...and in shade on the right
+    img[:n, cx:cx + 2, 3] = 255
+    if n > 2:
+        img[n - 2:n, cx - 1:cx + 3, :3] = (120, 96, 60)      # where the cord meets the cap
+        img[n - 2:n, cx - 1:cx + 3, 3] = 255
+    return img
 
 
 def floating_shade():

@@ -310,3 +310,165 @@ Mom and a man. His face is too small to see.
 
 == washer ==
 The washing machine. It shakes when it spins, like it's cold.
+
+# ================================================================ day 4 (Chapter 2)
+# Mom is really Anna (Claire's friend, now her caregiver). The player doesn't know that yet.
+
+== marie_breakfast.d4 ==
+MOM: Good morning, sweetheart. Did you sleep all right?
+MOM: I tidied up your room yesterday. Do you like it?
+[choice]
+> It's not my room. -> not_my_room
+> It's nice. -> its_nice
+
+== not_my_room ==
+MOM: ...It's your room, sweetheart. It's always been your room.
+MOM: Come and sit down. I made you breakfast.
+[do breakfast]
+
+== its_nice ==
+MOM: Good. I'm glad.
+MOM: Come and sit down. I made you breakfast.
+[do breakfast]
+
+== table_breakfast.d4 ==
+Toast and an egg. The toast isn't cut into soldiers.
+[do breakfast]
+
+== breakfast_talk.d4 ==
+MOM: Eat up.
+Mom watches me eat. She's smiling, but she looks so tired.
+MOM: You always liked your toast in soldiers. I forgot.
+
+== breakfast_after.d4 ==
+MOM: There. All done.
+I have to go. I'll be late for school.
+
+== marie.d4 ==
+MOM: Stay close to me today, all right, sweetheart?
+
+== marie.d4.night ==
+Mom is asleep in the armchair, right by the front door.
+Her hands are in her lap. The key isn't there.
+I have to be quiet.
+
+== armchair.d4.night ==
+[goto marie.d4.night]
+
+== leave_no_breakfast.d4 ==
+I should say good morning to Mom first.
+
+== front_door_locked ==
+It's locked.
+MOM: Sweetheart? Where are you going?
+School. I'm going to be late.
+MOM: There's no school today.
+But it's not Saturday.
+MOM: No school today. Why don't you go upstairs and have a rest?
+Mom has the key. She won't let me go.
+
+== front_door_locked_again ==
+Still locked. Mom has the key.
+[if not d4_key] If I wait until she's asleep...
+
+== front_door_night ==
+Locked. I need the key.
+
+== front_door_key ==
+The key fits.
+[do leave_house]
+
+== leaving ==
+...
+I'm going to school.
+
+== back_door_locked ==
+The back door is locked too. There's no key in it.
+
+== night_downstairs ==
+It's so dark. The house is quiet.
+I can hear Mom breathing. She fell asleep downstairs.
+The key is somewhere. Mom always puts things back in the same place.
+
+# ---------------------------------------------------------------- the rearranged house
+== tv.d4 ==
+Wasn't the TV in a different room?
+
+== sofa.d4 ==
+The sofa. It's facing the wrong way.
+
+== family_photo.d4 ==
+A photo of an old man and an old woman by a lake.
+I don't know them.
+
+== boxes ==
+Boxes, taped shut. A lot of boxes.
+Is somebody moving?
+
+== study_desk ==
+Daddy's desk. I've never been in here. The door was always locked.
+There are letters on it. They all say EMORY.
+
+== study_desk.d4.night ==
+Daddy's desk. No key. Just letters for Emory.
+
+== study_shelf ==
+The books don't have any words on the spines.
+
+== study_armchair ==
+A big old armchair. It smells like pipe smoke.
+
+== piano.d4 ==
+Mom's piano. It's in the same place.
+It's always in the same place.
+
+== piano_bench ==
+The piano bench. Mom keeps her music in it.
+
+== piano_bench_key ==
+The lid lifts up. Music books, and...
+A key on a ribbon, under the music.
+[do take_key]
+Mom always puts things back in the same place.
+
+== piano_bench.d4.night ==
+[if d4_key] Just music.
+[if d4_key] [end]
+[goto piano_bench_key]
+
+== hall_table ==
+A vase with nothing in it.
+
+== coats.d4.night ==
+Mom's coat. I check the pockets. A tissue. No key.
+
+== music_box.d4.night ==
+The music box. If I open it, it'll play and wake Mom.
+
+== counter.d4.night ==
+The bread tin. Just bread.
+
+== sink.d4.night ==
+Spoons and forks. No key.
+
+== sideboard.d4.night ==
+Napkins and candles. No key.
+
+== fridge.d4.night ==
+The fridge hums. The key wouldn't be in here.
+
+== boots.d4.night ==
+Boots. No key.
+
+== clock.d4 ==
+The clock has no hands.
+
+== hall_mirror.d4 ==
+The mirror is too high to see myself properly.
+
+== plant.d4.night ==
+I feel around in the pot. Just dirt.
+
+== extra_door.d4 ==
+A door. It's locked.
+Was there always a door here?

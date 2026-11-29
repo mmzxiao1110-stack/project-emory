@@ -8,7 +8,7 @@ extends Node
 signal flag_changed(flag: String, value: Variant)
 signal phase_changed(phase: String)
 
-## 1, 2 or 3 in Chapter 1.
+## 1, 2 or 3 in Chapter 1; 4 in Chapter 2.
 var day := 1
 ## "morning", "school", "afternoon", "evening" or "night".
 var phase := "morning":

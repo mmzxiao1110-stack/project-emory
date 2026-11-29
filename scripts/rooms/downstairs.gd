@@ -5,23 +5,41 @@ extends Room
 ## The ground floor doesn't quite make sense: the stairs come down into the kitchen, the
 ## front door is only reachable through the living room and the piano room, the study has
 ## no door you can open, and the long hallway stops at a wall.
+##
+## Day 4 (Chapter 2): Mom (who is really Anna, though the player doesn't know it) looks a little
+## different. While Claire eats breakfast the house rearranges itself: the screen is dark for
+## a moment and this scene is swapped for downstairs_moved, where everything Claire could see
+## from the table is exactly the same and everything else has moved. Both doors are locked
+## and Mom won't let her go to school. At night, with Mom asleep in the armchair by the front
+## door, she searches the house for the key (in the piano bench: the piano never moves).
 
 const MARIE := "res://assets/sprites/marie/spr_marie.json"
 const MARIE_PIANO := "res://assets/sprites/marie/spr_marie_piano.json"
 const ANNA := "res://assets/sprites/anna/spr_anna.json"
+## Mom on day 4: the same, but not quite (greying hair pinned up, a cardigan, no apron).
+const MARIE_ODD := "res://assets/sprites/marie/spr_marie_odd.json"
 
 var marie: NPC
 var anna: NPC
 var _tv_glow: Tween
+var _snore: Timer
 
 
 func _ready() -> void:
 	ambience = "house"
 
 
+## True in the rearranged house (day 4, after breakfast).
+func is_moved() -> bool:
+	return scene_file_path.ends_with("downstairs_moved.tscn")
+
+
 func setup() -> void:
 	var phase := GameState.phase
 	var day := GameState.day
+	if day >= 4:
+		_setup_day4()
+		return
 	if phase == "morning":
 		marie = add_npc("marie", MARIE, "marie_stove", "down")
 	elif phase == "afternoon" and day == 3:
@@ -45,8 +63,28 @@ func setup() -> void:
 				anna.sit("down")
 
 
+func _setup_day4() -> void:
+	if GameState.phase == "night":
+		# asleep in the armchair, right beside the front door
+		marie = add_npc("marie", MARIE_ODD, "marie_sleep", "down")
+		marie.sit("down")
+		_snore = Timer.new()
+		_snore.wait_time = 4.2
+		_snore.autostart = true
+		_snore.timeout.connect(func() -> void: Audio.play("snore", -18.0))
+		add_child(_snore)
+	elif is_moved():
+		marie = add_npc("marie", MARIE_ODD, "marie_stove", "down")
+	else:
+		marie = add_npc("marie", MARIE_ODD, "marie_stove", "down")
+
+
 func on_enter(spawn: String) -> void:
 	var day := GameState.day
+	if day == 4 and GameState.phase == "night" and not GameState.get_flag("d4_night_down"):
+		GameState.set_flag("d4_night_down")
+		await say("night_downstairs")
+		return
 	if spawn == "front_door" and GameState.phase == "afternoon":
 		if day == 1 and not GameState.get_flag("d1_home_talk"):
 			GameState.set_flag("d1_home_talk")
@@ -92,6 +130,11 @@ func interact(id: String) -> void:
 				await say("piano")
 		"anna":
 			await say("anna")
+		"piano_bench":
+			if GameState.day == 4 and GameState.phase == "night" and not GameState.get_flag("d4_key"):
+				await say("piano_bench_key")
+			else:
+				await say("piano_bench")
 		_:
 			await super.interact(id)
 
@@ -108,6 +151,9 @@ func on_exit(id: String) -> void:
 		"stairs_up":
 			await _go_upstairs()
 		"front_door":
+			if GameState.day == 4:
+				await _front_door_day4()
+				return
 			if GameState.phase == "morning":
 				if not GameState.get_flag(GameState.day_flag("breakfast")):
 					await say("leave_no_breakfast")
@@ -123,6 +169,11 @@ func on_exit(id: String) -> void:
 				await say("front_door_later")
 				await _step_back()
 		"back_door":
+			if GameState.day == 4:
+				Audio.play("door_locked", -4.0)
+				await say("back_door_locked")
+				await _step_back()
+				return
 			Audio.play("door_open", -6.0)
 			Scenes.change_room("garden", "back_door")
 
@@ -134,6 +185,10 @@ func _step_back() -> void:
 
 
 func _go_upstairs() -> void:
+	if GameState.day == 4 and (GameState.get_flag("d4_breakfast") or GameState.phase == "night"):
+		Audio.play("step_stairs", -10.0 if GameState.phase == "night" else -6.0)
+		Scenes.change_room("bedroom", "door")
+		return
 	if GameState.phase == "morning":
 		await say("stairs_morning")
 		return
@@ -163,6 +218,11 @@ func do_action(action: String) -> void:
 			_take("music_box")
 		"take_piano_book":
 			_take("piano_book")
+		"take_key":
+			GameState.set_flag("d4_key")
+			Audio.play("keys", -8.0)
+		"leave_house":
+			await _leave_house()
 		"anna_leaves":
 			if anna != null:
 				# out through the mudroom and the back door, the way she came in
@@ -196,6 +256,12 @@ func _sit_and_eat(meal: String) -> void:
 		Audio.play("cutlery", -10.0, 0.15)
 		await wait(0.45)
 	GameState.set_flag(GameState.day_flag(meal))
+	if GameState.day == 4 and meal == "breakfast" and not is_moved():
+		# while the screen is dark the house rearranges itself; the new scene carries on
+		GameState.set_flag("d4_moved")
+		Scenes.swap_now("downstairs_moved", "table")
+		Scenes.current_room.after_breakfast_moved()
+		return
 	if meal == "dinner":
 		GameState.phase = "evening"
 		if GameState.day == 3 and marie != null:
@@ -254,7 +320,7 @@ func _listen_piano() -> void:
 	GameState.phase = "evening"
 	marie.queue_free()
 	marie = add_npc("marie", MARIE, "marie_table", "down")
-	Audio.play_music(Audio.CHAPTER_MUSIC, 2.0)
+	Audio.stop_music(2.0)
 	await wait(0.6)
 	await Scenes.fade_in(1.0)
 	await say("dinner_call")
@@ -267,3 +333,65 @@ func _marie_at_piano() -> NPC:
 	m.z_index = 2
 	m.play_anim("play")
 	return m
+
+
+# ------------------------------------------------------------------ day 4
+## The rest of breakfast, in the rearranged house (it looks exactly the same from the table).
+func after_breakfast_moved() -> void:
+	lock(true)
+	claire.position = marker("claire_table") + Vector2(0, 2)
+	await claire.sit("up")
+	if marie != null:
+		marie.position = marker("marie_table")
+		marie.sit("down")
+	await wait(0.5)
+	await Scenes.fade_in(0.6)
+	await say("breakfast_after")
+	if marie != null:
+		marie.position = marker("marie_stove")
+		marie.face("down")
+	lock(false)
+
+
+func _front_door_day4() -> void:
+	if GameState.phase == "night":
+		if GameState.get_flag("d4_key"):
+			await say("front_door_key")
+		else:
+			Audio.play("door_locked", -10.0)
+			await say("front_door_night")
+			await _step_back()
+		return
+	if not GameState.get_flag("d4_breakfast"):
+		await say("leave_no_breakfast")
+		await _step_back()
+		return
+	Audio.play("door_locked", -4.0)
+	if GameState.get_flag("d4_locked_in"):
+		await say("front_door_locked_again")
+		await _step_back()
+		return
+	await _step_back()
+	# Mom heard the door; she calls from the kitchen
+	lock(true)
+	await say("front_door_locked")
+	GameState.set_flag("d4_locked_in")
+	lock(false)
+
+
+func _leave_house() -> void:
+	lock(true)
+	await claire.walk_to(marker("claire_door"), 30.0)
+	claire.face("right")
+	Audio.play("keys", -10.0)
+	await wait(0.6)
+	Audio.play("unlock", -8.0)
+	await wait(1.0)
+	if _snore != null:
+		_snore.stop()
+	await say("leaving")
+	Audio.play("front_door", -10.0)
+	await Scenes.fade_out(2.5)
+	GameState.set_flag("d4_left_house")
+	Audio.set_ambience("night")
+	await Scenes.the_end()

@@ -11,7 +11,8 @@ extends Node
 const SFX_DIR := "res://assets/audio/sfx/"
 const AMB_DIR := "res://assets/audio/ambience/"
 
-## The soundtrack of Chapter 1 (the "Project 8" track).
+## The old soundtrack (the "Project 8" track). Not played: the game has no background music,
+## only Mom's piano, which is part of the house.
 const CHAPTER_MUSIC := "res://assets/audio/music/mus_bedroom.ogg"
 const PIANO_MUSIC := "res://assets/audio/music/mus_marie_piano.ogg"
 

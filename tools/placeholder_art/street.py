@@ -1097,6 +1097,9 @@ def layouts():
     ))
     d3c["flying_birds"] = [[330, 28]]
     os.makedirs(os.path.join(ROOT, "data"), exist_ok=True)
+    # no street signs or mailboxes on the walk (taken out on purpose)
+    for d in (d1, d2, d3a, d3b, d3c):
+        d["near"] = [n for n in d["near"] if not (n["sprite"].startswith("sign_") or n["sprite"] == "mailbox")]
     json.dump({"1": d1, "2": d2, "3a": d3a, "3b": d3b, "3c": d3c}, open(os.path.join(ROOT, "data", "street_layouts.json"), "w"), indent=1)
 
 

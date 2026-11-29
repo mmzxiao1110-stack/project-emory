@@ -35,7 +35,6 @@ func _ready() -> void:
 		add_child(load("res://tests/chapter1_autoplay.gd").new())
 	elif Array(OS.get_cmdline_user_args()).any(func(a: String) -> bool: return a.begins_with("--walk=")):
 		add_child(load("res://tests/walk_and_shoot.gd").new())
-	Audio.play_music(Audio.CHAPTER_MUSIC, 3.0)
 	Scenes.swap_now(room, spawn)
 	await get_tree().create_timer(0.6).timeout
 	await Scenes.fade_in(1.6)

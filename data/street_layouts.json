@@ -9,12 +9,6 @@
   "clouds_speed": 4,
   "near": [
    {
-    "sprite": "mailbox",
-    "x": 170,
-    "id": "mailbox",
-    "at": "curb"
-   },
-   {
     "sprite": "",
     "x": 230,
     "id": "park",
@@ -30,12 +24,6 @@
     "sprite": "lamp_post",
     "x": 360,
     "id": "lamp",
-    "at": "curb"
-   },
-   {
-    "sprite": "sign_elm",
-    "x": 430,
-    "id": "street_sign",
     "at": "curb"
    },
    {
@@ -63,22 +51,10 @@
     "at": "curb"
    },
    {
-    "sprite": "sign_stop",
-    "x": 760,
-    "id": "stop_sign",
-    "at": "curb"
-   },
-   {
     "sprite": "",
     "x": 830,
     "id": "park",
     "at": "back"
-   },
-   {
-    "sprite": "sign_school",
-    "x": 920,
-    "id": "school_sign",
-    "at": "curb"
    },
    {
     "sprite": "lamp_post",
@@ -494,12 +470,6 @@
   "clouds_speed": 4,
   "near": [
    {
-    "sprite": "mailbox",
-    "x": 190,
-    "id": "mailbox",
-    "at": "curb"
-   },
-   {
     "sprite": "",
     "x": 230,
     "id": "park",
@@ -509,12 +479,6 @@
     "sprite": "lamp_post",
     "x": 360,
     "id": "lamp",
-    "at": "curb"
-   },
-   {
-    "sprite": "sign_elm",
-    "x": 430,
-    "id": "street_sign",
     "at": "curb"
    },
    {
@@ -548,12 +512,6 @@
     "at": "back"
    },
    {
-    "sprite": "sign_stop",
-    "x": 860,
-    "id": "stop_sign",
-    "at": "curb"
-   },
-   {
     "sprite": "bench",
     "x": 960,
     "id": "bench",
@@ -563,12 +521,6 @@
     "sprite": "lamp_post",
     "x": 1040,
     "id": "lamp",
-    "at": "curb"
-   },
-   {
-    "sprite": "mailbox",
-    "x": 1200,
-    "id": "mailbox",
     "at": "curb"
    },
    {
@@ -582,12 +534,6 @@
     "x": 1320,
     "id": "park",
     "at": "back"
-   },
-   {
-    "sprite": "sign_school",
-    "x": 1420,
-    "id": "school_sign",
-    "at": "curb"
    },
    {
     "sprite": "lamp_post",
@@ -1180,12 +1126,6 @@
   "clouds_speed": -5,
   "near": [
    {
-    "sprite": "mailbox",
-    "x": 190,
-    "id": "mailbox",
-    "at": "curb"
-   },
-   {
     "sprite": "",
     "x": 240,
     "id": "park",
@@ -1198,22 +1138,10 @@
     "at": "curb"
    },
    {
-    "sprite": "sign_elm",
-    "x": 470,
-    "id": "street_sign",
-    "at": "curb"
-   },
-   {
     "sprite": "puddle_dark",
     "x": 540,
     "id": "puddle",
     "at": "ground"
-   },
-   {
-    "sprite": "sign_stop_blank",
-    "x": 620,
-    "id": "stop_sign_blank",
-    "at": "curb"
    },
    {
     "sprite": "lamp_post",
@@ -2034,27 +1962,9 @@
   "clouds_speed": -5,
   "near": [
    {
-    "sprite": "sign_elm",
-    "x": 150,
-    "id": "street_sign",
-    "at": "curb"
-   },
-   {
-    "sprite": "mailbox",
-    "x": 230,
-    "id": "mailbox",
-    "at": "curb"
-   },
-   {
     "sprite": "lamp_post",
     "x": 300,
     "id": "lamp",
-    "at": "curb"
-   },
-   {
-    "sprite": "sign_school",
-    "x": 440,
-    "id": "school_sign",
     "at": "curb"
    },
    {
