@@ -21,7 +21,7 @@ extends Node2D
 @export var ambience := "house"
 @export var outdoors := false
 ## How close the camera is: 2 makes every pixel twice as big (the walk to school).
-@export var camera_zoom := 2.0
+@export var camera_zoom := 1.0
 ## The light where no lamp or sun reaches, multiplied with the time of day's tint.
 @export var ambient := Color.WHITE
 ## Screen height of the floor's far corner (written by the generator; the depth map counts from it).
