@@ -54,6 +54,7 @@ func _ready() -> void:
 	if Engine.is_editor_hint():
 		return
 	add_to_group("player")
+	Scenes.palette_changed.connect(reload_sheet)
 	sprite.material = Occlusion.material(sheet)
 	sprite.frame_changed.connect(_on_frame_changed)
 	_reach = _make_area("Reach", 2, 5.0)
@@ -229,8 +230,14 @@ func _play(animation_name: String) -> void:
 		sprite.play(animation_name)
 
 
+## Reloads the sheet in the colours for the current room (Monet look: indoor or outdoor palette).
+func reload_sheet() -> void:
+	_load_sheet()
+
+
 func _load_sheet() -> void:
-	sprite.sprite_frames = AsepriteSheet.load_frames(sheet)
+	var variant := "" if Engine.is_editor_hint() else Scenes.sprite_variant()
+	sprite.sprite_frames = AsepriteSheet.load_frames(sheet, variant)
 	if not Engine.is_editor_hint():
 		sprite.material = Occlusion.material(sheet)   # follows the outfit (its own normal map)
 	sprite.offset = Vector2(-8, -sprite_height())

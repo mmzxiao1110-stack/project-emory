@@ -289,3 +289,105 @@ def forest_wall(w=320, h=48, seed=7):
                         img.px(xx % w, int(yt), hx(PALETTES["far"][4]))
             x += rnd.uniform(8, 14)
     return img.a
+
+
+# --------------------------------------------------------------------------- clumpy trees
+# Canopies built from many small leaf clusters, each lit from the top left, like classic
+# top-down RPG trees: a lumpy textured outline, darker underneath, a sturdy trunk with roots.
+def _cluster(img, cx, cy, r, pal, shade):
+    """One small leaf cluster. shade: 0 (top of the tree, lighter) .. 1 (underneath, darker)."""
+    for y in range(int(cy - r) - 1, int(cy + r) + 2):
+        for x in range(int(cx - r) - 1, int(cx + r) + 2):
+            dx, dy = (x + 0.5 - cx) / r, (y + 0.5 - cy) / r
+            d = dx * dx + dy * dy
+            if d > 1.0:
+                continue
+            v = dx * LIGHT[0] + dy * LIGHT[1]
+            k = 3 - 2.2 * shade + (1.2 if v > 0.45 else (0.4 if v > -0.1 else -0.9))
+            if d > 0.7 and v < 0.0:
+                k -= 0.8
+            img.px(x, y, hx(pal[int(np.clip(round(k), 1, 5))]))
+
+
+def clumpy(w, h, pal="oak", trunk_h=None, seed=1, roots=True):
+    p = PALETTES[pal]
+    img = Img(w, h)
+    rnd = random.Random(seed)
+    trunk_h = trunk_h or int(h * 0.3)
+    cx = w / 2
+    tw = max(3, w * 0.14)
+    # trunk with a root flare and a little bark texture
+    tp = PALETTES["trunk"]
+    for y in range(int(h - trunk_h - 6), h):
+        f = (y - (h - trunk_h - 6)) / max(1, trunk_h + 6)
+        half = tw / 2 + (max(0.0, f - 0.8) / 0.2) ** 2 * tw * (0.7 if roots else 0)
+        for x in range(int(round(cx - half)), int(round(cx + half)) + 1):
+            k = (x - (cx - half)) / max(1, 2 * half)
+            c = tp[4] if k < 0.28 else (tp[3] if k < 0.62 else tp[2])
+            if (x * 3 + y) % 7 == 0 and 0.2 < k < 0.8:
+                c = tp[1]
+            img.px(x, y, hx(c))
+    # the canopy: an oval dome filled with clusters, back (top) first
+    crown_h = h - trunk_h + 2
+    R, RY = w * 0.47, crown_h * 0.47
+    ccy = crown_h * 0.5
+    blobs = []
+    big = max(4.0, w / 9)
+    for i in range(int(w * crown_h / 40)):
+        ang = rnd.uniform(0, 2 * math.pi)
+        rad = math.sqrt(rnd.uniform(0, 1))
+        x = cx + math.cos(ang) * rad * R * 0.75
+        y = ccy + math.sin(ang) * rad * RY * 0.75
+        blobs.append((x, y, rnd.uniform(big * 0.8, big * 1.25)))
+    # a ring of clusters poking out along the edge makes the bumpy silhouette
+    n_edge = max(8, int(2 * math.pi * R / (big * 1.3)))
+    for i in range(n_edge):
+        ang = 2 * math.pi * (i + rnd.uniform(-0.2, 0.2)) / n_edge
+        rr = rnd.uniform(0.8, 0.95)
+        blobs.append((cx + math.cos(ang) * R * rr, ccy + math.sin(ang) * RY * rr, rnd.uniform(big * 0.7, big * 1.0)))
+    blobs.sort(key=lambda b: b[1])
+    # dark mass behind so gaps read as shade
+    for y in range(int(ccy - RY), int(ccy + RY) + 1):
+        for x in range(int(cx - R), int(cx + R) + 1):
+            if ((x + 0.5 - cx) / R) ** 2 + ((y + 0.5 - ccy) / RY) ** 2 <= 0.85:
+                img.px(x, y, hx(p[1]))
+    for (x, y, r) in blobs:
+        shade = np.clip((y - (ccy - RY)) / (2 * RY), 0, 1) * 0.9 + 0.1 * (x - cx) / R
+        _cluster(img, x, y, r, p, shade)
+    return outline(img, p[0]).a
+
+
+def drooping_pine(w, h, pal="pine", tiers=6, seed=2):
+    """A conifer with layered, drooping branches (darker inside, lit tips)."""
+    p = PALETTES[pal]
+    img = Img(w, h)
+    rnd = random.Random(seed)
+    cx = (w - 1) / 2
+    tp = PALETTES["trunk"]
+    for y in range(h - 8, h):
+        for x in range(int(cx) - 1, int(cx) + 2):
+            img.px(x, y, hx(tp[3] if x <= cx else tp[2]))
+    top, bottom = 1, h - 6
+    for t in range(tiers):
+        f0 = t / tiers
+        ty = top + (bottom - top) * f0
+        half = (w / 2 - 1) * (0.25 + 0.75 * (t + 1) / tiers)
+        tier_h = (bottom - top) / tiers * 1.7
+        for y in range(int(ty), int(min(bottom, ty + tier_h))):
+            fy = (y - ty) / tier_h
+            # branches widen then droop at the tips
+            hw = half * min(1.0, fy * 1.6)
+            for x in range(int(round(cx - hw)), int(round(cx + hw)) + 1):
+                side = (x - cx) / max(hw, 1)
+                droop = abs(side) > 0.75 and fy > 0.75
+                k = 4 if side < -0.4 else (3 if side < 0.25 else 2)
+                if fy > 0.82:
+                    k -= 1
+                if droop and rnd.random() < 0.5:
+                    continue
+                img.px(x, y, hx(p[int(np.clip(k, 1, 5))]))
+            # needle tips catching light on the left
+            if fy > 0.6:
+                img.px(round(cx - hw), y, hx(p[5]))
+        img.px(cx, ty, hx(p[5]))
+    return outline(img, p[0]).a

@@ -23,6 +23,9 @@ import json
 import math
 import os
 import numpy as np
+import sys as _sys
+_sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "palette"))
+from recolour import recolour, load_palette  # noqa: E402
 from PIL import Image
 
 B4 = (np.array([[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]]) + 0.5) / 16.0
@@ -127,6 +130,7 @@ class Room:
         self.walls = []           # explicit walls (see wall_x / wall_z); empty = the classic box shell
         self.door_h = 34          # height of doorways in full walls (the wall continues above them)
         self.lights = []          # lamps (see light())
+        self.palette = "interior" # the Monet palette for this room (tools/palette): interior or parasol
         self.lamp_strength = 1.0
 
     # ---- camera
@@ -295,6 +299,11 @@ class Room:
         return f
 
     # ---- lighting
+    def ceiling_light(self, x, z, y=38, color="ffe2b0", radius=80, strength=0.7):
+        """A lampshade floating in the air (no chain) with its light."""
+        self.billboards[f"ceiling_light_{len(self.billboards)}"] = dict(image=floating_shade(), x=x, z=z, y=y - 8, footprint=None, days=None)
+        self.light(x, y, z, color, radius, strength)
+
     def light(self, x, y, z, color="ffd9a0", radius=90, strength=1.0):
         """A lamp: lights everything around it in the evening (the lamplight picture)."""
         self.lights.append(dict(p=np.array([x, y, z], float), color=hexc(color), r=radius, k=strength))
@@ -421,12 +430,12 @@ class Room:
                 buf["floor"][yy, xx] = f.kind == "floor"
         return buf
 
-    def render_billboard(self, img, x, z, buf, obj):
-        """A flat picture standing upright on the floor at (x, z), facing the camera."""
+    def render_billboard(self, img, x, z, buf, obj, y=0.0):
+        """A flat picture standing upright at (x, z), facing the camera; y lifts it off the floor."""
         h, w = img.shape[:2]
-        ax, ay = self.scr((x, 0, z))
+        ax, ay = self.scr((x, y, z))
         ax, ay = round(ax), round(ay)
-        d0 = self.cam((x, 0, z))[2]
+        d0 = self.cam((x, y, z))[2]
         cb, sb = math.cos(self.pitch), math.sin(self.pitch)
         vd = self.view_dir()
         for j in range(h):
@@ -445,7 +454,7 @@ class Room:
                 buf["obj"][Y, X] = obj
                 buf["col"][Y, X] = img[j, i, :3]
                 buf["alpha"][Y, X] = True
-                buf["pos"][Y, X] = (x + (i - w / 2) * math.cos(self.yaw), hy, z - (i - w / 2) * math.sin(self.yaw))
+                buf["pos"][Y, X] = (x + (i - w / 2) * math.cos(self.yaw), y + hy, z - (i - w / 2) * math.sin(self.yaw))
                 buf["nrm"][Y, X] = vd
                 buf["floor"][Y, X] = False
 
@@ -592,7 +601,7 @@ class Room:
             k += 1
             if bb["days"] and day not in bb["days"]:
                 continue
-            self.render_billboard(bb["image"], bb["x"], bb["z"], buf, obj=k)
+            self.render_billboard(bb["image"], bb["x"], bb["z"], buf, obj=k, y=bb.get("y", 0.0))
         return buf
 
     def build(self, art_dir, scene_path, script_path, extra=None, res_dir=None):
@@ -620,6 +629,9 @@ class Room:
             m = col[:, :, 3] > 0
             canvas[m] = col[m]
             save(canvas, os.path.join(art_dir, f"background_d{day}.png"))
+            # the same room in the Monet palette (the "monet" look): the house in the colours of
+            # "Interior, after Dinner", outdoors in "Woman with a Parasol" (tools/palette)
+            save(recolour(canvas, load_palette(self.palette)), os.path.join(art_dir, f"background_d{day}_monet.png"))
             save(encode_depth(buf), os.path.join(art_dir, f"depth_d{day}.png"))
             # light maps: only light, never art (Godot's 2D lights use them; see room_picture.gd)
             save(self.sun_layer(buf, blockers), os.path.join(art_dir, f"light_sun_d{day}.png"))
@@ -662,6 +674,24 @@ class Room:
             pictures.append(dict(name=name, pos=(sx0, sy0)))
         write_scene(self, nodes, pictures, len(days), scene_path, script_path, res_dir, extra or {})
         return nodes
+
+
+def floating_shade():
+    """A small lampshade with a glowing underside and bulb (for ceiling_light)."""
+    w, h = 13, 9
+    a = np.zeros((h, w, 4))
+    for y in range(6):
+        half = 2 + y * 0.75
+        for x in range(w):
+            if abs(x - (w - 1) / 2) <= half:
+                a[y, x, :3] = (232, 214, 160) if x < w / 2 else (205, 184, 130)
+                a[y, x, 3] = 255
+    a[6, 2:11, :3] = (255, 244, 205)
+    a[6, 2:11, 3] = 255
+    a[7, 5:8, :3] = (255, 250, 225)
+    a[7, 5:8, 3] = 255
+    a[0, 5:8, :3] = (120, 96, 60)
+    return a
 
 
 def encode_depth(buf):

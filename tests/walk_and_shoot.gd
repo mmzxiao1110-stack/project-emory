@@ -35,7 +35,12 @@ func _run() -> void:
 	while t < 60.0 and Scenes.current_room == room and not Scenes.busy:
 		await RenderingServer.frame_post_draw
 		if shots_dir != "":
-			var img := Scenes.camera.get_viewport().get_texture().get_image()
+			# the whole window, shrunk back to game pixels
+			var img := get_tree().root.get_texture().get_image()
+			var view := get_tree().root.get_node("Main/GameView") as Control
+			if view != null:
+				img = img.get_region(Rect2i(Vector2i(view.position), Vector2i(view.size)))
+				img.resize(240, 135, Image.INTERPOLATE_NEAREST)
 			img.save_png("%s/walk_%03d.png" % [shots_dir, n])
 			n += 1
 		await get_tree().create_timer(every).timeout

@@ -155,21 +155,10 @@ def with_rug(base, rect, kind="persian"):
 
 # --------------------------------------------------------------------------- walls
 def wallpaper(H, base="wall", stripe="stripe", flower="flower", leaf="leaf"):
-    b, s, fl, lf = pick(base), pick(stripe), pick(flower), pick(leaf)
-
-    def f(u, v, p):
-        if v > H - 5:
-            return C["base_hi"] if int(v) == H - 5 else (C["base_lo"] if v > H - 1 else C["base"])
-        iu, iv = int(u), int(v)
-        col = s if iu % 6 == 2 else b
-        if iv % 8 == 5 and (iu + (4 if (iv // 8) % 2 else 0)) % 8 == 5:
-            col = fl
-        if iv % 8 == 6 and (iu + 1 + (4 if (iv // 8) % 2 else 0)) % 8 == 5:
-            col = lf
-        if v < 4:
-            col = col * 0.86
-        return col
-    return f
+    """A plain painted wall in its base colour (no stripes, flowers or skirting). The other
+    arguments are kept so room descriptions don't need to change."""
+    b = pick(base)
+    return lambda u, v, p: b
 
 
 def wall(H, base_tex, decals, along="x"):

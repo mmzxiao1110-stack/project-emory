@@ -40,7 +40,14 @@ visible = false
 position = Vector2(35.6, 51.8)
 offset = Vector2(67.9, 21.7)
 color = Color(1.000, 0.831, 0.604, 1)
-energy = 1.60
+energy = 0.90
+height = 24
+
+[node name="Lamp1" type="PointLight2D" parent="Lamplight"]
+position = Vector2(103.3, 61.6)
+offset = Vector2(0.2, 11.9)
+color = Color(1.000, 0.886, 0.690, 1)
+energy = 0.63
 height = 24
 
 [node name="kid_painting_garden" type="Sprite2D" parent="."]

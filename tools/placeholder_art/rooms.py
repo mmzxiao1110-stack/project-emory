@@ -96,6 +96,7 @@ def bedroom():
     f, fp = kit.bed(130, 0)
     r.prop("bed", f, fp)
     r.light(5, 23, 38, "ffd49a", 80)          # the little lamp on the cabinet
+    r.ceiling_light(80, 46)
     # Claire's painting, hung on day 3 (one of three, chosen at school)
     for subject in ("garden", "mom", "house"):
         r.overlay(f"kid_painting_{subject}", wall_face(110, 126, 20, 32, tex=child_painting(subject)), visible=False)
@@ -295,14 +296,10 @@ def downstairs():
 
     # ---- lamps (they light up in the evening)
     r.light(194, 40, 12, "ffd9a0", 100)          # living room floor lamp
-    r.light(66, 44, 120, "ffe2b0", 85)           # over the dining table
-    r.light(88, 44, 40, "fff0d0", 80)            # kitchen ceiling
-    r.light(160, 40, 100, "ffd9a0", 60)          # hall
-    r.light(360, 44, 80, "ffd9a0", 85)           # piano room
-    r.light(356, 44, 200, "ffe2b0", 75)          # front hall
-    r.light(215, 44, 140, "f4f0ff", 55)          # bathroom
-    r.light(70, 44, 230, "ffe2b0", 65)           # mudroom
-    r.light(225, 40, 230, "ffd9a0", 70)          # hallway
+    # floating ceiling lights, one in each room (no chains: they just hang in the air)
+    for (x, z) in ((66, 120), (80, 44), (160, 60), (160, 160), (245, 60), (360, 80), (356, 205), (215, 150),
+                   (280, 155), (70, 232), (225, 232)):
+        r.ceiling_light(x, z)
 
     # ---- interactions
     r.interact("stairs", 6, 34, 64, 76)
@@ -375,7 +372,7 @@ def classroom():
     r.prop("teacher_desk", f + box(88, 96, 18, 21, 54, 60, lambda k: solid(hexc("8f3f3a") if k != "top" else hexc("a5544a"))), fp)
     r.billboard("apple", bb.apple(), 112, 56)
     for (lx, lz) in ((60, 50), (150, 50), (60, 110), (150, 110)):
-        r.light(lx, 48, lz, "f6f2e4", 80, 0.7)   # ceiling lights
+        r.ceiling_light(lx, lz, y=44, color="f6f2e4", strength=0.5)
     f, fp = kit.bookshelf(186, 2, w=26)
     r.prop("bookshelf", f, fp)
     r.billboard("globe", bb.globe(), 200, 18, footprint=(195, 205, 14, 20))
@@ -458,6 +455,7 @@ def flower_bed(base):
 def garden():
     W, D, H = 200, 130, 46
     r = Room("garden", W, D, H=H, yaw=20)
+    r.palette = "parasol"     # outdoors: "Woman with a Parasol" colours
     r.side_h = 20
     r.floor(0, W, 0, D, flower_bed(kit.grass()), "grass")
     r.back_tex = kit.wall(H, siding(H), [kit.d_door(28, 22, 34, color="pine"), kit.d_window(80, 30, 16, 20), kit.d_window(150, 26, 16, 20, "curtain_y")])

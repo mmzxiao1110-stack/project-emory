@@ -44,6 +44,11 @@ func _ready() -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_F8:
+		# F8: flip between the Monet look and the original colours
+		Scenes.look = "full" if Scenes.look == "monet" else "monet"
+		Scenes.palette_changed.emit()
+		Scenes.apply_tint(0.0)
 	if event.is_action_pressed(&"toggle_fullscreen"):
 		var fullscreen := DisplayServer.window_get_mode() == DisplayServer.WINDOW_MODE_FULLSCREEN
 		DisplayServer.window_set_mode(
