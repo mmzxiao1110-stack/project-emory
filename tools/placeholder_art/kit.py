@@ -46,6 +46,27 @@ C = {k: hexc(v) for k, v in {
 }.items()}
 
 
+# The house's materials in the colours of the cosy room picture (tools/palette/house.json):
+# warm cream walls, honey wood, slate-blue upholstery, rust and mint accents.
+for _k, _v in {"wall": "ecd0ac", "wall_g": "dac6ad", "wall_b": "d2bda0", "wall_y": "ecd0ac", "wall_s": "dac6ad",
+               "stripe": "dac6ad", "stripe_g": "c5b59a", "stripe_b": "c3ae8a", "stripe_y": "dac6ad", "stripe_s": "c5b59a",
+               "oak": "c29555", "oak_lo": "ab844b", "oak_hi": "dea03e", "oak_line": "7c5c31",
+               "wood": "956b39", "wood_lo": "734e25", "wood_lo2": "5c3613", "wood_hi": "aa763a", "wood_hi2": "b68149",
+               "pine": "c29555", "pine_lo": "aa763a", "pine_hi": "dea03e",
+               "sofa": "666e6a", "sofa_lo": "51534f", "sofa_hi": "7a837d",
+               "tile_a": "eadec9", "tile_b": "b0a898", "tile_c": "eadec9", "tile_d": "c5b59a",
+               "lino": "dac6ad", "lino_lo": "c5b59a", "lino_fleck": "b0a898",
+               "white": "eadec9", "white_lo": "c6d4c4", "cream": "eadec9", "cream_lo": "dac6ad",
+               "rug_red": "98551f", "rug_navy": "373d30", "rug_cream": "ecd0ac", "rug_gold": "dea03e",
+               "carpet": "b0a898", "carpet_lo": "a3937c", "carpet_hi": "c5b59a",
+               "quilt": "5dabb4", "quilt2": "93bd9d", "quilt3": "5dabb4", "quilt_pink": "e0b0c0", "quilt_lo": "7ba27f",
+               "chair_red": "98551f", "chair_red_lo": "734e25", "counter": "dea03e", "counter_lo": "c29555",
+               "book1": "98551f", "book2": "5dabb4", "book3": "7ba27f", "book4": "dea03e", "book5": "cd4685",
+               "curtain": "e0b0c0", "curtain_lo": "cd4685", "curtain_hi": "eadec9",
+               "black": "0d0d02", "black_hi": "373d30", "black_hi2": "51534f"}.items():
+    C[_k] = hexc(_v)
+
+
 def pick(c):
     return C[c] if isinstance(c, str) else np.array(c, float)
 
@@ -158,7 +179,8 @@ def wallpaper(H, base="wall", stripe="stripe", flower="flower", leaf="leaf"):
     """A plain painted wall in its base colour (no stripes, flowers or skirting). The other
     arguments are kept so room descriptions don't need to change."""
     b = pick(base)
-    return lambda u, v, p: b
+    skirt, skirt_top = pick("stripe_s") * 0.95, pick("cream")
+    return lambda u, v, p: (skirt if p[1] < 2.5 else (skirt_top if p[1] < 3.2 else b))
 
 
 def wall(H, base_tex, decals, along="x"):
@@ -438,6 +460,10 @@ def sofa(x0, z0, w=46, d=18, facing="front"):
         faces += box(x0, x0 + w, 0, 17, z0 + d - 6, z0 + d, lambda k: lambda u, v, p: (hi if k == "top" else (lo if int(v) > 14 else s)))
     faces += box(x0 - 4, x0, 0, 13, z0, z0 + d, lambda k: solid(hi if k == "top" else s))
     faces += box(x0 + w, x0 + w + 4, 0, 13, z0, z0 + d, lambda k: solid(hi if k == "top" else s))
+    # throw pillows on the seat, against the back
+    zp = z0 + 6 if facing == "front" else z0 + d - 10
+    for (px, col) in ((x0 + 3, hexc("e0b0c0")), (x0 + w - 10, hexc("93bd9d"))):
+        faces += box(px, px + 7, 8, 14, zp, zp + 3, lambda k, c=col: solid(c * (1.08 if k == "top" else 0.92)))
     return faces, (x0 - 4, x0 + w + 4, z0, z0 + d)
 
 
@@ -518,10 +544,16 @@ def bookshelf(x0, z0, w=24, d=8, h=34):
             if iu < 1 or iu >= w - 1 or iv < 1 or iv >= h - 1 or iv % 10 == 0:
                 return C["wood"]
             shelf_v = iv % 10
-            k = int(h2(iu, iv // 10) * 5)
-            if shelf_v < 2 + (iu % 3 == 0):
+            row = iv // 10
+            k = int(h2(iu, row) * 5)
+            tall = 5 + int(h2(iu * 7, row + 3) * 4)          # each book its own height
+            if h2(iu // 3, row * 5) > 0.82:
+                return C["wood_lo2"]                         # a gap on the shelf
+            if 10 - shelf_v > tall:
                 return C["wood_lo2"]
-            return books[k]
+            if (10 - shelf_v) == tall:
+                return books[k] * 1.12                       # the top of the book
+            return books[k] * (0.9 if iu % 2 else 1.0)
         return f
     return box(x0, x0 + w, 0, h, z0, z0 + d, tex), (x0, x0 + w, z0, z0 + d)
 

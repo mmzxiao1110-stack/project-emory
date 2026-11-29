@@ -11,7 +11,7 @@
 [node name="garden" type="Node2D"]
 y_sort_enabled = true
 script = ExtResource("1_script")
-room_size = Vector2i(258, 178)
+room_size = Vector2i(258, 188)
 room_yaw_degrees = 20.0
 depth_scale = 0.6428
 floor_y = 45.357
@@ -26,7 +26,7 @@ folder = "res://assets/rooms/garden"
 variants = 1
 
 [node name="Sunlight" type="PointLight2D" parent="."]
-position = Vector2(129.0, 89.0)
+position = Vector2(129.0, 94.0)
 energy = 1.0
 height = 120
 

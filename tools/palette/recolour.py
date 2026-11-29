@@ -1,7 +1,8 @@
 """Recolours pictures into one of the game's Monet palettes, writing new files next to the
 originals (the originals are never changed).
 
-  tools/palette/interior.json   20 colours from "Interior, after Dinner" (the house, indoors)
+  tools/palette/house.json      36 colours from the cosy room picture (the house, indoors)
+  tools/palette/interior.json   20 colours from "Interior, after Dinner" (the old house look)
   tools/palette/parasol.json    16 colours from "Woman with a Parasol" (outside)
 
   python tools/palette/recolour.py interior sprite.png            -> sprite_in.png
@@ -19,7 +20,7 @@ import numpy as np
 from PIL import Image
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-SUFFIX = {"interior": "_in", "parasol": "_out", "walk": "_out"}
+SUFFIX = {"interior": "_in", "house": "_in", "parasol": "_out", "walk": "_out"}
 B4 = (np.array([[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]]) + 0.5) / 16
 
 

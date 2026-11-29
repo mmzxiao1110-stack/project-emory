@@ -1,8 +1,11 @@
 extends Control
 ## The root of the game.
 ##
-## The world is drawn into a 240 x 135 SubViewport and scaled up by a whole number so every
-## game pixel stays a crisp square, with black bars if the window doesn't divide evenly.
+## The game is 240 x 135 game pixels, drawn at twice that (480 x 270, RESOLUTION) and scaled up
+## by a whole number, so the camera can zoom by halves (1.5x) and every art pixel still comes out
+## as a whole number of screen pixels (9 in a 1440 x 810 window, 12 in 1920 x 1080). Black bars
+## fill the rest if the window doesn't divide evenly. The dialogue box, worksheet, captions and
+## fade are drawn at 2x so they look the same as before.
 ## The Overlay layer is drawn at full screen resolution (for 3D jumpscares, big pictures).
 ##
 ## For testing you can start anywhere: run with  -- --start=room:spawn:day:phase
@@ -10,6 +13,7 @@ extends Control
 ## Add --walk=right --shots=<folder> to walk and save screenshots (tests/walk_and_shoot.gd).
 
 const GAME_SIZE := Vector2i(240, 135)
+const RESOLUTION := 2
 
 @onready var game_view: SubViewportContainer = $GameView
 @onready var viewport: SubViewport = $GameView/GameViewport
@@ -18,6 +22,8 @@ const GAME_SIZE := Vector2i(240, 135)
 func _ready() -> void:
 	get_viewport().size_changed.connect(_fit_game_view)
 	_fit_game_view()
+	for layer in ["DialogueBox", "Worksheet", "FadeLayer", "Caption"]:
+		(viewport.get_node(layer) as CanvasLayer).scale = Vector2.ONE * RESOLUTION
 	Scenes.setup(viewport.get_node("World"), viewport.get_node("Camera"), viewport.get_node("World/Claire"),
 		viewport.get_node("FadeLayer/Fade"), viewport.get_node("Tint"))
 	var room := "bedroom"
@@ -58,6 +64,7 @@ func _unhandled_input(event: InputEvent) -> void:
 func _fit_game_view() -> void:
 	var window := get_viewport_rect().size
 	var factor := maxi(1, mini(int(window.x) / GAME_SIZE.x, int(window.y) / GAME_SIZE.y))
-	game_view.stretch_shrink = factor
-	game_view.size = GAME_SIZE * factor
+	var shrink := maxi(1, factor / RESOLUTION)
+	game_view.stretch_shrink = shrink
+	game_view.size = GAME_SIZE * RESOLUTION * shrink
 	game_view.position = ((window - game_view.size) / 2.0).floor()

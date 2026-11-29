@@ -32,6 +32,10 @@ B4 = (np.array([[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]]) +
 OUTLINE = np.array([46, 31, 26], float)
 
 
+BACKGROUND = None   # set below (dark grey, around the house)
+C_EDGE = None       # the floor edge: top line, planks, plank joints, bottom line
+
+
 def hexc(h):
     h = h.lstrip("#")
     return np.array([int(h[i:i + 2], 16) for i in (0, 2, 4)], float)
@@ -105,6 +109,10 @@ def same(f):
     return lambda kind: f
 
 
+BACKGROUND = hexc("2b2b2d")
+C_EDGE = [hexc("c29555"), hexc("956b39"), hexc("734e25"), hexc("5c3613")]
+
+
 # --------------------------------------------------------------------------- room
 class Room:
     def __init__(self, name, W, D, H=46, yaw=20.0, pitch=40.0, T=5, ledge=5, margin=6):
@@ -130,7 +138,8 @@ class Room:
         self.walls = []           # explicit walls (see wall_x / wall_z); empty = the classic box shell
         self.door_h = 34          # height of doorways in full walls (the wall continues above them)
         self.lights = []          # lamps (see light())
-        self.palette = "interior" # the Monet palette for this room (tools/palette): interior or parasol
+        self.palette = "house"    # the palette for this room's look (tools/palette): house or parasol
+        self.slab = 12            # how thick the floor is: a wooden edge under the front and side
         self.lamp_strength = 1.0
 
     # ---- camera
@@ -219,6 +228,13 @@ class Room:
         faces = []
         for (x0, x1, z0, z1, tex, surface) in self.floors:
             faces.append(Face((x0, 0, z0), (x1 - x0, 0, 0), (0, 0, z1 - z0), tex, 1.0, (0, 1, 0), next_ident(), "floor"))
+        if self.slab > 0:
+            # the floor's thick wooden edge, like a doll's house standing in the dark
+            T, s = self.T, self.slab
+            edge = lambda k: (lambda u, v, p: C_EDGE[0] if p[1] > -1.2 else (C_EDGE[3] if p[1] < -s + 1.2 else
+                              (C_EDGE[2] if int(p[0] + p[2]) % 14 == 0 else C_EDGE[1])))
+            faces += box(-T, self.W + T, -s, 0, -T, self.D + T, edge, sides=("front", "right", "left"),
+                         shades={"front": 0.92, "right": 0.8, "left": 0.8})
         return faces + self.wall_faces
 
     def all_walls(self):
@@ -265,14 +281,14 @@ class Room:
     def run_faces(self, run):
         w = run["wall"]
         x0, x1, z0, z1 = run["box"]
-        cap = hexc("2b2235")
+        cap = hexc("e8d7bd")       # the cut-away tops of the walls, light like the picture
         if w["tex"] is None:
-            tex = lambda k: solid(cap if k == "top" else cap * 0.8)
+            tex = lambda k: solid(cap if k == "top" else hexc("c5b59a"))
             shades = {"top": 1, "front": 1, "back": 1, "left": 1, "right": 1}
         else:
             face_tex = self._cased(w)
             long_faces = ("front", "back") if w["axis"] == "x" else ("left", "right")
-            tex = lambda k: face_tex if k in long_faces else solid(cap if k == "top" else cap * 1.25)
+            tex = lambda k: face_tex if k in long_faces else solid(cap if k == "top" else hexc("dac6ad"))
             shades = {"top": 1.0, "front": 0.97, "back": 0.97, "left": 0.84, "right": 0.84}
             if w["axis"] == "x":
                 shades.update(left=1.0, right=1.0)
@@ -299,11 +315,10 @@ class Room:
         return f
 
     # ---- lighting
-    def ceiling_light(self, x, z, y=38, color="ffe2b0", radius=80, strength=0.7):
-        """A lampshade hanging from a long cord that runs up past the top of the picture, as if
-        the house were a doll's house lit from above, with its light."""
-        self.billboards[f"ceiling_light_{len(self.billboards)}"] = dict(image=floating_shade(), x=x, z=z, y=y - 8, footprint=None, days=None,
-                                                                        cord=True)
+    def ceiling_light(self, x, z, y=33, color="ffe2b0", radius=80, strength=0.7):
+        """Light from the ceiling. The lamp itself isn't drawn: from this camera angle a lamp hanging
+        in the middle of a room looks like it's standing on the floor, and a cord up to the ceiling
+        would cross into the rooms behind. (with_cord() and floating_shade() can draw one.)"""
         self.light(x, y, z, color, radius, strength)
 
     def light(self, x, y, z, color="ffd9a0", radius=90, strength=1.0):
@@ -335,7 +350,7 @@ class Room:
         T = self.T
         for x in (-T, self.W + T):
             for z in (-T, self.D + T):
-                for y in (0, self.H):
+                for y in (-self.slab, self.H):
                     pts.append(self.cam((x, y, z)))
         for run in self.wall_runs():
             x0, x1, z0, z1 = run["box"]
@@ -605,7 +620,9 @@ class Room:
                 continue
             img = bb["image"]
             if bb.get("cord"):
-                img = with_cord(img, self.scr((bb["x"], bb.get("y", 0.0), bb["z"]))[1])
+                bottom = self.scr((bb["x"], bb.get("y", 0.0), bb["z"]))[1]
+                ceiling = self.scr((bb["x"], self.H, bb["z"]))[1]
+                img = with_cord(img, bottom - ceiling)
             self.render_billboard(img, bb["x"], bb["z"], buf, obj=k, y=bb.get("y", 0.0))
         return buf
 
@@ -629,14 +646,16 @@ class Room:
             col = edges(col, buf["ident"], 0.88)
             col = object_outline(col, buf)
             canvas = np.zeros_like(col)
-            canvas[:, :, :3] = hexc("0d0a12")
+            canvas[:, :, :3] = BACKGROUND
             canvas[:, :, 3] = 255
             m = col[:, :, 3] > 0
             canvas[m] = col[m]
             save(canvas, os.path.join(art_dir, f"background_d{day}.png"))
-            # the same room in the Monet palette (the "monet" look): the house in the colours of
-            # "Interior, after Dinner", outdoors in "Woman with a Parasol" (tools/palette)
-            save(recolour(canvas, load_palette(self.palette)), os.path.join(art_dir, f"background_d{day}_monet.png"))
+            # the same room in only the colours of its palette (the default look): the house in the
+            # colours of the cosy room picture, the garden in "Woman with a Parasol" (tools/palette)
+            look = recolour(canvas, load_palette(self.palette))
+            look[~m] = canvas[~m]                      # the dark grey background stays as it is
+            save(look, os.path.join(art_dir, f"background_d{day}_monet.png"))
             save(encode_depth(buf), os.path.join(art_dir, f"depth_d{day}.png"))
             # light maps: only light, never art (Godot's 2D lights use them; see room_picture.gd)
             save(self.sun_layer(buf, blockers), os.path.join(art_dir, f"light_sun_d{day}.png"))
@@ -681,10 +700,10 @@ class Room:
         return nodes
 
 
-def with_cord(shade, anchor_y):
-    """The lampshade with its cord above it, long enough to reach the top of the picture."""
+def with_cord(shade, length):
+    """The lampshade with its cord above it, up to the ceiling, ending in a small ceiling cap."""
     h, w = shade.shape[:2]
-    n = max(0, int(round(anchor_y)) - h)
+    n = max(0, int(round(length)) - h)
     img = np.zeros((n + h, w, 4))
     img[n:] = shade
     cx = (w - 1) // 2
@@ -692,8 +711,11 @@ def with_cord(shade, anchor_y):
     img[:n, cx + 1, :3] = (112, 94, 70)                     # ...and in shade on the right
     img[:n, cx:cx + 2, 3] = 255
     if n > 2:
-        img[n - 2:n, cx - 1:cx + 3, :3] = (120, 96, 60)      # where the cord meets the cap
+        img[n - 2:n, cx - 1:cx + 3, :3] = (120, 96, 60)      # where the cord meets the shade
         img[n - 2:n, cx - 1:cx + 3, 3] = 255
+    if n > 4:
+        img[0:2, max(0, cx - 2):cx + 4, :3] = (232, 215, 189)  # the cap on the ceiling
+        img[0:2, max(0, cx - 2):cx + 4, 3] = 255
     return img
 
 

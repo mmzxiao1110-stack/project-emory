@@ -40,7 +40,7 @@ func _run() -> void:
 			var view := get_tree().root.get_node("Main/GameView") as Control
 			if view != null:
 				img = img.get_region(Rect2i(Vector2i(view.position), Vector2i(view.size)))
-				img.resize(240, 135, Image.INTERPOLATE_NEAREST)
+				img.resize(480, 270, Image.INTERPOLATE_NEAREST)
 			img.save_png("%s/walk_%03d.png" % [shots_dir, n])
 			n += 1
 		await get_tree().create_timer(every).timeout

@@ -39,9 +39,9 @@ armchair by the front door. Claire searches the house for the key and leaves.
 How it's built, and a spoiler list, are in `docs/chapter2_SPOILERS.md`. Day 3 runs straight on
 into day 4; the game shows no chapter cards.
 
-**Lamps:** every ceiling lamp in the house hangs from a long cord that runs up off the top of the
-picture, as if the house were a doll's house lit from above. Cords come from `ceiling_light()`
-in `tools/placeholder_art/iso.py`.
+**Ceiling lights:** rooms are lit from the ceiling, but the lamps themselves aren't drawn. From
+this camera angle a hanging lamp looks like it's standing on the floor. `ceiling_light()` in
+`tools/placeholder_art/iso.py` adds only the light.
 
 ## Folders
 
@@ -202,22 +202,34 @@ script (cutscenes, changing scenes). The full list is at the top of `scripts/aut
 
 ## How the screen works
 
-The game world is drawn at **240 × 135** and scaled up by a whole number so every pixel stays a
-sharp square: 6× in the default 1440 × 810 window, 8× in fullscreen on a 1920 × 1080 monitor.
+The game is drawn at twice its pixel size (**480 × 270**) and scaled up by a whole number. That
+way the camera can zoom by halves and every art pixel is still a whole number of screen pixels:
+
+- **House rooms:** zoomed 1.5×, so each art pixel is 9 screen pixels in the default
+  1440 × 810 window, or 12 in fullscreen at 1920 × 1080.
+- **The walk:** zoomed 2×.
+- **Changing it:** zoom is `camera_zoom` on each room (`scripts/room.gd`, default 1.5).
+  Use halves (1, 1.5, 2...).
+- **The dialogue box, worksheet and captions** are drawn at 2× so they look the same.
+- **Characters** are always drawn on whole art pixels, even while walking.
 Anything placed in the **Overlay** layer of `scenes/main.tscn` is drawn at full screen resolution
 on top (reserved for the 3D jumpscares). Each time of day tints the world (`Scenes.PHASE_TINT`).
 
-## The Monet look
+## The look (colours)
 
-The game is coloured with two Claude Monet paintings. It's on by default.
+Each place uses only the colours of one picture. It's on by default.
 
-- **Indoors:** the 20 colours of *Interior, after Dinner* (`tools/palette/interior.json`).
-  Lamps glow in the daytime too, and lights float under the ceilings.
+- **The house (bedroom, downstairs, classroom):** the 36 colours of the cosy isometric room
+  picture (`tools/palette/house.json`).
+  - Warm cream walls with light tops, honey wood floors and a thick wooden floor edge.
+  - The house sits on a dark grey background.
+  - The materials are set at the top of `tools/placeholder_art/kit.py`.
 - **The garden behind the house:** the 16 colours of *Woman with a Parasol*
   (`tools/palette/parasol.json`).
 - **The walk to school:** the colours of the garden reference picture (`tools/palette/walk.json`).
-- **Switch:** Project Settings > Emory > Look (`monet` or `full`; turn on Advanced Settings to
-  see it). Press **F8** while playing to flip between them. The walk changes at the next
+- **Switch:** Project Settings > Emory > Look. `monet` (the name is left over from earlier) is
+  the palette look; `full` is unlimited colour. Turn on Advanced Settings to see it. Press **F8**
+  while playing to flip between them. The walk changes at the next
   scene change.
 - **Your sprites never change.** The game loads a recoloured copy next to each picture:
   - characters `spr_claire_in.png`
@@ -226,7 +238,7 @@ The game is coloured with two Claude Monet paintings. It's on by default.
 
   If no copy exists, it uses your original.
 - **Making the copies:** after editing a sprite, run
-  `python tools/palette/recolour.py interior --keep-skin assets/sprites/claire/spr_claire.png`
+  `python tools/palette/recolour.py house --keep-skin assets/sprites/claire/spr_claire.png`
   (writes `spr_claire_in.png`; `--keep-skin` keeps faces and hands in your own skin colours). `rooms.py` and `street.py` make their own copies when they run.
 
 ## Drawing for the angled view

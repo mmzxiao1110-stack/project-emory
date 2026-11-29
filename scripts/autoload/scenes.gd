@@ -91,7 +91,8 @@ func _swap(room_id: String, spawn: String) -> void:
 		claire.reload_sheet()   # the right colours for this room (indoor or outdoor palette)
 	if room.has_method("place_claire"):
 		room.place_claire(claire, spawn)
-	camera.zoom = Vector2.ONE * float(room.get("camera_zoom") if room.get("camera_zoom") != null else 1.0)
+	# the game draws at 2x (main.gd RESOLUTION), so the camera zooms twice as far
+	camera.zoom = Vector2.ONE * 2.0 * float(room.get("camera_zoom") if room.get("camera_zoom") != null else 1.0)
 	camera.room = room
 	camera.set_bounds(Rect2i(Vector2i.ZERO, room.room_size))
 	camera.reset_smoothing()
