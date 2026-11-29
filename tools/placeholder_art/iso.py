@@ -688,11 +688,12 @@ def with_cord(shade, anchor_y):
     img = np.zeros((n + h, w, 4))
     img[n:] = shade
     cx = (w - 1) // 2
-    img[:n, cx, :3] = (156, 136, 104)
-    img[:n, cx, 3] = 255
+    img[:n, cx, :3] = (170, 150, 116)                       # a 2-pixel rope: lit on the left
+    img[:n, cx + 1, :3] = (112, 94, 70)                     # ...and in shade on the right
+    img[:n, cx:cx + 2, 3] = 255
     if n > 2:
-        img[n - 2:n, cx - 1:cx + 2, :3] = (120, 96, 60)      # where the cord meets the cap
-        img[n - 2:n, cx - 1:cx + 2, 3] = 255
+        img[n - 2:n, cx - 1:cx + 3, :3] = (120, 96, 60)      # where the cord meets the cap
+        img[n - 2:n, cx - 1:cx + 3, 3] = 255
     return img
 
 
