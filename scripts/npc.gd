@@ -173,3 +173,10 @@ func _update_facing(to: Vector2) -> void:
 		facing = "right" if to.x > 0 else "left"
 	else:
 		facing = "down" if to.y > 0 else "up"
+
+
+## Draws the sprite on whole game pixels even while walking between them (the game is drawn at
+## 2x, so it could otherwise sit half a pixel off the room).
+func _process(_delta: float) -> void:
+	if sprite != null:
+		sprite.position = position.round() - position

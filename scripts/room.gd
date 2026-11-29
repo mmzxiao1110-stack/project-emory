@@ -20,8 +20,9 @@ extends Node2D
 ## Background sounds: house, bedroom, street, class, garden (see Audio.AMBIENCE).
 @export var ambience := "house"
 @export var outdoors := false
-## How close the camera is: 2 makes every pixel twice as big (the walk to school).
-@export var camera_zoom := 2.0
+## How close the camera is, in halves: 1.5 for the house rooms, 2 for the walk to school.
+## (The game draws at twice its pixel size, so halves still give whole screen pixels.)
+@export var camera_zoom := 1.5
 ## The light where no lamp or sun reaches, multiplied with the time of day's tint.
 @export var ambient := Color.WHITE
 ## Screen height of the floor's far corner (written by the generator; the depth map counts from it).

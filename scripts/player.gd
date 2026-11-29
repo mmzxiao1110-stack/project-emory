@@ -242,3 +242,10 @@ func _load_sheet() -> void:
 		sprite.material = Occlusion.material(sheet)   # follows the outfit (its own normal map)
 	sprite.offset = Vector2(-8, -sprite_height())
 	_play("idle_" + facing)
+
+
+## Draws the sprite on whole game pixels even while walking between them (the game is drawn at
+## 2x, so it could otherwise sit half a pixel off the room).
+func _process(_delta: float) -> void:
+	if sprite != null:
+		sprite.position = position.round() - position

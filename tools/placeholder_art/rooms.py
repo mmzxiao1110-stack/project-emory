@@ -112,6 +112,7 @@ def bedroom():
     r.prop("bed_d4", f + box(130, 160, 12, 12.6, 17, 55, cover) + box(128.6, 130, 12, 19, 20, 44, rail) + box(128.6, 130, 0, 19, 21, 22, rail)
            + box(128.6, 130, 0, 19, 42, 43, rail), fp, days=[4])
     r.light(5, 23, 38, "ffd49a", 80)          # the little lamp on the cabinet
+    r.billboard("plant", bb.potted_plant(), 150, 80, footprint=(144, 156, 74, 86))
     r.ceiling_light(80, 46)
     # Claire's painting, hung on day 3 (one of three, chosen at school)
     for subject in ("garden", "mom", "house"):
@@ -196,6 +197,8 @@ def _downstairs_shared(r, moved):
         r.prop("chair_front_left_turned", f, fp, days=[2])   # a chair left at a slightly different angle
     f, fp = kit.drawers(108, 98, w=28, d=10, h=20)
     r.prop("sideboard", f + box(114, 120, 20, 27, 100, 105, lambda k: solid(hexc("e8e2d0") if k == "top" else hexc("c9c2ae"))), fp)
+
+    r.billboard("plant_dining", bb.potted_plant(), 12, 104, footprint=(6, 18, 98, 110))
 
     # ---- mudroom
     wm = lambda k: (lambda u, v, p: hexc("3a3d48") if (k == "front" and (u - 7) ** 2 + (v - 8) ** 2 < 16) else (C["white"] if k != "top" else C["enamel"]))
@@ -341,6 +344,7 @@ def downstairs():
     r.prop("bookshelf", f + box(288, 292, 34, 36, 4, 7, same(solid(hexc("e8d2b8")))), fp)   # seashell on top
     r.billboard("floor_lamp", bb.floor_lamp(), 194, 10, footprint=(190, 198, 6, 14))
     r.billboard("plant_moved", bb.potted_plant(), 196, 46, footprint=(190, 202, 40, 52), days=[2])
+    r.billboard("plant_living", bb.potted_plant(), 300, 98, footprint=(294, 306, 92, 104))
     r.overlay("extra_door_d3", side_face(18, 40, 0, 34, 181.5, lambda u, v, p: kit.d_door(0, 22, 34)[4](40 - p[2], 34 - v)), days=[3, 4])
 
     # ---- piano room
@@ -486,6 +490,7 @@ def downstairs_moved():
     r.prop("side_table", f + box(382, 388, 14, 18, 242, 246, lambda k: solid(hexc("c9a24e") if k == "top" else hexc("9b7a34"))), fp)  # music box
     r.billboard("floor_lamp", bb.floor_lamp(), 318, 156, footprint=(314, 322, 152, 160))
     r.billboard("coat_rack", bb.coat_rack(), 392, 250, footprint=(388, 396, 246, 254))
+    r.billboard("plant_living", bb.potted_plant(), 392, 158, footprint=(386, 398, 152, 164))
     r.light(318, 40, 158, "ffd9a0", 100)
 
     for (x, z) in ((245, 55), (280, 155), (360, 80), (356, 205)):

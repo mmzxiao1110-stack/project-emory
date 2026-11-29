@@ -11,7 +11,7 @@
 [node name="classroom" type="Node2D"]
 y_sort_enabled = true
 script = ExtResource("1_script")
-room_size = Vector2i(283, 198)
+room_size = Vector2i(283, 207)
 room_yaw_degrees = 20.0
 depth_scale = 0.6428
 floor_y = 48.422
@@ -26,7 +26,7 @@ folder = "res://assets/rooms/classroom"
 variants = 3
 
 [node name="Sunlight" type="PointLight2D" parent="."]
-position = Vector2(141.5, 99.0)
+position = Vector2(141.5, 103.5)
 energy = 1.0
 height = 120
 
@@ -35,28 +35,28 @@ visible = false
 
 [node name="Lamp0" type="PointLight2D" parent="Lamplight"]
 position = Vector2(103.0, 58.1)
-offset = Vector2(38.5, 40.9)
+offset = Vector2(38.5, 45.4)
 color = Color(0.965, 0.949, 0.894, 1)
 energy = 0.45
 height = 24
 
 [node name="Lamp1" type="PointLight2D" parent="Lamplight"]
 position = Vector2(187.6, 77.9)
-offset = Vector2(-46.1, 21.1)
+offset = Vector2(-46.1, 25.6)
 color = Color(0.965, 0.949, 0.894, 1)
 energy = 0.45
 height = 24
 
 [node name="Lamp2" type="PointLight2D" parent="Lamplight"]
 position = Vector2(82.5, 94.3)
-offset = Vector2(59.0, 4.7)
+offset = Vector2(59.0, 9.2)
 color = Color(0.965, 0.949, 0.894, 1)
 energy = 0.45
 height = 24
 
 [node name="Lamp3" type="PointLight2D" parent="Lamplight"]
 position = Vector2(167.0, 114.1)
-offset = Vector2(-25.5, -15.1)
+offset = Vector2(-25.5, -10.6)
 color = Color(0.965, 0.949, 0.894, 1)
 energy = 0.45
 height = 24
