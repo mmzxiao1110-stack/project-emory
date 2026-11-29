@@ -1,0 +1,8 @@
+{
+ "note": "Skin colours. Pixels in these colours keep their colour in the Monet look (recolour.py --keep-skin) and are lit flat, facing the camera (tools/pixel_lighter/flat_faces.py), so faces don't get a dark stripe. Add your own skin colours here if you draw new characters.",
+ "colours": ["#fff3d5", "#ffecba", "#dbc58c",
+             "#f7dcc0", "#ebc7a4", "#c99d7a",
+             "#e6c09a", "#d1a47c", "#a87b58",
+             "#b98a64", "#9c6e4b", "#7a5236",
+             "#d9d6cc", "#c2bfb4", "#9e9b92"]
+}

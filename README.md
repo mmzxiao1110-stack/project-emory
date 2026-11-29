@@ -99,6 +99,11 @@ lighting in them**, so you can redraw them freely (keep the size).
   sprite, Normal > Create > Apply, Normal > Export, and save it as `<name>_n.png`. Or run
   `node tools/pixel_lighter/make_normals.js path/to/sprite.png` to do it automatically. A sprite
   without a normal map is still lit, just flat.
+- **Faces:** after making a character's normal map, run
+  `python tools/pixel_lighter/flat_faces.py path/to/sprite.png`. The Lighter shapes a face like
+  a ball, so a lamp from one side darkens half of it (it looks like a glitch). This makes skin
+  face the camera so faces are lit evenly; hair and clothes keep their shape. Skin colours are
+  listed in `tools/palette/skin.json`; add yours if you draw new characters.
 - **Lamps** are `PointLight2D` nodes (`Lamplight/Lamp0`, `Lamp1`... in each room scene) with Pixel
   Art Lighter's Brightness and Height from `tools/pixel_lighter/settings.json`. The evening
   darkness there is the tool's Ambient. Each lamp's reach is a light map
@@ -221,8 +226,8 @@ The game is coloured with two Claude Monet paintings. It's on by default.
 
   If no copy exists, it uses your original.
 - **Making the copies:** after editing a sprite, run
-  `python tools/palette/recolour.py interior assets/sprites/claire/spr_claire.png`
-  (writes `spr_claire_in.png`). `rooms.py` and `street.py` make their own copies when they run.
+  `python tools/palette/recolour.py interior --keep-skin assets/sprites/claire/spr_claire.png`
+  (writes `spr_claire_in.png`; `--keep-skin` keeps faces and hands in your own skin colours). `rooms.py` and `street.py` make their own copies when they run.
 
 ## Drawing for the angled view
 

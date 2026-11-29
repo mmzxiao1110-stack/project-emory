@@ -7,6 +7,7 @@ originals (the originals are never changed).
   python tools/palette/recolour.py interior sprite.png            -> sprite_in.png
   python tools/palette/recolour.py parasol  sprite.png            -> sprite_out.png
   python tools/palette/recolour.py interior a.png --out b.png
+  python tools/palette/recolour.py interior --keep-skin sprite.png   (faces keep their colour)
 
 Each pixel becomes the nearest palette colour as the eye sees it (in OKLab, which compares
 brightness and colour the way we perceive them). Transparent pixels stay transparent.
@@ -71,10 +72,36 @@ def recolour(rgba, palette, dither=0.0, fit_light=False, mute=1.0):
     return out
 
 
-def recolour_file(name, src, dst=None, **kw):
+def skin_colours():
+    """The skin colours in tools/palette/skin.json, as a set of (r, g, b)."""
+    cols = json.load(open(os.path.join(HERE, "skin.json")))["colours"]
+    return {tuple(int(c[i:i + 2], 16) for i in (1, 3, 5)) for c in cols}
+
+
+def skin_mask(rgba):
+    """True where a pixel is skin, plus the eyes and mouth between skin pixels on a row."""
+    rgba = np.asarray(rgba)
+    skin = np.zeros(rgba.shape[:2], bool)
+    for c in skin_colours():
+        skin |= (rgba[..., 0] == c[0]) & (rgba[..., 1] == c[1]) & (rgba[..., 2] == c[2]) & (rgba[..., 3] > 0)
+    filled = skin.copy()
+    for d in (1, 2, 3):
+        left = np.zeros_like(skin)
+        right = np.zeros_like(skin)
+        left[:, d:] = skin[:, :-d]
+        right[:, :-d] = skin[:, d:]
+        filled |= left & right & (rgba[..., 3] > 0)
+    return filled
+
+
+def recolour_file(name, src, dst=None, keep_skin=False, **kw):
     dst = dst or src[:-4] + SUFFIX.get(name, "_" + name) + ".png"
     img = np.array(Image.open(src).convert("RGBA"), float)
-    Image.fromarray(recolour(img, load_palette(name), **kw).astype(np.uint8), "RGBA").save(dst)
+    out = recolour(img, load_palette(name), **kw)
+    if keep_skin:
+        m = skin_mask(img.astype(int))
+        out[m] = img[m]
+    Image.fromarray(out.astype(np.uint8), "RGBA").save(dst)
     return dst
 
 
@@ -85,6 +112,8 @@ if __name__ == "__main__":
         i = args.index("--out")
         out = args[i + 1]
         args = args[:i] + args[i + 2:]
+    keep = "--keep-skin" in args
+    args = [a for a in args if a != "--keep-skin"]
     pal = args[0]
     for f in args[1:]:
-        print("wrote", recolour_file(pal, f, out))
+        print("wrote", recolour_file(pal, f, out, keep_skin=keep))
