@@ -34,7 +34,7 @@ func _follow() -> void:
 	if target == null:
 		return
 	var desired := target.global_position + look_offset
-	var half := Vector2(get_viewport_rect().size) / 2.0
+	var half := Vector2(get_viewport_rect().size) / 2.0 / zoom
 	if _bounds.has_area():
 		# Clamp ourselves (not just via limits) so the rounded position is the one shown.
 		# A room smaller than the screen stays centred.

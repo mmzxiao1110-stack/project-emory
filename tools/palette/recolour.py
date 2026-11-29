@@ -18,7 +18,7 @@ import numpy as np
 from PIL import Image
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-SUFFIX = {"interior": "_in", "parasol": "_out"}
+SUFFIX = {"interior": "_in", "parasol": "_out", "walk": "_out"}
 B4 = (np.array([[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]]) + 0.5) / 16
 
 

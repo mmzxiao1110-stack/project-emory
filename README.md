@@ -97,11 +97,29 @@ The ground floor (`downstairs()` in `rooms.py`) is a whole house plan: walls are
 `wall_x` / `wall_z` (with doorways), doors with `door_leaf`, lamps with `light`. Its docstring
 has a map.
 
-**Street.** Claire walks along the park side of the road: the iron fence and the park are
-behind her, a wide sidewalk under her feet, a narrow road, and a strip of park with bushes
-along the bottom of the screen. Every piece (trees, bushes, the pond, the fence,
-signs, benches, cars, clouds, birds...) is its own PNG in `assets/street/`. Replace any of them
-with the same file name. To move things, edit `data/street_layouts.json`.
+**Street.** The walk to school is seen from the side, close up: the camera is zoomed 2x
+(`camera_zoom` on the room), so the screen shows 120 × 68 game pixels and every pixel is twice
+as big. Claire walks along a cream flagstone path through a garden park. Behind her is a rose
+hedge, then the park (pavilions, stone lanterns, fountains, cypresses), then a huge forest. In
+front of her are a rose bed and lily ponds, and the cars go past nearest the camera as dark,
+out-of-focus shapes. The colours come from the garden reference picture
+(`tools/palette/walk.json`).
+
+- **Art:** `assets/street/gw_*.png`, made by `tools/placeholder_art/garden_walk.py`. Replace any
+  of them with the same file name.
+- **Light (none of it is painted into the art):**
+  - Dappled sun: Godot lights with the light texture `gw_dapple.png`, on the Pixel Art Lighter
+    normal maps (`gw_*_n.png`).
+  - Beams through the canopy: `gw_shafts.png`.
+  - A glow on the brightest leaves and flowers: `gw_*_glow.png`.
+  - The lanterns and lamp posts are lit and flicker.
+  - On day 3 the light, the water and the birds hold still.
+- **If you redraw a piece**, remake its normal map:
+  `PRESET=object node tools/pixel_lighter/make_normals.js assets/street/gw_pavilion.png`
+  (use `PRESET=terrain` for the long strips). Delete its `_glow.png` if you don't want a glow.
+- **Where things stand:** the signs, benches, mailboxes and so on come from
+  `data/street_layouts.json`. The park is scattered from a seed per day (`_scatter_park` in
+  `scripts/rooms/street.gd`).
 
 The school is drawn in 3D from 91 angles (`assets/street/school_3d.png`, a grid of frames,
 described by `school_3d.json`); the game picks the frame for where the school is on screen, so
@@ -110,9 +128,10 @@ your own flat drawing instead, save it as `school_3d.png` and set `"frames": 1, 
 "rows": 1` (and the size and `anchor`, the bottom middle of the front wall) in the JSON.
 Claire's house at the start of the walk works the same way (`home_3d.png`, rendered by
 `tools/placeholder_art/house3d.py`). Trees, bushes and plants everywhere come from
-`tools/placeholder_art/pixel_trees.py` (`clumpy()` for leafy trees, `drooping_pine()` for
-firs). If you replace a street PNG, delete its `_out.png` copy or remake it with
-`python tools/palette/recolour.py parasol <file>`, or the Monet look keeps showing the old one. On day 3 the walk is three separate stretches of street
+`tools/placeholder_art/pixel_trees.py`. The older street pieces that are still used (signs,
+mailbox, picket fence, the house and the school) have `_out.png` copies in the walk's colours
+for the Monet look. If you replace one, delete its `_out.png` or remake it with
+`python tools/palette/recolour.py walk <file>`. On day 3 the walk is three separate stretches of street
 (`3a`, `3b`, `3c` in the JSON).
 
 ## Swapping in your own sounds
@@ -173,15 +192,16 @@ The game is coloured with two Claude Monet paintings. It's on by default.
 
 - **Indoors:** the 20 colours of *Interior, after Dinner* (`tools/palette/interior.json`).
   Lamps glow in the daytime too, and lights float under the ceilings.
-- **Outdoors (the walk, the garden):** the 16 colours of *Woman with a Parasol*
+- **The garden behind the house:** the 16 colours of *Woman with a Parasol*
   (`tools/palette/parasol.json`).
+- **The walk to school:** the colours of the garden reference picture (`tools/palette/walk.json`).
 - **Switch:** Project Settings > Emory > Look (`monet` or `full`; turn on Advanced Settings to
   see it). Press **F8** while playing to flip between them. The walk changes at the next
   scene change.
 - **Your sprites never change.** The game loads a recoloured copy next to each picture:
   - characters `spr_claire_in.png`
   - rooms `background_d1_monet.png`
-  - street art `tree_oak_out.png`
+  - older street pieces `mailbox_out.png`
 
   If no copy exists, it uses your original.
 - **Making the copies:** after editing a sprite, run

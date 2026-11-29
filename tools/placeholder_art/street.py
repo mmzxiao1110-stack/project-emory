@@ -1177,12 +1177,12 @@ if __name__ == "__main__":
     import house3d
     school3d.main()
     house3d.main()
-    # the Monet look: a copy of every picture in the colours of "Woman with a Parasol"
-    # (name_out.png, loaded by street.gd when Project Settings > Emory > Look is "monet")
+    # the Monet look: a copy of every picture in the colours of the garden picture
+    # (tools/palette/walk.json; name_out.png, loaded by street.gd when the look is "monet")
     sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "palette"))
     import recolour
     for f in sorted(os.listdir(OUT)):
-        if f.endswith(".png") and not f.endswith("_out.png"):
+        if f.endswith(".png") and not f.endswith(("_out.png", "_n.png", "_glow.png")) and not f.startswith("gw_"):
             soft = f.startswith(("sky_", "cloud_", "park_", "lake"))
-            recolour.recolour_file("parasol", os.path.join(OUT, f), dither=0.5 if soft else 0.0)
+            recolour.recolour_file("walk", os.path.join(OUT, f), dither=0.5 if soft else 0.0)
     print("wrote", OUT)

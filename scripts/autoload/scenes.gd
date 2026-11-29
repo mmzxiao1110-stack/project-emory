@@ -91,6 +91,7 @@ func _swap(room_id: String, spawn: String) -> void:
 		claire.reload_sheet()   # the right colours for this room (indoor or outdoor palette)
 	if room.has_method("place_claire"):
 		room.place_claire(claire, spawn)
+	camera.zoom = Vector2.ONE * float(room.get("camera_zoom") if room.get("camera_zoom") != null else 1.0)
 	camera.room = room
 	camera.set_bounds(Rect2i(Vector2i.ZERO, room.room_size))
 	camera.reset_smoothing()
@@ -108,6 +109,8 @@ func apply_tint(time := 0.8) -> void:
 		c = c * INDOOR_DAY
 	if current_room != null and current_room.get("outdoors") and GameState.phase == "afternoon":
 		c = Color(1.0, 0.93, 0.84)
+	if current_room != null and current_room.get("ambient") != null:
+		c = c * (current_room.get("ambient") as Color)
 	if time <= 0.0:
 		tint.color = c
 	else:
