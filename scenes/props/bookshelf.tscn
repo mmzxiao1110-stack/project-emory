@@ -1,0 +1,16 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://assets/props/bookshelf.png" id="1_qh28o"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_n3y63"]
+size = Vector2(18, 10)
+
+[node name="Bookshelf" type="StaticBody2D" unique_id=878221789]
+
+[node name="Sprite" type="Sprite2D" parent="." unique_id=1778225902]
+texture = ExtResource("1_qh28o")
+offset = Vector2(0, -21)
+
+[node name="Footprint" type="CollisionShape2D" parent="." unique_id=1830214073]
+position = Vector2(0, -5)
+shape = SubResource("RectangleShape2D_n3y63")

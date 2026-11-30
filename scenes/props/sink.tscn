@@ -1,0 +1,16 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://assets/props/sink.png" id="1_tnx7w"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_l641r"]
+size = Vector2(28, 12)
+
+[node name="Sink" type="StaticBody2D" unique_id=392000545]
+
+[node name="Sprite" type="Sprite2D" parent="." unique_id=1377402032]
+texture = ExtResource("1_tnx7w")
+offset = Vector2(0, -10)
+
+[node name="Footprint" type="CollisionShape2D" parent="." unique_id=563920550]
+position = Vector2(0, -6)
+shape = SubResource("RectangleShape2D_l641r")

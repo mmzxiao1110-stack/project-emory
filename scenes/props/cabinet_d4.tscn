@@ -1,0 +1,16 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://assets/props/cabinet_d4.png" id="1_ec8vk"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_8epj8"]
+size = Vector2(22, 10)
+
+[node name="CabinetD4" type="StaticBody2D" unique_id=783059833]
+
+[node name="Sprite" type="Sprite2D" parent="." unique_id=1981782360]
+texture = ExtResource("1_ec8vk")
+offset = Vector2(0, -12)
+
+[node name="Footprint" type="CollisionShape2D" parent="." unique_id=782045461]
+position = Vector2(0, -5)
+shape = SubResource("RectangleShape2D_8epj8")

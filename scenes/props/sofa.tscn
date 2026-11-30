@@ -1,0 +1,16 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://assets/props/sofa.png" id="1_euhfd"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_jedt6"]
+size = Vector2(42, 12)
+
+[node name="Sofa" type="StaticBody2D" unique_id=1086024086]
+
+[node name="Sprite" type="Sprite2D" parent="." unique_id=1956989824]
+texture = ExtResource("1_euhfd")
+offset = Vector2(0, -10)
+
+[node name="Footprint" type="CollisionShape2D" parent="." unique_id=1434040383]
+position = Vector2(0, -6)
+shape = SubResource("RectangleShape2D_jedt6")
