@@ -648,7 +648,10 @@ def garden():
     build(r, {"room_id": '"garden"', "default_surface": '"grass"'})
 
 
-ROOMS = {"bedroom": bedroom, "downstairs": downstairs, "downstairs_moved": downstairs_moved, "classroom": classroom, "garden": garden}
+# The bedroom is now a tile room you edit by hand in Godot (scenes/rooms/bedroom.tscn, see the
+# README's "Making your own rooms"); bedroom() above is the old angled version, kept for reference
+# and no longer built, so it can't overwrite your edits.
+ROOMS = {"downstairs": downstairs, "downstairs_moved": downstairs_moved, "classroom": classroom, "garden": garden}
 
 if __name__ == "__main__":
     for name in (sys.argv[1:] or ROOMS):

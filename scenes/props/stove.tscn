@@ -1,0 +1,16 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://assets/props/stove.png" id="1_fejpy"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_af7vf"]
+size = Vector2(18, 12)
+
+[node name="Stove" type="StaticBody2D" unique_id=1673480956]
+
+[node name="Sprite" type="Sprite2D" parent="." unique_id=1827561090]
+texture = ExtResource("1_fejpy")
+offset = Vector2(0, -11)
+
+[node name="Footprint" type="CollisionShape2D" parent="." unique_id=1509516141]
+position = Vector2(0, -6)
+shape = SubResource("RectangleShape2D_af7vf")

@@ -1,0 +1,16 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://assets/props/bed_d4.png" id="1_aptd7"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_ldfox"]
+size = Vector2(32, 56)
+
+[node name="BedD4" type="StaticBody2D" unique_id=1733529306]
+
+[node name="Sprite" type="Sprite2D" parent="." unique_id=123562852]
+texture = ExtResource("1_aptd7")
+offset = Vector2(0, -29)
+
+[node name="Footprint" type="CollisionShape2D" parent="." unique_id=851575168]
+position = Vector2(0, -28)
+shape = SubResource("RectangleShape2D_ldfox")

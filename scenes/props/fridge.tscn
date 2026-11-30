@@ -1,0 +1,16 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://assets/props/fridge.png" id="1_r81u6"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_ph18a"]
+size = Vector2(14, 12)
+
+[node name="Fridge" type="StaticBody2D" unique_id=1415338258]
+
+[node name="Sprite" type="Sprite2D" parent="." unique_id=1474642052]
+texture = ExtResource("1_r81u6")
+offset = Vector2(0, -19)
+
+[node name="Footprint" type="CollisionShape2D" parent="." unique_id=1788107462]
+position = Vector2(0, -6)
+shape = SubResource("RectangleShape2D_ph18a")

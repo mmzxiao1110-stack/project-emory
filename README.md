@@ -47,7 +47,10 @@ this camera angle a hanging lamp looks like it's standing on the floor. `ceiling
 
 ```
 scenes/main.tscn              The game's root: pixel screen, text box, worksheet, fades
-scenes/rooms/                 bedroom, downstairs, street, classroom, garden
+scenes/rooms/                 bedroom, downstairs, street, classroom, garden (+ _room_template)
+scenes/props/                 Furniture for the tile rooms, one small scene each
+assets/tiles/                 The tileset the tile rooms are painted with
+assets/props/                 The furniture pictures
 scenes/characters/claire.tscn The player
 scripts/autoload/             Always-running systems: GameState, Audio, Dialogue, Scenes
 scripts/rooms/                The story in each room (what happens, when)
@@ -241,9 +244,90 @@ Each place uses only the colours of one picture. It's on by default.
   `python tools/palette/recolour.py house --keep-skin assets/sprites/claire/spr_claire.png`
   (writes `spr_claire_in.png`; `--keep-skin` keeps faces and hands in your own skin colours). `rooms.py` and `street.py` make their own copies when they run.
 
+## Making your own rooms
+
+The **bedroom** is a tile room: a classic RPG view (straight on, looking down, like OMORI), painted
+with tiles in the Godot editor. You can draw all of it yourself. (The other rooms are still the old
+angled pictures until you replace them.)
+
+**1. Draw the tiles (Aseprite).** Open `assets/tiles/house_tiles.png`. It's a grid of 16 × 16 tiles:
+
+| column | tile | walk on it? |
+|---|---|---|
+| 0, 1 | floor boards (two kinds, mixed so it doesn't look repeated) | yes |
+| 2 | wall, upper half | no |
+| 3 | wall, lower half (with the skirting) | no |
+| 4 | the room's thick edge (top, sides, bottom) | no |
+| 5 | doorway | yes |
+| 6 | kitchen/bathroom tiles | yes |
+| 7 | carpet | yes |
+
+Redraw them and save over the PNG (same size, same places). Every room painted with them updates.
+To add tiles, make the picture wider or taller in steps of 16 px; the new squares show up in
+Godot's tileset (open `assets/tiles/house_tiles.tres`, **TileSet** tab at the bottom). For a new
+wall tile, give it a collision square: in the **TileSet** tab pick **Paint** → **Physics Layer 0**
+and click the tile.
+
+**2. Make a room.** In Godot's FileSystem panel, right-click `scenes/rooms/_room_template.tscn` →
+**Duplicate**, and name it after the room (e.g. `kitchen.tscn`). Open it. Click the root node and,
+in the Inspector, set **Room Id** (`kitchen`; its dialogue file is `dialogue/kitchen.txt`),
+**Room Size** (the room's size in pixels: tiles × 16) and **Default Surface** (the footstep sound).
+
+**3. Paint it.** Click the **Floor** node, open the **TileMap** tab at the bottom, pick a tile and
+paint. Do walls on the **Walls** node (those tiles stop Claire). The usual layout, top to bottom:
+one row of edge, two rows of wall (upper, then lower), floor, a bottom row of edge with a gap of
+doorway tiles where the door is. Shift-drag draws a line, Ctrl-Shift-drag a rectangle, right-click
+erases.
+
+**4. Furniture.** Drag a scene from `scenes/props/` onto the **Things** node and move it. Its
+position is where its feet touch the floor (the bottom middle). Anything in **Things**, Claire and
+the other people included, is drawn in front of whatever is higher up the screen, so Claire can
+walk in front of a table or behind it. To draw your own: redraw `assets/props/<name>.png` (any size).
+For new furniture, duplicate a prop scene, give its **Sprite** your picture and set **Offset y** to
+minus half the picture's height, then resize the **Footprint** box to the bit of floor it really
+blocks (just its feet, so Claire can walk behind it). Pictures and windows go under **OnWall**, rugs
+under **OnFloor** (both are always behind everyone).
+
+**Furniture that's only there on some days:** add a **Node2D** under **Things**, attach
+`scripts/day_only.gd`, list the days in **Days**, turn on **Y Sort Enabled**, and put the furniture
+inside it at position (0, 0). The bedroom's cabinet and bed swap like this on day 4.
+
+**5. Spots** (under **Spots**, the same as every other room):
+
+- **Something to look at or use:** add an **Area2D** named `Interact_<id>`, attach
+  `scripts/interactable.gd`, set **Id**, and give it a **CollisionPolygon2D** child named `Shape`
+  covering the floor in front of the thing. Pressing interact there plays the `<id>` section of the
+  room's dialogue file.
+- **A door:** an **Area2D** named `Exit_<id>`, with `scripts/exit_area.gd` and a `Shape` over the doorway.
+- **Where Claire appears:** a **Marker2D** named `Spawn_<name>`. Add metadata `facing` = `up`,
+  `down`, `left` or `right` (Inspector → **Add Metadata**).
+- **Other places** (where someone sits or sleeps): a **Marker2D** named `Mark_<name>`.
+
+**6. Hook up the door.** A room's story script (`scripts/rooms/<room>.gd`, `extends Room`) says
+where its doors go, in `on_exit`:
+
+```gdscript
+extends Room
+
+func on_exit(id: String) -> void:
+	if id == "door":
+		Scenes.change_room("downstairs", "kitchen")   # the room, then the Spawn_ to appear at
+```
+
+Attach it to the room's root node. The other room needs a matching `Spawn_kitchen` and an exit
+that comes back.
+
+**Lights:** a **PointLight2D** named `Sunlight` is on by day, and the ones inside a **Node2D**
+named `Lamplight` (`Lamp0`, `Lamp1`...) come on in the evening. The bedroom has one of each.
+
+**Starting over:** `tools/placeholder_art/tiles.py` remakes the placeholder pictures, and
+`godot --headless --path . tools/godot/make_tile_rooms.tscn` makes any missing tile files.
+Adding `-- --force` remakes the bedroom, template, props and tileset and **replaces your edits**,
+so don't use it once you've started painting.
+
 ## Drawing for the angled view
 
-Rooms are seen from a three-quarter angle (about 60°, like OMORI or EarthBound), turned 20°:
+The rooms that aren't tile rooms yet (downstairs, classroom, garden) are seen from a three-quarter angle (about 60°, like OMORI or EarthBound), turned 20°:
 
 - **Walls:** full height at the back and on the left of each room, a low edge at the front and
   right (so you can see in). Walls never move. Doorways have a frame, with the door standing
