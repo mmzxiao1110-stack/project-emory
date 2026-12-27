@@ -29,7 +29,6 @@ main{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:16px;max-width:1
 #s0{grid-area:3/2}#s1{grid-area:2/1}#s2{grid-area:1/2}#s3{grid-area:2/3}
 .seat.now{border-color:var(--gold)}
 .seat.out{opacity:.5;filter:grayscale(1)}
-.seat.danger .face{background:var(--live)}
 .seat.hit{animation:hit .45s}
 @keyframes hit{20%{transform:translate(-9px,4px) rotate(-3deg)}50%{transform:translate(8px,-3px) rotate(3deg)}80%{transform:translate(-4px,1px)}}
 .face{width:64px;height:64px;margin:0 auto 2px;border-radius:50%;background:#c98a5a;overflow:hidden}
@@ -114,8 +113,8 @@ dialog .row{justify-content:center;margin:16px 0 0}
 <p>Four players sit around a table and take turns with one gun. The last player alive wins. You are Player 1 and go first.</p>
 <h3>Setup</h3><ul><li>Everyone starts with 6 HP, a max HP of 6, and 2 random items.</li><li>HP and items are always visible to everyone.</li></ul>
 <h3>The gun</h3><ul><li>Each load has 4 to 8 shells, with at least 1 live and 1 blank.</li><li>The numbers of live and blank shells are shown once, then hidden. Memorize them.</li><li>When the gun is empty it is reloaded at once, and every living player gets 2 more items. A turn in progress goes on.</li></ul>
-<h3>Your turn</h3><ul><li>Before shooting you may use any number of items, and pay 2 HP to look at the next shell. Others see that you peeked, but not the result. You need at least 3 HP to peek.</li><li>You may also steal any opponent's item by giving up 1 max HP. This is permanent, and you can do it as often as you like while your max HP is above 1.</li><li><b>Shoot a random opponent.</b> The gun picks one. Live: they take 1 damage. Blank: they heal 1 HP. Your turn ends either way.</li><li><b>Shoot yourself.</b> Live: you take 1 damage and your turn ends. Blank: you heal 1 HP and your turn continues.</li></ul>
-<h3>Danger Mode, at 3 HP or less</h3><ul><li>Your shots deal double damage, including shots at yourself.</li><li>Once per turn you may steal 1 item from any opponent for free and use it right away.</li><li>At exactly 3 HP you can still heal yourself with a blank or a Heal item. At 2 HP or less you cannot, but other players can still heal you.</li><li>It ends as soon as you are above 3 HP, so healing an enemy can be an attack. With a max HP of 3 or less you are always in Danger Mode.</li></ul>
+<h3>Your turn</h3><ul><li>Before shooting you may use any number of items, and pay 2 HP to look at the next shell. Others see that you peeked, but not the result. You need at least 3 HP to peek.</li><li><b>Steal.</b> Trade 1 HP or 1 max HP to take any opponent's item, as often as you like. Lost max HP never comes back. Neither can go below 1.</li><li><b>2x damage.</b> Trade 1 HP to make your next shot this turn deal 2 damage. Once per shot. It is used up by a blank, and it also counts if you shoot yourself.</li><li><b>Shoot a random opponent.</b> The gun picks one. Live: they take 1 damage. Blank: they heal 1 HP. Your turn ends either way.</li><li><b>Shoot yourself.</b> Live: you take 1 damage and your turn ends. Blank: you heal 1 HP and your turn continues.</li></ul>
+<h3>Healing</h3><ul><li>Only blanks heal: 1 HP when you shoot yourself with one, or when someone else shoots you with one.</li><li>You can never go above your max HP.</li></ul>
 <h3>Items, each used once</h3><dl id="rItems"></dl>
 <h3>Elimination</h3><ul><li>At 0 HP you are out and your items are removed. The turn order skips you.</li><li>Alliances and ganging up are allowed.</li></ul>
 <div class="row"><button class="main" id="bClose">Close</button></div></dialog>
@@ -123,8 +122,7 @@ dialog .row{justify-content:center;margin:16px 0 0}
 <script id="engine">
 /* RULES ENGINE. No page code in here, so the tests can run it in Node.
    The shell order lives in the private field #gun. Nothing outside the class can read it. */
-const MAX_HP = 6, DANGER_HP = 3, PEEK_COST = 2;
-const SELF_HEAL_HP = 3;   // below this you cannot heal yourself
+const MAX_HP = 6, PEEK_COST = 2;
 const ITEMS = {
   shield:   {name:'Shield',    text:'Choose an opponent. Your next shot at a random opponent this turn cannot hit them. If every opponent is shielded, all shields disappear.'},
   reverse:  {name:'Reverse',   text:'Reverses the turn order.'},
@@ -134,7 +132,6 @@ const ITEMS = {
   shuffle:  {name:'Reshuffle', text:'Randomly reorders the shells left in the gun. The shells themselves stay the same.'},
   addlive:  {name:'Add Live',  text:'Put a live shell at any position in the gun. Everyone sees it was added, but only you know where.'},
   addblank: {name:'Add Blank', text:'Put a blank shell at any position in the gun. Everyone sees it was added, but only you know where.'},
-  heal:     {name:'Heal',      text:'Give 1 HP to any living player, including yourself. You cannot use it on yourself at 2 HP or less.'},
 };
 const ITEM_KEYS = Object.keys(ITEMS);
 
@@ -150,19 +147,17 @@ class Game {
   }
   /* ---- small helpers ---- */
   #int(n) { return Math.floor(this.#rng() * n); }
-  #newTurnFlags() { this.shields = []; this.stole = false; }
+  #newTurnFlags() { this.shields = []; this.boost = false; }
   #mix(a) { for (let i = a.length - 1; i > 0; i--) { const j = this.#int(i + 1); [a[i], a[j]] = [a[j], a[i]]; } }
   #emit(t, data = {}) { this.#out.push({t, ...data, s:this.view()}); }          // everyone sees it
   #tell(to, t, data) { this.#out.push({t, ...data, to, s:this.view()}); }       // only player `to` sees it
   #flush() { const o = this.#out; this.#out = []; return o; }
   living() { return this.players.filter(p => p.alive); }
-  danger(id) { const p = this.players[id]; return p.alive && p.hp <= DANGER_HP; }
-  canSelfHeal(id) { const p = this.players[id]; return p.hp >= SELF_HEAL_HP && p.hp < p.max; }
-  damage() { return this.danger(this.cur) ? 2 : 1; }
+  damage() { return this.boost ? 2 : 1; }
   /* Everything that is public. The shells are not part of it. */
   view() {
-    return {players:this.players.map(p => ({...p, items:[...p.items], danger:this.danger(p.id)})),
-      cur:this.cur, dir:this.dir, shields:[...this.shields], stole:this.stole,
+    return {players:this.players.map(p => ({...p, items:[...p.items]})),
+      cur:this.cur, dir:this.dir, shields:[...this.shields], boost:this.boost,
       damage:this.damage(), winner:this.winner};
   }
   #nextFrom(i) { do i = (i + this.dir + 4) % 4; while (!this.players[i].alive); return i; }
@@ -190,11 +185,12 @@ class Game {
     const tgt = this.players[x.target], isOpp = tgt && tgt.alive && x.target !== id;
     if (x.a === 'shoot' || x.a === 'self') return null;
     if (x.a === 'peek') return me.hp <= PEEK_COST ? 'You need at least 3 HP to peek.' : null;
+    if (x.a === 'boost') return this.boost ? 'Your next shot already deals 2x damage.' : me.hp <= 1 ? 'You need at least 2 HP for this.' : null;
     if (x.a === 'steal') {
-      // Two kinds of steal: free (Danger Mode, once per turn) or paid with 1 max HP (any time).
-      if (x.paid) { if (me.max <= 1) return 'Your max HP cannot go below 1.'; }
-      else if (!this.danger(id)) return 'A free steal needs Danger Mode.';
-      else if (this.stole) return 'You already used your free steal this turn.';
+      // Every steal is a trade: 1 HP (pay:'hp') or 1 max HP (pay:'max').
+      if (x.pay === 'hp') { if (me.hp <= 1) return 'You need at least 2 HP for this.'; }
+      else if (x.pay === 'max') { if (me.max <= 1) return 'Your max HP cannot go below 1.'; }
+      else return 'Choose how to pay.';
       if (!isOpp) return 'Choose a living opponent.';
       return tgt.items.includes(x.item) ? null : 'They do not have that item.';
     }
@@ -206,10 +202,6 @@ class Game {
         return this.shields.includes(x.target) ? 'They are already shielded.' : null;
       case 'skip': return this.skipTarget() === null ? 'Every opponent is already losing a turn.' : null;
       case 'addlive': case 'addblank': return Number.isInteger(x.pos) && x.pos >= 0 ? null : 'Choose a position.';
-      case 'heal':
-        if (!tgt || !tgt.alive) return 'Choose a living player.';
-        if (x.target === id && me.hp < SELF_HEAL_HP) return 'You cannot heal yourself at 2 HP or less.';
-        return tgt.hp >= tgt.max ? 'They are already at full HP.' : null;
     }
     return null;
   }
@@ -218,11 +210,12 @@ class Game {
     const no = this.why(id, x); if (no) throw new Error(no);
     const me = this.players[id];
     if (x.a === 'peek') { me.hp -= PEEK_COST; this.#emit('peek', {by:id}); this.#tell(id, 'see', {live:this.#gun[0], how:'peek'}); }
+    else if (x.a === 'boost') { me.hp--; this.boost = true; this.#emit('boost', {by:id}); }
     else if (x.a === 'steal') {
       const from = this.players[x.target].items; from.splice(from.indexOf(x.item), 1);
       me.items.push(x.item);
-      if (x.paid) { me.max--; me.hp = Math.min(me.hp, me.max); } else this.stole = true;
-      this.#emit('steal', {by:id, target:x.target, item:x.item, paid:!!x.paid});
+      if (x.pay === 'hp') me.hp--; else { me.max--; me.hp = Math.min(me.hp, me.max); }
+      this.#emit('steal', {by:id, target:x.target, item:x.item, pay:x.pay});
     }
     else if (x.a === 'item') { me.items.splice(me.items.indexOf(x.item), 1); this.#use(me, x); }
     else this.#shoot(me, x.a === 'self');
@@ -245,7 +238,6 @@ class Game {
         this.#gun.splice(pos, 0, item === 'addlive');
         say(); this.#tell(by, 'placed', {live:item === 'addlive', pos}); break;
       }
-      case 'heal': this.players[x.target].hp++; say({target:x.target}); break;
     }
   }
   #shoot(me, self) {
@@ -253,10 +245,10 @@ class Game {
     const tgt = self ? me : pool[this.#int(pool.length)], dmg = this.damage();
     this.#emit('aim', {by:me.id, target:tgt.id, self});
     const live = this.#gun.shift();
-    if (!self) this.shields = [];
+    this.boost = false; if (!self) this.shields = [];
     let healed = false;
     if (live) tgt.hp = Math.max(0, tgt.hp - dmg);
-    else if (self ? this.canSelfHeal(me.id) : tgt.hp < tgt.max) { tgt.hp++; healed = true; }   // a blank heals whoever was shot
+    else if (tgt.hp < tgt.max) { tgt.hp++; healed = true; }   // a blank heals whoever was shot
     if (tgt.hp === 0) { tgt.alive = false; tgt.items = []; tgt.skip = false; }
     this.#emit('fire', {by:me.id, target:tgt.id, self, live, dmg:live ? dmg : 0, healed});
     if (!tgt.alive) this.#emit('out', {who:tgt.id, by:me.id});
@@ -309,7 +301,7 @@ class Brain {
         this.fog = Math.min(.6, this.fog + this.trait.forget);
         if (ev.target === this.id && !ev.self) this.grudge[ev.by] += ev.live ? 2 : 1;
         break;
-      case 'steal': if (ev.by === this.id && ev.paid) this.trades++; if (ev.target === this.id) this.grudge[ev.by] += 1; break;
+      case 'steal': if (ev.by === this.id) this.trades++; if (ev.target === this.id) this.grudge[ev.by] += 1; break;
       case 'use': this.#seeItem(ev); break;
     }
   }
@@ -342,26 +334,21 @@ function decide(v, b) {
   const me = v.players[b.id], opps = v.players.filter(o => o.alive && o.id !== b.id), T = b.trait;
   const has = k => me.items.includes(k), use = (item, x) => ({a:'item', item, ...x});
   const p = b.chance(), avg = b.average(), known = p < .02 || p > .98, dmg = v.damage;
-  const threat = o => o.hp + o.items.length * .5 + (o.danger ? 2 : 0) + b.grudge[o.id] * T.spite;
+  const threat = o => o.hp + o.items.length * .5 + b.grudge[o.id] * T.spite;
   const ahead = d => { let i = b.id; do i = (i + d + 4) % 4; while (!v.players[i].alive); return v.players[i]; };
 
-  const selfHeal = me.hp >= 3 && me.hp < me.max;           // same limit as in the rules
+  const hurt = me.hp < me.max;
 
-  // Free steal in Danger Mode, or a paid one when the lost max HP hardly matters.
-  const free = me.danger && !v.stole, pay = b.trades < 1 && me.max > 3 && me.max > me.hp && b.mood < T.greed;
-  if (free || pay) {
-    const worth = {addlive:7, flip:5, shield:opps.length > 1 ? 5 : 0, skip:4, eject:3, shuffle:2, reverse:1, addblank:2, heal:selfHeal ? 5 : 3};
+  // At most one steal per turn. Pay with max HP that is not in use, or with HP when there is plenty.
+  const pay = me.max > 3 && hurt ? 'max' : me.hp >= 5 ? 'hp' : null;
+  if (pay && b.trades < 1 && b.mood < T.greed) {
+    const worth = {addlive:7, flip:5, shield:opps.length > 1 ? 5 : 0, skip:4, eject:3, shuffle:2, reverse:1, addblank:hurt ? 5 : 2};
     let best = null;
-    for (const o of opps) for (const item of o.items) { const s = worth[item] + threat(o) * .2 + b.rng(); if (!best || s > best.s) best = {s, item, x:{a:'steal', target:o.id, item, paid:!free}}; }
-    if (best && (free || worth[best.item] >= 5)) return best.x;
+    for (const o of opps) for (const item of o.items) { const s = worth[item] + threat(o) * .2 + b.rng(); if (!best || s > best.s) best = {s, item, x:{a:'steal', target:o.id, item, pay}}; }
+    if (best && worth[best.item] >= 5) return best.x;
   }
-  if (has('heal')) {
-    if (selfHeal && me.hp <= 4 && (!me.danger || b.mood < .6)) return use('heal', {target:b.id});
-    const rival = opps.find(o => o.hp === 3 && o.max > 3 && (o.items.length > 1 || o === ahead(v.dir)));
-    if (rival && b.mood < T.sly) return use('heal', {target:rival.id});      // ends the rival's Danger Mode
-  }
-  if (p < .02 && (selfHeal || !has('flip'))) return {a:'self'};
-  if (has('addlive') && p < .85 && (me.danger || b.mood < .6)) return use('addlive', {pos:0});
+  if (p < .02 && (hurt || !has('flip'))) return {a:'self'};
+  if (has('addlive') && p < .85 && (me.hp <= 3 || b.mood < .6)) return use('addlive', {pos:0});
   if (has('flip') && p <= .25) return use('flip');
   if (!known && p > .2 && p < .8 && me.hp >= 5 && b.mood < T.curious) return {a:'peek'};
 
@@ -371,6 +358,8 @@ function decide(v, b) {
     return {a:'shoot'};
   };
   if (p >= .6) {
+    // Trade 1 HP for 2x damage when the shot is very likely live, and it can finish someone or HP is high.
+    if (!v.boost && p >= .8 && (me.hp >= 4 || me.hp >= 2 && opps.some(o => o.hp === 2))) return {a:'boost'};
     if (has('shield') && v.shields.length < opps.length - 1) {
       const want = o => (o.hp <= dmg ? 20 : 0) + threat(o);
       const open = opps.filter(o => !v.shields.includes(o.id)).sort((x, y) => want(x) - want(y));
@@ -379,17 +368,17 @@ function decide(v, b) {
     return finish();
   }
   // A blank would heal an opponent, so a likely blank is better aimed at yourself.
-  if ((me.hp > dmg || p === 0) && p <= (me.danger ? .2 : T.nerve)) return {a:'self'};
-  if (has('addblank') && selfHeal) return use('addblank', {pos:0});
+  if ((me.hp > dmg || p === 0) && p <= (me.hp <= 2 ? .2 : T.nerve)) return {a:'self'};
+  if (has('addblank') && hurt) return use('addblank', {pos:0});
   if (has('shuffle') && (b.planted || p < avg - .2)) return use('shuffle');   // spoil a rival's plan
   if (has('eject') && b.mood < .7) return use('eject');
   return finish();
 }
 const CAST = [
   {name:'You', line:'the fox'},
-  {name:'Mags Pilfer', line:'the magpie', trait:{forget:.05, curious:.75, nerve:.36, greed:.8, spite:.4, sly:.7}, hurt:['Mind the feathers!','I saw that.'], win:['Shiny.','Finders keepers.']},
-  {name:'Auntie Ledger', line:'the elephant', trait:{forget:0, curious:.45, nerve:.32, greed:.35, spite:.8, sly:.5}, hurt:['I will remember that.','Noted, dear.'], win:['Just as I counted.','One less to track.']},
-  {name:'Colonel Bristle', line:'the boar', trait:{forget:.12, curious:.3, nerve:.46, greed:.2, spite:1.2, sly:.15}, hurt:['A scratch!','Outrageous!'], win:['Tally-ho!','Direct hit!']},
+  {name:'Mags Pilfer', line:'the magpie', trait:{forget:.05, curious:.75, nerve:.36, greed:.8, spite:.4}, hurt:['Mind the feathers!','I saw that.'], win:['Shiny.','Finders keepers.']},
+  {name:'Auntie Ledger', line:'the elephant', trait:{forget:0, curious:.45, nerve:.32, greed:.35, spite:.8}, hurt:['I will remember that.','Noted, dear.'], win:['Just as I counted.','One less to track.']},
+  {name:'Colonel Bristle', line:'the boar', trait:{forget:.12, curious:.3, nerve:.46, greed:.2, spite:1.2}, hurt:['A scratch!','Outrageous!'], win:['Tally-ho!','Direct hit!']},
 ];
 </script>
 
@@ -407,7 +396,6 @@ const ICON = {
   shuffle:svg24('<path d="M3 7h4l9 10h5M3 17h4l3-3M14 9l2-2h5M18 4l3 3-3 3M18 14l3 3-3 3"/>'),
   addlive:svg24('<path d="M5 9c0-3 2-5 4-6 2 1 4 3 4 6v12H5z" fill="#ef4b31"/><path d="M19 9v6M16 12h6"/>'),
   addblank:svg24('<path d="M5 9c0-3 2-5 4-6 2 1 4 3 4 6v12H5z" fill="#bcd3d6"/><path d="M19 9v6M16 12h6"/>'),
-  heal:svg24('<path d="M12 21C5 15 3 12 3 8.500A4.500 4.500 0 0112 7a4.500 4.500 0 019 1.500C21 12 19 15 12 21z" fill="#ef4b31"/><path d="M12 10v6M9 13h6" stroke="#fff"/>'),
 };
 const shell = live => `<svg viewBox="0 0 34 64" role="img" aria-label="${live ? 'Live' : 'Blank'} shell"><path d="M5 22${live ? 'C5 10 12 3 17 1c5 2 12 9 12 21' : 'V12l4-5h16l4 5v10'}v26H5z" fill="${live ? '#ef4b31' : '#bcd3d6'}"/><path d="M22 ${live ? 6 : 8}c4 5 7 9 7 16v26h-7z" fill="#0003"/><path d="M3 44h28v17H3z" fill="#e0a93c"/><path d="M22 44h9v17h-9z" fill="#a8701f"/><path d="M1 57h32v6H1z" fill="#c98a2a"/><path d="M9 20v20" stroke="#fff8" stroke-width="3" stroke-linecap="round"/></svg>`;
 const eye = (x, y, r = 4) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#1c0a0d"/><circle cx="${x - 1.2}" cy="${y - 1.4}" r="${r / 3}" fill="#fff"/>`;
@@ -473,11 +461,11 @@ const count = a => ITEM_KEYS.map(k => [k, a.filter(x => x === k).length]).filter
 function draw() {
   S.players.forEach((p, i) => {
     const el = $('s' + i), tags = [];
-    if (p.danger) tags.push('<b class="d">Danger Mode</b>');
+    if (S.boost && S.cur === i) tags.push('<b class="d">2x damage</b>');
     if (p.skip) tags.push('<b>Loses next turn</b>');
     if (S.shields.includes(i)) tags.push('<b>Shielded</b>');
     if (!p.alive) tags.push('<b>Out</b>');
-    for (const [c, on] of [['now', S.cur === i && S.winner === null], ['out', !p.alive], ['danger', p.danger]]) el.classList.toggle(c, on);
+    for (const [c, on] of [['now', S.cur === i && S.winner === null], ['out', !p.alive]]) el.classList.toggle(c, on);
     el.innerHTML = `<div class="face">${face(i)}</div><div class="nm">${CAST[i].name}<small>Player ${i + 1}<span class="sp">, ${CAST[i].line}</span></small></div>
       <div class="hp" role="img" aria-label="${p.hp} of ${p.max} HP">${Array.from({length:MAX_HP}, (_, k) => `<i class="${k < p.hp ? '' : k < p.max ? 'no' : 'gone'}"></i>`).join('')}&nbsp;${p.hp}/${p.max}</div>
       <div class="its">${count(p.items).map(([k, n]) => `<span class="it" title="${ITEMS[k].name}: ${ITEMS[k].text}"><span role="img" aria-label="${ITEMS[k].name}">${ICON[k]}</span>${n > 1 ? 'x' + n : ''}</span>`).join('')}</div>
@@ -538,17 +526,17 @@ async function play(ev) {
       await show($('dSee')); break;
     case 'placed': break;
     case 'steal': {
-      const t = `${nm(by)} ${ev.paid ? 'gave up 1 max HP and stole' : 'stole'} ${ITEMS[item].name} from ${obj(target)}.`;
+      const t = `${nm(by)} traded 1 ${ev.pay === 'hp' ? 'HP' : 'max HP'} to steal ${ITEMS[item].name} from ${obj(target)}.`;
       draw(); log(t); cap(t); tick(); if (by) await wait(1700); break;
     }
+    case 'boost': { const t = `${nm(by)} traded 1 HP for 2x damage on the next shot.`; draw(); log(t); cap(t); tick(); if (by) await wait(1700); break; }
     case 'unshield': draw(); log('Everyone was shielded, so all shields disappeared.'); cap('Everyone was shielded, so all shields disappeared.'); await wait(1200); break;
     case 'use': {
-      const self = target === by, t = {
+      const t = {
         shield:() => `${nm(by)} shielded ${obj(target)} from the next shot.`,
         reverse:() => `${nm(by)} reversed the turn order.`, skip:() => `${nm(by)} used Skip. ${vb(target, 'lose', 'loses')} the next turn.`,
         flip:() => `${nm(by)} used Flip on the next shell.`, eject:() => `${nm(by)} ejected a shell. Only ${by ? 'they' : 'you'} saw it.`,
-        shuffle:() => `${nm(by)} reshuffled the gun.`, addlive:() => `${nm(by)} added a live shell somewhere in the gun.`, addblank:() => `${nm(by)} added a blank shell somewhere in the gun.`,
-        heal:() => `${nm(by)} healed ${self ? (by ? 'themself' : 'yourself') : obj(target)} for 1 HP.`}[item]();
+        shuffle:() => `${nm(by)} reshuffled the gun.`, addlive:() => `${nm(by)} added a live shell somewhere in the gun.`, addblank:() => `${nm(by)} added a blank shell somewhere in the gun.`}[item]();
       draw(); log(t); cap(t); tick(); if (by) await wait(1700); break;
     }
     case 'aim':
@@ -599,21 +587,22 @@ async function begin() {
 /* ---------- the human's controls ---------- */
 let born = 0;                    // when the controls last came back after an action
 function ask() { pick = null; born = performance.now(); return new Promise(ok => { answer = x => { if (game.why(0, x)) return; answer = null; ok(x); }; controls(); }); }
-const NEEDS_CHOICE = ['shield','heal','addlive','addblank'];      // every other item is used the moment you tap it
+const NEEDS_CHOICE = ['shield','addlive','addblank'];      // every other item is used the moment you tap it
 function controls(focus) {
-  const c = $('ctl'), peekNo = game.why(0, {a:'peek'}), d = me().danger;
+  const c = $('ctl'), peekNo = game.why(0, {a:'peek'}), boostNo = game.why(0, {a:'boost'});
   const loot = S.players.some(p => p.id && p.items.length), list = count(me().items);
   const quick = f => () => { if (performance.now() - born > 250) f(); };   // a double tap must not use a second item
-  cap('Your turn. ' + (S.damage > 1 ? 'Danger Mode: your shots deal 2 damage.' : 'Use items, then shoot.'));
+  cap('Your turn. ' + (S.damage > 1 ? 'Your next shot deals 2x damage.' : 'Use items, then shoot.'));
   c.innerHTML = `<div class="row"><button class="fire" id="aShoot">Shoot a random opponent</button><button class="fire" id="aSelf">Shoot yourself</button>
     <button id="aPeek" ${peekNo ? 'disabled' : ''}>Peek, costs 2 HP</button>
-    ${d ? `<button id="aSteal" aria-pressed="${pick?.steal === 'free'}" ${loot && !S.stole ? '' : 'disabled'}>${S.stole ? 'Free steal used' : 'Steal, free'}</button>` : ''}
-    <button id="aTrade" aria-pressed="${pick?.steal === 'paid'}" ${loot && me().max > 1 ? '' : 'disabled'}>Steal, costs 1 max HP</button></div>
+    <button id="aBoost" ${boostNo ? 'disabled' : ''}>${S.boost ? '2x damage is on' : '2x damage, costs 1 HP'}</button>
+    <button id="aSteal" aria-pressed="${pick?.steal === 'hp'}" ${loot && me().hp > 1 ? '' : 'disabled'}>Steal, costs 1 HP</button>
+    <button id="aTrade" aria-pressed="${pick?.steal === 'max'}" ${loot && me().max > 1 ? '' : 'disabled'}>Steal, costs 1 max HP</button></div>
     <div class="row" id="hand">${list.map(([k, n]) => `<button id="h-${k}" data-k="${k}" title="${ITEMS[k].text}" aria-pressed="${pick?.item === k}">${ICON[k]}${ITEMS[k].name}${n > 1 ? ' x' + n : ''}</button>`).join('') || '<p class="note">You have no items.</p>'}</div>
     <div id="detail" hidden></div>
     ${list.length ? `<details id="help" ${helpOpen ? 'open' : ''}><summary>What do my items do?</summary>${list.map(([k]) => `<p><b>${ITEMS[k].name}.</b> ${ITEMS[k].text}</p>`).join('')}</details>` : ''}`;
-  $('aShoot').onclick = quick(() => answer?.({a:'shoot'})); $('aSelf').onclick = quick(() => answer?.({a:'self'})); $('aPeek').onclick = quick(() => answer?.({a:'peek'}));
-  for (const [id, kind] of [['aSteal','free'],['aTrade','paid']]) if ($(id)) $(id).onclick = () => { pick = pick?.steal === kind ? null : {steal:kind}; controls(id); };
+  $('aShoot').onclick = quick(() => answer?.({a:'shoot'})); $('aSelf').onclick = quick(() => answer?.({a:'self'})); $('aPeek').onclick = quick(() => answer?.({a:'peek'})); $('aBoost').onclick = quick(() => answer?.({a:'boost'}));
+  for (const [id, kind] of [['aSteal','hp'],['aTrade','max']]) $(id).onclick = () => { pick = pick?.steal === kind ? null : {steal:kind}; controls(id); };
   if ($('help')) $('help').ontoggle = () => { helpOpen = $('help').open; };
   c.querySelectorAll('#hand button').forEach(b => {
     const k = b.dataset.k, choose = NEEDS_CHOICE.includes(k), no = choose ? null : game.why(0, {a:'item', item:k});
@@ -629,16 +618,15 @@ function detail() {
   const btn = (label, x, icon = '') => { const no = game.why(0, x), b = document.createElement('button'); b.innerHTML = icon + label; b.disabled = !!no; if (no) b.title = no; b.onclick = () => answer?.(x); return b; };
   const row = (list, title) => { if (title) { const p = document.createElement('p'); p.textContent = title; box.append(p); } const r = document.createElement('div'); r.className = 'row pick'; r.append(...list); box.append(r); };
   if (pick.steal) {
-    const paid = pick.steal === 'paid';
-    box.innerHTML = paid ? `<p><b>Steal for max HP.</b> Your max HP drops from ${me().max} to ${me().max - 1} for the rest of the game. Tap the item you want.</p>` : '<p><b>Free steal.</b> Tap the item you want.</p>';
-    for (const p of S.players) if (p.id && p.alive && p.items.length) row(count(p.items).map(([i]) => btn(ITEMS[i].name, {a:'steal', target:p.id, item:i, paid}, ICON[i])), nm(p.id));
+    const pay = pick.steal;
+    box.innerHTML = pay === 'max' ? `<p><b>Steal for max HP.</b> Your max HP drops from ${me().max} to ${me().max - 1} for the rest of the game. Tap the item you want.</p>` : `<p><b>Steal for HP.</b> Your HP drops from ${me().hp} to ${me().hp - 1}. Tap the item you want.</p>`;
+    for (const p of S.players) if (p.id && p.alive && p.items.length) row(count(p.items).map(([i]) => btn(ITEMS[i].name, {a:'steal', target:p.id, item:i, pay}, ICON[i])), nm(p.id));
     return;
   }
   box.innerHTML = `<p><b>${ITEMS[k].name}.</b> ${ITEMS[k].text}</p>`;
   const living = S.players.filter(p => p.alive), use = x => ({a:'item', item:k, ...x});
   let list;
   if (k === 'shield') list = living.filter(p => p.id).map(p => btn(nm(p.id), use({target:p.id})));
-  else if (k === 'heal') list = living.map(p => btn(`${p.id ? nm(p.id) : 'Yourself'} (${p.hp}/${p.max} HP)`, use({target:p.id})));
   else {
     list = ['Next shell','2nd','3rd','4th','5th','6th','7th','8th'].map((t, i) => btn(t, use({pos:i}))); list.push(btn('Very last', use({pos:999})));
     box.insertAdjacentHTML('beforeend', '<p class="note">If the gun holds fewer shells than the position you pick, the shell goes last.</p>');
