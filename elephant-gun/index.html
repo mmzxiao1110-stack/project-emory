@@ -1,0 +1,773 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Elephant Gun</title>
+<meta name="claude:search" content="Elephant Gun is a playable turn-based game of luck, memory and betrayal. One person plays an elephant against three computer animals around a table, sharing one huge gun loaded with a hidden mix of live and blank shells. Players use items, peek, steal and bluff until one is left. Dark red cartoon room, spinning gun, loud boom. A Russian roulette style party strategy game.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Barlow:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--room:#2b0a12;--wall:#4a121d;--panel:#1d060c;--line:#7a2c38;--ink:#f7ead6;--dim:#d3b0a4;--felt:#0f4a47;--rim:#6b2f1c;--hot:#ff5a36;--live:#e8321f;--blank:#bcd8dc}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--room);color:var(--ink);font:16px/1.45 Barlow,system-ui,sans-serif;min-height:100vh;overflow-x:clip}
+h1,h2,.slab{font-family:"Alfa Slab One",Rockwell,serif;font-weight:400;line-height:1.05;margin:0}
+button{font:inherit;color:inherit;background:var(--wall);border:1px solid var(--line);border-radius:8px;min-height:44px;padding:6px 14px;cursor:pointer}
+button:hover:not(:disabled){background:#64202c}
+button:disabled{opacity:.42;cursor:not-allowed}
+:focus-visible{outline:3px solid var(--blank);outline-offset:2px}
+svg{display:block}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:8px 20px;padding:10px 16px;background:var(--panel)}
+header h1{font-size:26px}
+#order{flex:1 1 260px;font-size:15px;color:var(--dim)}
+#order b{color:var(--ink)} #order s{opacity:.7}
+nav{display:flex;flex-wrap:wrap;gap:6px}
+nav button{font-size:15px;padding:4px 12px}
+main{display:grid;grid-template-columns:minmax(0,1fr) 300px;max-width:1400px;margin:auto}
+#stage{position:relative;overflow:hidden;background:radial-gradient(90% 60% at 50% 22%,#8a2433 0,#4a121d 48%,var(--room) 100%)}
+#stage.shake{animation:shake .5s}
+@keyframes shake{10%{transform:translate(-14px,8px)}25%{transform:translate(12px,-10px)}45%{transform:translate(-9px,-6px)}65%{transform:translate(6px,5px)}100%{transform:none}}
+#flash{position:absolute;inset:0;background:#fff0bd;opacity:0;pointer-events:none;z-index:4}
+#flash.on{animation:flash .55s ease-out}
+@keyframes flash{0%{opacity:.95}100%{opacity:0}}
+#foes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:10px 12px 0;position:relative;z-index:2}
+.foe{text-align:center;display:flex;flex-direction:column;align-items:center}
+.foe:nth-child(2){margin-top:-2px}
+.face{width:min(128px,100%);aspect-ratio:1;position:relative;transition:transform .3s}
+.now .face{transform:scale(1.06)}
+.aim .face{transform:scale(1.1)}
+.hit .face{animation:hit .5s}
+@keyframes hit{20%{transform:translateY(-16px) rotate(-9deg)}60%{transform:rotate(6deg)}}
+.out{opacity:.38;filter:grayscale(1)}
+.name{font-weight:700;font-size:17px;border-radius:6px;padding:0 8px}
+.now .name{background:var(--ink);color:#2b0a12}
+.hp{display:flex;gap:3px;align-items:center;justify-content:center;font-weight:700;font-size:15px}
+.hp i{width:9px;height:17px;border-radius:5px 5px 2px 2px;background:#0006;border:1px solid var(--dim)}
+.hp i.on{background:var(--ink)} .danger .hp i.on{background:var(--hot);border-color:var(--hot)}
+.tags{min-height:21px;font-size:14px;font-weight:700;color:var(--blank);line-height:1.2}
+.tags .d{color:#ff9478}
+.kit{display:flex;flex-wrap:wrap;gap:4px;justify-content:center;min-height:32px;margin-top:3px}
+.chip{min-height:0;padding:3px 6px 3px 4px;display:inline-flex;align-items:center;gap:2px;font-size:14px;background:var(--panel);border-radius:6px}
+.ico{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+#table{position:relative;height:290px;margin-top:6px;display:grid;place-items:center}
+#table::before{content:"";position:absolute;inset:0 -6%;border-radius:50%/46%;background:radial-gradient(closest-side,#1c6b65,var(--felt) 70%,#0a3533);border:14px solid var(--rim);box-shadow:0 14px 0 #3a150c}
+#gun{position:relative;width:310px;z-index:3;overflow:visible}
+#muzzle{opacity:0}#gun.fire #muzzle{animation:muz .4s}
+@keyframes muz{0%,40%{opacity:1}100%{opacity:0}}
+#gun.puff #puff{animation:muz .7s}#puff{opacity:0}
+#load{position:absolute;z-index:5;background:var(--ink);color:#2b0a12;border-radius:12px;padding:16px 20px;text-align:center;max-width:94%;box-shadow:0 10px 0 #0005}
+#load h2{font-size:24px}#load p{margin:4px 0 10px}
+#load button{color:var(--ink)}
+.shells{display:flex;gap:7px;justify-content:center;margin:12px 0}
+.shell{width:24px;height:54px;border-radius:5px 5px 2px 2px;background:linear-gradient(var(--c) 72%,#c9a24a 72%);box-shadow:inset -6px 0 #0003}
+.shell.l{--c:var(--live)}.shell.b{--c:#7fa9b0}
+#say{position:relative;z-index:2;margin:0;text-align:center;font-size:19px;font-weight:700;padding:12px 16px 6px;min-height:46px;line-height:1.3}
+#you{position:relative;z-index:2;background:var(--panel);padding:12px 16px 16px;display:grid;grid-template-columns:120px minmax(0,1fr) 250px;gap:8px 18px;align-items:start}
+#me{text-align:center}#me .face{width:96px;margin:auto}
+#hand{display:flex;flex-wrap:wrap;gap:6px}
+#hand button{display:flex;align-items:center;gap:6px;padding:4px 10px}
+#hand button[aria-pressed=true]{background:var(--ink);color:#2b0a12}
+#panel{margin-top:10px;min-height:96px}
+#panel p{margin:0 0 8px}#panel .why{color:#ff9478}
+.row{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+#panel input{width:70px;min-height:44px;font:inherit;text-align:center;background:var(--room);color:var(--ink);border:1px solid var(--line);border-radius:8px}
+#acts{display:grid;gap:6px}
+#acts .shoot{background:var(--hot);border-color:var(--hot);color:#2b0a12;font-weight:700}
+#acts .shoot:hover:not(:disabled){background:#ff7a5a}
+aside{background:#22070e;padding:14px 16px;display:flex;flex-direction:column;position:relative}
+aside h2{font-size:19px;margin-bottom:8px}
+#log{list-style:none;margin:0;padding:0;overflow-y:auto;flex:1 1 0;min-height:200px;font-size:15px}
+#log li{padding:5px 0;border-bottom:1px solid #4a121d}
+#log li.big{font-weight:700;color:#ff9478}
+dialog{background:var(--ink);color:#2b0a12;border:0;border-radius:14px;padding:24px;width:min(640px,calc(100vw - 32px));max-height:88vh;overflow:auto}
+dialog::backdrop{background:#17040ae0}
+dialog h2{font-size:32px;margin-bottom:10px}dialog h3{margin:16px 0 4px;font-size:18px}
+dialog p,dialog ul{margin:0 0 10px}dialog ul{padding-left:20px}
+dialog button{color:var(--ink)}
+dialog .go{background:var(--live);border-color:var(--live);color:#fff;font-weight:700}
+dialog dl{margin:0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 12px}dt{font-weight:700}dd{margin:0}
+#intro{text-align:center}#intro h2{font-size:48px}#intro .row,#secret .row,#end .row{justify-content:center;margin-top:14px}
+#intro svg{width:100%}
+#secret,#end{text-align:center;width:min(400px,calc(100vw - 32px))}#secret .shell{margin:12px auto;width:44px;height:96px}
+[hidden]{display:none!important}
+@media(max-width:1000px){main{grid-template-columns:minmax(0,1fr)}#log{flex:none;height:220px}}
+@media(max-width:760px){
+ #you{grid-template-columns:84px minmax(0,1fr)}#me .face{width:76px}#acts{grid-column:1/-1;grid-row:2;grid-template-columns:1fr 1fr}
+ #table{height:264px}#gun{width:245px}.face{width:min(110px,100%)}.hp i{width:6px}.foe .chip{padding:2px 4px}
+}
+@media(prefers-reduced-motion:reduce){*,*::before{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<!-- Reusable drawings: item icons (24x24) -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6z"/></symbol>
+<symbol id="i-double" viewBox="0 0 24 24"><path d="M5 21V9c0-3 1-5 2.500-6C9 4 10 6 10 9v12zM14 21V9c0-3 1-5 2.500-6C18 4 19 6 19 9v12zM5 16h5M14 16h5"/></symbol>
+<symbol id="i-reverse" viewBox="0 0 24 24"><path d="M4 9h13a4 4 0 010 9H9M8 5L4 9l4 4"/></symbol>
+<symbol id="i-skip" viewBox="0 0 24 24"><path d="M4 5l7 7-7 7zM12 5l7 7-7 7zM21 5v14"/></symbol>
+<symbol id="i-flip" viewBox="0 0 24 24"><path d="M8 20V4M4 8l4-4 4 4M16 4v16M12 16l4 4 4-4"/></symbol>
+<symbol id="i-eject" viewBox="0 0 24 24"><path d="M12 4l8 10H4zM4 19h16"/></symbol>
+<symbol id="i-reshuffle" viewBox="0 0 24 24"><path d="M3 7h4l10 10h4M3 17h4L17 7h4M18 4l3 3-3 3M18 14l3 3-3 3"/></symbol>
+<symbol id="i-addLive" viewBox="0 0 24 24"><path fill="#e8321f" d="M4 21V9c0-3 1.500-5 3.500-6C9.500 4 11 6 11 9v12z"/><path d="M18 8v8M14 12h8"/></symbol>
+<symbol id="i-addBlank" viewBox="0 0 24 24"><path d="M4 21V9h7v12zM18 8v8M14 12h8"/></symbol>
+<symbol id="i-heal" viewBox="0 0 24 24"><path d="M12 20C5 15 3 12 3 8.500A4.500 4.500 0 0112 7a4.500 4.500 0 019 1.500C21 12 19 15 12 20z"/></symbol>
+<symbol id="gunart" viewBox="-175 -45 350 90">
+ <path d="M-172-6q2-18 22-18h54l26 10v28l-22 4q-40 2-58 18-14 4-22-6z" fill="#7a3a1e"/>
+ <path d="M-172 10q4 30 22 26 18-16 58-18l22-4V4z" fill="#532411"/>
+ <path d="M-150-12q24-8 60 0M-140-3q24-7 54 0" stroke="#a5572d" stroke-width="2.500" fill="none"/>
+ <path d="M-172-6q2-18 12-18v60q-10 0-12-26z" fill="#241318"/>
+ <path d="M-72-17h62l12 6v24l-14 6h-50l-10-6z" fill="#b9a67c"/><path d="M-72 4h74v9l-14 6h-50l-10-6z" fill="#85714c"/>
+ <path d="M-60-8q10-9 18 0t18 0 18 0" stroke="#5c4a2c" stroke-width="2" fill="none"/>
+ <path d="M-48 19q4 17 20 15 12-2 12-15" stroke="#85714c" stroke-width="5" fill="none"/><path d="M-36 19q-2 7 4 11" stroke="#241318" stroke-width="4" fill="none"/>
+ <path d="M0 5h72q8 0 8 7t-8 7H8z" fill="#7a3a1e"/>
+ <path d="M0-19h160v13H0z" fill="#57606b"/><path d="M0-19h160v4H0z" fill="#8f9aa5"/>
+ <path d="M0-5h160V8H0z" fill="#434b55"/><path d="M0-5h160v4H0z" fill="#76818c"/>
+ <path d="M152-23h16V12h-16z" fill="#2a3037"/><path d="M165-18h5v11h-5zM165-4h5V7h-5z" fill="#050607"/>
+ <path d="M66-23h8v35h-8zM142-27h5v8h-5z" fill="#b9a67c"/>
+</symbol>
+</defs></svg>
+
+<header>
+ <h1>Elephant Gun</h1>
+ <div id="order"></div>
+ <nav>
+  <button id="bRules">Rules</button>
+  <button id="bSound" aria-pressed="true">Sound on</button>
+  <button id="bSpeed">Speed 1x</button>
+  <button id="bRestart">Restart</button>
+ </nav>
+</header>
+
+<main>
+ <section id="stage" aria-label="Game table">
+  <div id="flash"></div>
+  <div id="foes"></div>
+  <div id="table">
+   <svg id="gun" viewBox="-175 -45 350 90" role="img" aria-label="The elephant gun">
+    <use href="#gunart" x="-175" y="-45" width="350" height="90" transform="scale(1 1.45)"/>
+    <g id="muzzle" transform="scale(1.5) translate(-56 0)"><path d="M168-6l40-30-6 20 52-10-34 18 40 4-42 10 24 22-40-14 2 22z" fill="#ffd23e"/><path d="M168-6l26-12 26 10-28 12z" fill="#fff"/></g>
+    <g id="puff" fill="#d9d2cc"><circle cx="184" cy="-8" r="9"/><circle cx="198" cy="-14" r="7"/><circle cx="200" cy="0" r="6"/></g>
+   </svg>
+   <div id="load" hidden></div>
+  </div>
+  <p id="say" role="status"></p>
+  <div id="you"><div id="me"></div><div><div id="hand"></div><div id="panel"></div></div><div id="acts"></div></div>
+ </section>
+ <aside><h2>What everyone saw</h2><ol id="log"></ol></aside>
+</main>
+
+<dialog id="intro">
+ <svg viewBox="-175 -45 350 90" aria-hidden="true"><use href="#gunart" x="-175" y="-45" width="350" height="90"/></svg>
+ <h2>Elephant Gun</h2>
+ <p>Four animals, one table, one very large gun. Remember the shells, trust nobody, and be the last one sitting.</p>
+ <div class="row"><button class="go" id="bPlay">Sit down and play</button><button id="bRules2">Read the rules</button></div>
+ <p style="margin-top:12px">The gun is loud. Check your volume first.</p>
+</dialog>
+
+<dialog id="rules">
+ <h2>Rules</h2>
+ <p>Everyone starts with 6 HP and 2 random items. The last player alive wins.</p>
+ <h3>The gun</h3>
+ <ul><li>Each load has 4 to 8 shells, with at least 1 live and 1 blank.</li><li>You see how many of each there are once. Then the numbers are hidden, so memorize them. The order is always secret.</li><li>When the gun is empty it is reloaded at once, and every living player gets 2 more items. If that happens during a turn, the turn goes on.</li></ul>
+ <h3>Your turn</h3>
+ <ul><li>First, use as many items as you want. You may also pay 1 HP to see the next shell in secret (not at 1 HP).</li><li><b>Shoot a random opponent:</b> a live shell deals 1 damage, a blank does nothing. Your turn ends either way.</li><li><b>Shoot yourself:</b> a live shell deals 1 damage and ends your turn. A blank heals 1 HP and you keep going.</li></ul>
+ <h3>Danger Mode, at 2 HP or less</h3>
+ <ul><li>Your shots deal double damage, even at yourself.</li><li>Once per turn, you may steal any 1 item from an opponent.</li><li>You cannot heal yourself. Another player can heal you with a Heal item.</li><li>It ends above 2 HP, so healing an enemy can be an attack.</li></ul>
+ <h3>Items, one use each</h3>
+ <dl id="itemRules"></dl>
+ <h3>Small print</h3>
+ <ul id="fine">
+  <li>HP never goes above 6 or below 0. There is no limit on how many items you can hold.</li>
+  <li>Shields and an unused Double end with your turn. Any shot uses up the Double, even a blank or a shot at yourself.</li>
+  <li>Skip marks a player when you use it, and the mark stays on them even if the order is reversed later. You can never skip yourself.</li>
+  <li>With 2 players left, Reverse has no real effect.</li>
+ </ul>
+ <div class="row"><button id="bCloseRules">Close</button></div>
+</dialog>
+<dialog id="secret"></dialog>
+<dialog id="end"></dialog>
+
+<script id="engine">
+/* ===================== RULES ENGINE (no graphics here) =====================
+   The shell order lives in a local variable inside createGame(). Nothing
+   outside can read it. Players learn things only through events, and
+   eventFor() removes anything a player is not allowed to know. */
+const MAX_HP = 6;
+const ITEMS = {
+  shield:   {name:'Shield',    text:'Choose an opponent. Your next shot at a random opponent this turn cannot hit them. At least one opponent must stay unshielded.'},
+  double:   {name:'Double',    text:'Your next shot this turn deals 2x damage, or 4x in Danger Mode. Only one per shot.'},
+  reverse:  {name:'Reverse',   text:'Reverses the turn order.'},
+  skip:     {name:'Skip',      text:'The next player loses their next turn. Extra Skips affect the players after them.'},
+  flip:     {name:'Flip',      text:'The next shell changes from live to blank, or from blank to live. Nobody is told which.'},
+  eject:    {name:'Eject',     text:'Removes the next shell without firing it. Only you see what it was.'},
+  reshuffle:{name:'Reshuffle', text:'Randomly reorders the shells left in the gun. The shells themselves do not change.'},
+  addLive:  {name:'Add Live',  text:'Put a live shell at any position. Everyone sees it was added, but only you know where.'},
+  addBlank: {name:'Add Blank', text:'Put a blank shell at any position. Everyone sees it was added, but only you know where.'},
+  heal:     {name:'Heal',      text:'Give 1 HP to any living player. You cannot use it on yourself in Danger Mode.'},
+};
+
+function createGame(opts = {}) {
+  const rng = opts.rng || Math.random;
+  const int = n => Math.floor(rng() * n);              // whole number from 0 to n-1
+  const keys = Object.keys(ITEMS);
+  const randomItem = () => keys[int(keys.length)];
+  let shells = [];                                     // SECRET. true = live, false = blank
+  let cur = 0, dir = 1, winner = null, events = [];
+  let turn = {shielded: [], double: false, stole: false};
+  const players = [0, 1, 2, 3].map(id => ({id, hp: MAX_HP, items: [randomItem(), randomItem()], skip: false}));
+
+  const alive = id => players[id].hp > 0;
+  const living = () => players.filter(p => p.hp > 0);
+  const danger = id => alive(id) && players[id].hp <= 2;
+  const step = id => (id + dir + 4) % 4;               // the next seat, wrapping around
+
+  // Everything that anyone at the table can see.
+  const publicState = () => ({cur, dir, winner, double: turn.double, stole: turn.stole, shielded: [...turn.shielded],
+    players: players.map(p => ({id: p.id, hp: p.hp, items: [...p.items], skip: p.skip, alive: p.hp > 0, danger: danger(p.id)}))});
+
+  // pub = what all players see. secret = extra facts for player "by" only.
+  const emit = (type, pub = {}, secret = null) => events.push({type, ...pub, secret, state: publicState()});
+
+  function shuffle(a) {                                // Fisher-Yates shuffle
+    for (let i = a.length - 1; i > 0; i--) { const j = int(i + 1); [a[i], a[j]] = [a[j], a[i]]; }
+  }
+  function load(giveItems) {
+    const total = 4 + int(5), live = 1 + int(total - 1);
+    shells = Array.from({length: total}, (_, i) => i < live);
+    shuffle(shells);
+    const got = {};
+    if (giveItems) for (const p of living()) { got[p.id] = [randomItem(), randomItem()]; p.items.push(...got[p.id]); }
+    emit('load', {live, blank: total - live, got});
+  }
+  const reloadIfEmpty = () => { if (!shells.length) load(true); };
+
+  function startTurn(id) { cur = id; turn = {shielded: [], double: false, stole: false}; emit('turn', {by: id}); }
+  function endTurn() {
+    let id = step(cur);
+    while (!alive(id) || players[id].skip) {
+      if (alive(id)) { players[id].skip = false; emit('skipped', {by: id}); }
+      id = step(id);
+    }
+    startTurn(id);
+  }
+  function skipTarget() {                              // first living opponent not already marked
+    for (let id = step(cur); id !== cur; id = step(id)) if (alive(id) && !players[id].skip) return id;
+    return null;
+  }
+
+  // Returns null if the action is allowed, or a sentence saying why not.
+  function check(by, a) {
+    const me = players[by], foe = id => Number.isInteger(id) && id >= 0 && id < 4 && id !== by && alive(id);
+    if (winner !== null) return 'The game is over.';
+    if (by !== cur) return 'It is not your turn.';
+    if (a.type === 'shootOther' || a.type === 'shootSelf') return null;
+    if (a.type === 'peek') return me.hp <= 1 ? 'You cannot pay 1 HP when you only have 1.' : null;
+    if (a.type === 'steal') {
+      if (!danger(by)) return 'You can only steal in Danger Mode.';
+      if (turn.stole) return 'You already stole an item this turn.';
+      if (!foe(a.from)) return 'Choose a living opponent.';
+      return players[a.from].items.includes(a.item) ? null : 'They do not have that item.';
+    }
+    if (a.type !== 'use' || !me.items.includes(a.item)) return 'You do not have that item.';
+    if (a.item === 'shield') {
+      if (turn.shielded.length >= living().length - 2) return 'At least one opponent must stay unshielded.';
+      if (!foe(a.target)) return 'Choose a living opponent.';
+      if (turn.shielded.includes(a.target)) return 'That opponent is already shielded.';
+    }
+    if (a.item === 'double' && turn.double) return 'Your next shot already has a Double.';
+    if (a.item === 'skip' && skipTarget() === null) return 'Every opponent is already losing a turn.';
+    if (a.item === 'heal') {
+      if (!(a.target === by || foe(a.target))) return 'Choose a living player.';
+      if (a.target === by && danger(by)) return 'You cannot heal yourself in Danger Mode.';
+    }
+    if ((a.item === 'addLive' || a.item === 'addBlank') && !(Number.isInteger(a.pos) && a.pos >= 1)) return 'Choose a position, starting from 1.';
+    return null;
+  }
+
+  function shoot(by, self) {
+    const wasDanger = danger(by), doubled = turn.double;
+    const targets = living().filter(p => p.id !== by && !turn.shielded.includes(p.id));
+    const target = self ? by : targets[int(targets.length)].id;
+    const live = shells.shift(), t = players[target];
+    const dmg = live ? (wasDanger ? 2 : 1) * (doubled ? 2 : 1) : 0;
+    turn.double = false;
+    if (!self) turn.shielded = [];
+    let healed = false;
+    if (live) t.hp = Math.max(0, t.hp - dmg);
+    else if (self && !wasDanger && t.hp < MAX_HP) { t.hp++; healed = true; }
+    const died = t.hp === 0;
+    if (died) { t.items = []; t.skip = false; }
+    emit('shot', {by, target, self, live, dmg, healed, died});
+    if (living().length === 1) { winner = living()[0].id; emit('win', {by: winner}); return; }
+    reloadIfEmpty();
+    if (!self || live) endTurn();
+  }
+
+  function use(by, a) {
+    const me = players[by], item = a.item;
+    me.items.splice(me.items.indexOf(item), 1);        // each item is used up
+    let pub = {by, item}, secret = null;
+    if (item === 'shield') { turn.shielded.push(a.target); pub.target = a.target; }
+    if (item === 'double') turn.double = true;
+    if (item === 'reverse') dir = -dir;
+    if (item === 'skip') { pub.target = skipTarget(); players[pub.target].skip = true; }
+    if (item === 'flip') shells[0] = !shells[0];
+    if (item === 'eject') secret = {live: shells.shift()};
+    if (item === 'reshuffle') shuffle(shells);
+    if (item === 'addLive' || item === 'addBlank') {
+      const i = Math.min(a.pos - 1, shells.length);    // past the end means last
+      shells.splice(i, 0, item === 'addLive');
+      secret = {index: i};
+    }
+    if (item === 'heal') { const t = players[a.target]; pub.target = a.target; pub.healed = t.hp < MAX_HP; t.hp = Math.min(MAX_HP, t.hp + 1); }
+    emit('use', pub, secret);
+    reloadIfEmpty();                                   // Eject can empty the gun
+  }
+
+  function act(by, a) {
+    const why = check(by, a);
+    if (why) return why;
+    if (a.type === 'shootOther') shoot(by, false);
+    if (a.type === 'shootSelf') shoot(by, true);
+    if (a.type === 'peek') { players[by].hp--; emit('peek', {by}, {live: shells[0]}); }
+    if (a.type === 'steal') {
+      const from = players[a.from].items;
+      from.splice(from.indexOf(a.item), 1); players[by].items.push(a.item); turn.stole = true;
+      emit('steal', {by, from: a.from, item: a.item});
+    }
+    if (a.type === 'use') use(by, a);
+    return null;
+  }
+
+  load(false);
+  startTurn(0);
+  const api = {act, check, state: publicState, takeEvents() { const e = events; events = []; return e; }};
+  // Used only by the automatic tests. The page never sets opts.test.
+  if (opts.test) api.test = {players, get shells() { return shells; }, set shells(s) { shells = s; }, set dir(d) { dir = d; }};
+  return api;
+}
+
+// The version of an event that player "id" is allowed to see.
+const eventFor = (id, e) => e.secret && e.by !== id ? {...e, secret: null} : e;
+
+/* ===================== COMPUTER PLAYERS =====================
+   A Mind is one player's memory. It keeps every shell order that still fits
+   what that player has seen, each with a weight (how likely it is).
+   Orders are text: "LBB" means live, blank, blank. */
+class Mind {
+  constructor(id) { this.id = id; this.orders = new Map(); this.lost = true; }
+  // Rebuild the list. fn returns [order, share] pairs for each old order.
+  change(fn) {
+    if (this.lost) return;
+    const next = new Map();
+    for (const [o, w] of this.orders) for (const [o2, share] of fn(o)) next.set(o2, (next.get(o2) || 0) + w * share);
+    this.orders = next;
+    // A very long gun is too much to remember: guess 50/50 until the next load.
+    if (!next.size || next.keys().next().value.length > 14) this.lost = true;
+  }
+  static arrange(live, blank) {                        // every possible order of the shells
+    if (!live) return ['B'.repeat(blank)];
+    if (!blank) return ['L'.repeat(live)];
+    return [...Mind.arrange(live - 1, blank).map(s => 'L' + s), ...Mind.arrange(live, blank - 1).map(s => 'B' + s)];
+  }
+  observe(e) {
+    const s = e.secret, ch = live => live ? 'L' : 'B';
+    const keep = live => this.change(o => o[0] === ch(live) ? [[o, 1]] : []);
+    const drop = () => this.change(o => [[o.slice(1), 1]]);
+    if (e.type === 'load') { this.lost = false; this.orders = new Map(Mind.arrange(e.live, e.blank).map(o => [o, 1])); }
+    if (e.type === 'shot') { keep(e.live); drop(); }
+    if (e.type === 'peek' && s) keep(s.live);
+    if (e.type !== 'use') return;
+    if (e.item === 'flip') this.change(o => [[(o[0] === 'L' ? 'B' : 'L') + o.slice(1), 1]]);
+    if (e.item === 'eject') { if (s) keep(s.live); drop(); }
+    if (e.item === 'reshuffle') this.change(o => { const n = o.split('L').length - 1, all = Mind.arrange(n, o.length - n); return all.map(x => [x, 1 / all.length]); });
+    if (e.item === 'addLive' || e.item === 'addBlank') this.change(o => {
+      const put = i => o.slice(0, i) + ch(e.item === 'addLive') + o.slice(i);
+      if (s) return [[put(s.index), 1]];
+      return Array.from({length: o.length + 1}, (_, i) => [put(i), 1 / (o.length + 1)]);
+    });
+  }
+  // Chance that shell number i is live, from this player's point of view.
+  chance(i = 0) {
+    if (this.lost) return .5;
+    let live = 0, all = 0;
+    for (const [o, w] of this.orders) { all += w; if (o[i] === 'L') live += w; }
+    return all ? live / all : .5;
+  }
+  average() {                                          // share of live shells in the whole gun
+    if (this.lost) return .5;
+    let sum = 0, all = 0;
+    for (const [o, w] of this.orders) { all += w; sum += w * (o.split('L').length - 1) / o.length; }
+    return sum / all;
+  }
+}
+
+// fog: how badly they count. nerve: the live chance they accept on themselves.
+const CAST = [
+  {name: 'You'},
+  {name: 'Vesper', fog: .12, nerve: .27, peek: .5, wants: p => -p.hp},                     // picks on the weak
+  {name: 'Brack',  fog: .35, nerve: .42, peek: .15, wants: p => p.hp},                     // picks on the strong
+  {name: 'Ines',   fog: 0,   nerve: .2,  peek: .7, wants: p => p.items.length + (p.danger ? 3 : 0)}, // picks on the best armed
+];
+const WORTH = ['addLive', 'double', 'flip', 'shield', 'skip', 'addBlank', 'eject', 'heal', 'reverse', 'reshuffle'];
+
+// Chooses one action. It is given the public state and the player's own Mind, never the game.
+function decide(id, st, mind, rng = Math.random) {
+  const who = CAST[id], me = st.players[id], foes = st.players.filter(p => p.alive && p.id !== id);
+  const has = i => me.items.includes(i), use = (item, more) => ({type: 'use', item, ...more});
+  const raw = mind.chance(), sure = raw < 1e-9 || raw > 1 - 1e-9;
+  const p = sure ? raw : raw * (1 - who.fog) + .5 * who.fog;
+  const dmg = (me.danger ? 2 : 1) * (st.double ? 2 : 1);
+  const seat = d => { let i = id; do i = (i + d + 4) % 4; while (!st.players[i].alive); return st.players[i]; };
+  const next = seat(st.dir), prev = seat(-st.dir), threat = q => q.items.length + (q.danger ? 4 : 0);
+
+  if (me.danger && !st.stole) for (const item of WORTH) {
+    const from = foes.filter(f => f.items.includes(item)).sort((a, b) => threat(b) - threat(a))[0];
+    if (from) return {type: 'steal', from: from.id, item};
+  }
+  if (has('heal') && me.hp > 2 && me.hp < 5) return use('heal', {target: id});
+  if (has('heal') && next.hp === 2 && !next.skip && rng() < .5) return use('heal', {target: next.id}); // take away their Danger Mode
+  if (has('addBlank') && p > 0 && me.hp > 2 && me.hp < MAX_HP) return use('addBlank', {pos: 1});       // a safe self-shot
+  if (p === 0 && !(has('flip') && me.hp >= 5)) return {type: 'shootSelf'};
+  if (has('flip') && p <= .4) return use('flip');
+  if (has('addLive') && p < .8) return use('addLive', {pos: 1});
+  if (has('reshuffle') && mind.average() - raw > .2) return use('reshuffle');
+  if (!sure && p > .25 && p < .75) {
+    if (has('eject') && p < .5) return use('eject');
+    if (me.hp >= 4 && rng() < who.peek) return {type: 'peek'};
+  }
+  if (p <= who.nerve && me.hp > dmg) return {type: 'shootSelf'};
+
+  // From here on: get ready, then shoot an opponent.
+  if (p >= .6) {
+    const open = foes.filter(f => !st.shielded.includes(f.id));
+    const score = f => (f.hp <= dmg ? 100 : 0) + who.wants(f);
+    if (has('shield') && st.shielded.length < foes.length - 1) return use('shield', {target: open.sort((a, b) => score(a) - score(b))[0].id});
+    if (has('double') && !st.double && open.some(f => f.hp > dmg)) return use('double');
+  }
+  if (has('reverse') && foes.length > 1 && threat(next) - threat(prev) >= 2) return use('reverse');
+  if (has('skip') && foes.some(f => !f.skip) && (threat(next) >= 4 || rng() < .35)) return use('skip');
+  return {type: 'shootOther'};
+}
+</script>
+
+<script id="ui">
+{
+/* ===================== THE PAGE: drawing, sound, and turns ===================== */
+const $ = id => document.getElementById(id);
+const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const icon = i => `<svg class="ico" aria-hidden="true"><use href="#i-${i}"/></svg>`;
+const eye = (x, y, r, c) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${c}"/><circle cx="${x}" cy="${y}" r="${r * .42}" fill="#14060a"/>`;
+const pic = inner => `<svg class="face" viewBox="0 0 200 200" aria-hidden="true">${inner}</svg>`;
+
+// Original character portraits. Light comes from the upper left.
+const FACES = [
+  // You: the elephant
+  pic(`<path d="M30 200q8-44 70-44t70 44z" fill="#d9c7a4"/><path d="M100 158l-18 42h36z" fill="#8a2433"/>
+  <path d="M62 60Q10 34 8 84t48 56zM138 60q52-26 54 24t-48 56z" fill="#76808f"/><path d="M58 74Q24 58 22 88t34 38zM142 74q34-16 36 14t-34 38z" fill="#b98591"/>
+  <path d="M100 26c36 0 52 26 50 62-2 30-18 44-26 48v26q0 26-24 26t-24-22q0-8 8-8t8 8q0 8 8 8t6-12l-4-24c-24-2-50-16-52-52-2-34 14-60 50-60z" fill="#97a2b1"/>
+  <path d="M100 26c36 0 52 26 50 62-2 30-18 44-26 48v26q0 26-24 26 12-14 8-50 26-10 22-52-4-44-30-60z" fill="#7d8797"/>
+  <path d="M66 130q-6 26 10 38 0-20 6-32zM134 130q6 26-10 38 0-20-6-32z" fill="#fff4dc"/>
+  <path d="M60 72l26 8M140 72l-26 8" stroke="#4b5361" stroke-width="6" stroke-linecap="round"/>${eye(76, 92, 9, '#fff4dc')}${eye(124, 92, 9, '#fff4dc')}
+  <path d="M88 116h24M90 128h22" stroke="#66707f" stroke-width="4" stroke-linecap="round"/>`),
+  // Vesper: the vulture
+  pic(`<path d="M18 200q4-62 82-62t82 62z" fill="#33253f"/><path d="M100 138q78 0 82 62h-60z" fill="#241a2e"/>
+  <path d="M40 162q0-30 20-26 6-20 24-10 16-14 32 0 18-10 24 10 20-4 20 26-24 18-60 18t-60-18z" fill="#efe3d4"/><path d="M116 126q18-10 24 10 20-4 20 26-24 18-60 18 26-20 16-54z" fill="#cdbbb0"/>
+  <path d="M78 140V84q-6-54 34-56 34 0 34 34 0 20-16 30l-6 48z" fill="#d98a86"/><path d="M112 28q34 0 34 34 0 20-16 30l-6 48h-16q12-60 4-112z" fill="#b5615f"/>
+  <path d="M106 60q-46-12-70 14-14 16-8 40 14-18 30-20 30 2 50-10z" fill="#e9c46a"/><path d="M36 74q-14 16-8 40 14-18 30-20 26 2 44-6-40 2-66-14z" fill="#b98f3b"/>
+  <path d="M84 40l38 12" stroke="#7d3a3c" stroke-width="8" stroke-linecap="round"/>${eye(108, 62, 10, '#fff4dc')}
+  <path d="M116 30q2-18 16-20M124 32q10-12 22-8" stroke="#33253f" stroke-width="4" fill="none" stroke-linecap="round"/>`),
+  // Brack: the warthog
+  pic(`<path d="M12 200q6-52 88-52t88 52z" fill="#5a6b3c"/><path d="M100 148q82 0 88 52h-66z" fill="#435029"/><path d="M70 152l30 34 30-34-8 48H78z" fill="#e4d6b8"/>
+  <path d="M52 62L26 22q34-2 48 24zM148 62l26-40q-34-2-48 24z" fill="#6f4030"/>
+  <path d="M100 32q50 0 54 52 0 24-14 40 0 46-40 46t-40-46Q46 108 46 84q4-52 54-52z" fill="#a4664a"/><path d="M100 32q50 0 54 52 0 24-14 40 0 46-40 46 24-24 20-70 4-44-20-68z" fill="#824b36"/>
+  <path d="M100 8l12 34-12 14-12-14zM82 14l14 32H78zM118 14l-14 32h18z" fill="#2c1512"/>
+  <ellipse cx="100" cy="134" rx="34" ry="22" fill="#cf8f78"/><ellipse cx="87" cy="134" rx="6" ry="9" fill="#4a1f1a"/><ellipse cx="113" cy="134" rx="6" ry="9" fill="#4a1f1a"/>
+  <path d="M66 146q-34 2-32-34 12 18 34 18zM134 146q34 2 32-34-12 18-34 18z" fill="#fff4dc"/>
+  <circle cx="54" cy="100" r="8" fill="#c07d62"/><circle cx="146" cy="100" r="8" fill="#6f4030"/>
+  <path d="M58 68l30 10M142 68l-30 10" stroke="#2c1512" stroke-width="8" stroke-linecap="round"/>${eye(76, 88, 8, '#ffe08a')}${eye(124, 88, 8, '#ffe08a')}`),
+  // Ines: the crocodile
+  pic(`<path d="M20 200q6-50 80-50t80 50z" fill="#1c1c26"/><path d="M76 152l24 40 24-40z" fill="#e8dcc6"/><path d="M100 164l-14-8v18zM100 164l14-8v18z" fill="#e8321f"/>
+  <path d="M60 34q22-6 28 18h24q6-24 28-18 18 8 14 34 8 30-6 58-8 34-48 34t-48-34q-14-28-6-58-4-26 14-34z" fill="#5d8a4e"/><path d="M112 52q6-24 28-18 18 8 14 34 8 30-6 58-8 34-48 34 26-34 12-108z" fill="#42683a"/>
+  <path d="M50 118q50 20 100 0-2 42-50 42t-50-42z" fill="#d7d49a"/>
+  <path d="M52 119l8 15 7-11 8 14 8-12 8 13 9-13 9 13 8-13 8 12 8-14 7 11 8-15q-48 19-96 0z" fill="#fff"/>
+  <ellipse cx="88" cy="102" rx="5" ry="4" fill="#1e3319"/><ellipse cx="112" cy="102" rx="5" ry="4" fill="#1e3319"/>
+  <circle cx="68" cy="56" r="13" fill="#ffd95e"/><circle cx="132" cy="56" r="13" fill="#ffd95e"/><path d="M68 44q5 12 0 24-5-12 0-24zM132 44q5 12 0 24-5-12 0-24z" fill="#14060a"/>
+  <path d="M52 42q16-6 32 8M148 42q-16-6-32 8" stroke="#2c4a26" stroke-width="7" stroke-linecap="round" fill="none"/>
+  <circle cx="132" cy="56" r="18" fill="none" stroke="#e9c46a" stroke-width="3"/><path d="M148 66q12 34 4 84" stroke="#e9c46a" stroke-width="2" fill="none"/>`),
+];
+
+/* ---------- Sound, made by the browser (no audio files) ---------- */
+let ac, out, soundOn = true;
+function startSound() {
+  if (ac) { ac.resume(); return; }
+  try {
+    ac = new AudioContext(); out = ac.createGain();
+    const limit = ac.createDynamicsCompressor();       // keeps the boom from distorting
+    out.connect(limit); limit.connect(ac.destination);
+  } catch { ac = null; }
+}
+function tone(from, to, len, vol, type = 'sine', wait = 0) {
+  if (!ac || !soundOn) return;
+  const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime + wait;
+  o.type = type; o.frequency.setValueAtTime(from, t); o.frequency.exponentialRampToValueAtTime(to, t + len);
+  g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.001, t + len);
+  o.connect(g); g.connect(out); o.start(t); o.stop(t + len);
+}
+function noise(len, vol, cutFrom, cutTo) {
+  if (!ac || !soundOn) return;
+  const b = ac.createBuffer(1, ac.sampleRate * len, ac.sampleRate), d = b.getChannelData(0);
+  for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / d.length) ** 2;
+  const s = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain(), t = ac.currentTime;
+  s.buffer = b; f.type = 'lowpass'; f.frequency.setValueAtTime(cutFrom, t); f.frequency.exponentialRampToValueAtTime(cutTo, t + len);
+  g.gain.value = vol; s.connect(f); f.connect(g); g.connect(out); s.start();
+}
+const sfx = {
+  boom() { noise(2.4, 2.2, 9000, 90); noise(.12, 1.6, 14000, 3000); tone(130, 24, 1.3, 2); tone(62, 20, 2.2, 1.2, 'triangle', .05); },
+  click() { tone(1900, 500, .05, .5, 'square'); tone(320, 120, .09, .4, 'square', .05); noise(.25, .15, 1200, 300); },
+  tick() { tone(900, 500, .03, .16, 'square'); },
+  heart() { tone(70, 40, .16, .9); tone(62, 36, .2, .7, 'sine', .22); },
+  item() { tone(420, 660, .1, .16, 'triangle'); },
+  load() { for (let i = 0; i < 4; i++) tone(260, 120, .07, .35, 'square', i * .13); },
+};
+
+/* ---------- Page state ---------- */
+let game, minds, st, selected = null, waiting = null, run = 0, speed = 1, angle = -90;
+const name = id => CAST[id].name;
+const verb = (id, you, they) => id === 0 ? `You ${you}` : `${name(id)} ${they}`;
+const whom = id => id === 0 ? 'you' : name(id);
+const itemName = i => ITEMS[i].name;
+
+const pace = () => speed * (st && !st.players[0].alive ? 2 : 1);   // faster once you are out
+const sleep = ms => new Promise(r => setTimeout(r, ms / pace()));
+const say = t => { $('say').textContent = t; };
+function log(t, big) {
+  const li = document.createElement('li'); li.textContent = t; if (big) li.className = 'big';
+  $('log').prepend(li);                                // newest first
+}
+
+/* ---------- Drawing the public state ---------- */
+const count = items => Object.keys(ITEMS).map(i => [i, items.filter(x => x === i).length]).filter(x => x[1]);
+const cls = p => `${p.alive ? '' : 'out'} ${p.danger ? 'danger' : ''} ${st.cur === p.id && st.winner === null ? 'now' : ''}`;
+const hp = p => `<div class="hp" aria-label="${p.hp} of 6 HP">${Array.from({length: MAX_HP}, (_, i) => `<i class="${i < p.hp ? 'on' : ''}"></i>`).join('')}&nbsp;${p.hp}</div>`;
+function tags(p) {
+  const t = [];
+  if (!p.alive) t.push('Out');
+  if (p.danger) t.push('<span class="d">Danger Mode</span>');
+  if (st.shielded.includes(p.id)) t.push('Shielded');
+  if (p.skip) t.push('Loses a turn');
+  if (st.cur === p.id && st.double) t.push('Double ready');
+  return `<div class="tags">${t.join(' · ')}</div>`;
+}
+function render() {
+  const focus = document.activeElement?.id;
+  $('foes').innerHTML = [1, 2, 3].map(id => { const p = st.players[id]; return `<div class="foe ${cls(p)}" id="p${id}">${FACES[id]}
+    <div class="name">${id + 1}. ${name(id)}</div>${hp(p)}${tags(p)}
+    <div class="kit">${count(p.items).map(([i, n]) => `<button class="chip" id="c${id}${i}" data-info="${i}" title="${itemName(i)}" aria-label="${n} ${itemName(i)}">${icon(i)}${n > 1 ? n : ''}</button>`).join('')}</div></div>`; }).join('');
+  const me = st.players[0], mine = waiting !== null;
+  $('me').className = cls(me);
+  $('me').innerHTML = `${FACES[0]}<div class="name">1. You</div>${hp(me)}${tags(me)}`;
+  if (selected && selected !== 'steal' && !selected.startsWith('info:') && !me.items.includes(selected)) selected = null;
+  if (selected === 'steal' && !(mine && canSteal())) selected = null;
+  $('hand').innerHTML = count(me.items).map(([i, n]) => `<button id="h${i}" data-item="${i}" aria-pressed="${selected === i}">${icon(i)}${itemName(i)}${n > 1 ? ' x' + n : ''}</button>`).join('') || '<span>You have no items.</span>';
+  const off = a => !mine || game.check(0, a) ? 'disabled' : '';
+  $('acts').innerHTML = `<button id="aOther" class="shoot" data-act="shootOther" ${off({type: 'shootOther'})}>Shoot a random opponent</button>
+    <button id="aSelf" class="shoot" data-act="shootSelf" ${off({type: 'shootSelf'})}>Shoot yourself</button>
+    <button id="aPeek" data-act="peek" ${off({type: 'peek'})}>Pay 1 HP to peek</button>
+    <button id="aSteal" data-act="steal" ${mine && canSteal() ? '' : 'disabled'}>Steal an item (Danger)</button>`;
+  $('panel').innerHTML = panel(mine);
+  // Turn order, starting with the current player
+  const seq = [st.cur];
+  for (let i = (st.cur + st.dir + 4) % 4; i !== st.cur; i = (i + st.dir + 4) % 4) if (st.players[i].alive) seq.push(i);
+  $('order').innerHTML = `${st.dir > 0 ? 'Clockwise' : 'Reversed'}: ` + seq.map((i, n) => n ? st.players[i].skip ? `<s>${name(i)}</s>` : name(i) : `<b>${name(i)}</b>`).join(' → ');
+  if (focus) $(focus)?.focus({preventScroll: true});
+}
+const canSteal = () => st.players[0].danger && !st.stole && st.players.some(p => p.id && p.items.length);
+
+// The area under your items: a description, plus the choices the item needs.
+function panel(mine) {
+  if (!st.players[0].alive) return '<p>You are out. Stay and watch, or press Restart.</p>';
+  if (!selected) return `<p>${mine ? 'Select an item to read what it does, or choose an action.' : 'Select any item to read what it does.'}</p>`;
+  if (selected === 'steal') return '<p>Take 1 item. You can use it right away.</p>' + [1, 2, 3].filter(i => st.players[i].items.length).map(i =>
+    `<div class="row" style="margin-bottom:6px"><b>${name(i)}</b>${count(st.players[i].items).map(([k]) => `<button id="s${i}${k}" data-from="${i}" data-steal="${k}">${itemName(k)}</button>`).join('')}</div>`).join('');
+  const own = !selected.startsWith('info:'), i = selected.replace('info:', '');
+  let h = `<p><b>${itemName(i)}.</b> ${ITEMS[i].text}</p>`;
+  if (!own || !mine) return h;
+  const btn = (label, extra, a) => `<button id="u${label.replace(/\W/g, '')}" ${extra} ${game.check(0, {type: 'use', item: i, ...a}) ? 'disabled' : ''}>${label}</button>`;
+  if (i === 'shield' || i === 'heal') {
+    const list = st.players.filter(p => p.alive && (p.id || i === 'heal'));
+    const why = list.map(p => game.check(0, {type: 'use', item: i, target: p.id})).find(Boolean);
+    return h + (why ? `<p class="why">${why}</p>` : '') + `<div class="row">${list.map(p => btn(name(p.id), `data-target="${p.id}"`, {target: p.id})).join('')}</div>`;
+  }
+  if (i === 'addLive' || i === 'addBlank') return h + `<p>1 is the next shell. A number past the end puts it last.</p><div class="row">
+    <button data-pos="1" id="posNext">Next</button><button data-pos="999" id="posLast">Last</button><label>or position <input id="pos" type="number" min="1" max="99" value="2" inputmode="numeric"></label><button data-pos="input" id="posUse">Put it there</button></div>`;
+  const why = game.check(0, {type: 'use', item: i});
+  return h + (why ? `<p class="why">${why}</p>` : '') + btn('Use ' + itemName(i), 'data-use="1"', {});
+}
+
+/* ---------- Animation ---------- */
+const setAngle = a => { angle = a; $('gun').style.transform = `rotate(${a}deg)`; };
+function angleTo(id) {
+  if (id === 0) return 90;                             // straight down, at you
+  const g = $('table').getBoundingClientRect(), f = $('p' + id).querySelector('.face').getBoundingClientRect();
+  return Math.atan2(f.top + f.height / 2 - g.top - g.height / 2, f.left + f.width / 2 - g.left - g.width / 2) * 180 / Math.PI;
+}
+function spin(id) {
+  if (calm) { setAngle(angleTo(id)); return sleep(500); }
+  const from = angle % 360, end = angleTo(id), to = end + 360 * (end > from ? 3 : 4), time = 3000 / pace(), t0 = performance.now(), mine = run;
+  let last = from;
+  return new Promise(done => requestAnimationFrame(function frame(t) {
+    if (mine !== run) return done();
+    const x = Math.min(1, Math.max(0, (t - t0) / time)), a = from + (to - from) * (1 - (1 - x) ** 3.5);   // fast, then slow
+    setAngle(a);
+    if (a - last > 24) { sfx.tick(); last = a; }
+    x < 1 ? requestAnimationFrame(frame) : done();
+  }));
+}
+function pulse(el, c, ms) { el.classList.remove(c); void el.getBoundingClientRect(); el.classList.add(c); setTimeout(() => el.classList.remove(c), ms); }
+
+function showLoad(e) {                                 // resolves when hidden again
+  const box = $('load');
+  box.innerHTML = `<h2>${e.live} live, ${e.blank} blank</h2><div class="shells">${'<span class="shell l"></span>'.repeat(e.live)}${'<span class="shell b"></span>'.repeat(e.blank)}</div>
+    <p>Memorize this. The real order is hidden.</p>${st.players[0].alive ? '<button id="bMem">I have it</button>' : ''}`;
+  box.hidden = false; sfx.load(); $('bMem')?.focus({preventScroll: true});
+  return new Promise(done => {
+    const mine = run, close = () => { clearTimeout(timer); if (mine === run) { box.hidden = true; box.innerHTML = ''; } done(); };
+    const timer = setTimeout(close, st.players[0].alive ? 9000 : 1200);
+    if ($('bMem')) $('bMem').onclick = close;
+  });
+}
+function secret(live, text) {                          // shown only to the human
+  const d = $('secret');
+  d.innerHTML = `<h2>${live ? 'Live' : 'Blank'}</h2><div class="shell ${live ? 'l' : 'b'}"></div><p>${text} Only you can see this.</p><div class="row"><button id="bGot">Got it</button></div>`;
+  $('bGot').onclick = () => d.close();
+  d.showModal();
+  return new Promise(done => { d.onclose = () => { d.innerHTML = ''; done(); }; });
+}
+
+// Shows one event. "e" is already filtered for the human player.
+async function show(e) {
+  const before = st, T = e.target, fresh = () => { st = e.state; render(); };
+  const line = async (t, ms = 1300, big) => { say(t); log(t, big); await sleep(ms); };
+  if (e.type === 'load') {
+    fresh(); say('The gun is loaded.'); log('The gun was loaded. The shell count was shown once.');
+    for (const id in e.got) log(`${verb(+id, 'got', 'got')} ${e.got[id].map(itemName).join(' and ')}.`);
+    await showLoad(e);
+  }
+  if (e.type === 'turn') { fresh(); say(e.by ? `${name(e.by)} is thinking.` : 'Your turn.'); }
+  if (e.type === 'skipped') { fresh(); await line(`${verb(e.by, 'lose', 'loses')} this turn.`); }
+  if (e.type === 'peek') {
+    fresh(); sfx.item(); await line(`${verb(e.by, 'pay', 'pays')} 1 HP and ${e.by ? 'peeks' : 'peek'} at the next shell.`, e.by ? 1400 : 200);
+    if (e.secret) await secret(e.secret.live, 'This is the next shell.');
+  }
+  if (e.type === 'steal') { fresh(); sfx.item(); await line(`${verb(e.by, 'steal', 'steals')} ${itemName(e.item)} from ${whom(e.from)}.`, 1600); }
+  if (e.type === 'use') {
+    fresh(); sfx.item();
+    const v = (a, b) => verb(e.by, a, b), self = T === e.by;
+    await line({
+      shield: () => `${v('shield', 'shields')} ${whom(T)} from the next random shot.`,
+      double: () => `${v('use', 'uses')} Double. The next shot hits twice as hard.`,
+      reverse: () => `${v('reverse', 'reverses')} the turn order.`,
+      skip: () => `${v('use', 'uses')} Skip. ${verb(T, 'lose your', 'loses their')} next turn.`,
+      flip: () => `${v('flip', 'flips')} the next shell.`,
+      eject: () => `${v('eject', 'ejects')} the next shell without showing it.`,
+      reshuffle: () => `${v('reshuffle', 'reshuffles')} the shells.`,
+      addLive: () => `${v('add', 'adds')} a live shell somewhere in the gun.`,
+      addBlank: () => `${v('add', 'adds')} a blank shell somewhere in the gun.`,
+      heal: () => `${v('heal', 'heals')} ${self ? (e.by ? 'themselves' : 'yourself') : whom(T)}${e.healed ? ' for 1 HP' : ', but they were already full'}.`,
+    }[e.item](), e.by ? 1400 : 700);
+    if (e.item === 'eject' && e.secret) await secret(e.secret.live, 'You ejected this shell.');
+  }
+  if (e.type === 'shot') {
+    const mine = run, seat = () => T ? $('p' + T) : $('me');
+    say(e.self ? `${verb(e.by, 'turn the gun on yourself', 'turns the gun on themselves')}.` : `${verb(e.by, 'spin', 'spins')} the gun.`);
+    await spin(T); if (mine !== run) return;
+    seat().classList.add('aim'); say(`It points at ${whom(T)}.`);
+    sfx.heart(); await sleep(750); if (mine !== run) return; sfx.heart(); await sleep(850); if (mine !== run) return;
+    fresh();
+    // Keep the shooter highlighted; the state already has the new HP.
+    const who = e.self ? verb(e.by, 'shoot yourself', 'shoots themselves') : `${verb(e.by, 'shoot', 'shoots')} ${whom(T)}`;
+    if (e.live) {
+      sfx.boom(); pulse($('gun'), 'fire', 420);
+      if (!calm) { pulse($('flash'), 'on', 560); pulse($('stage'), 'shake', 520); }
+      pulse(seat(), 'hit', 520);
+      await line(`Boom! ${who} for ${e.dmg} damage.`, 1700, true);
+      if (e.died) await line(`${verb(T, 'are', 'is')} out of the game.`, 1700, true);
+      else if (seat() && e.state.players[T].danger && !before.players[T].danger) await line(`${verb(T, 'enter', 'enters')} Danger Mode.`, 1300, true);
+    } else {
+      sfx.click(); pulse($('gun'), 'puff', 700);
+      await line(`Click. ${who} with a blank${e.healed ? ' and ' + (e.by ? 'gains' : 'gain') + ' 1 HP' : ''}.`, 1500);
+    }
+  }
+  if (e.type === 'win') {
+    fresh(); log(`${verb(e.by, 'win', 'wins')} the game.`, true); say(`${verb(e.by, 'win', 'wins')}.`);
+    $('end').innerHTML = `${FACES[e.by].replace('class="face"', 'class="face" style="margin:auto"')}<h2>${verb(e.by, 'win', 'wins')}</h2><p>${e.by ? 'The last one sitting, and it was not you.' : 'The last one sitting. An elephant never forgets.'}</p><div class="row"><button class="go" id="bAgain">Play again</button><button id="bLook">Look at the table</button></div>`;
+    $('bAgain').onclick = play; $('bLook').onclick = () => $('end').close();
+    $('end').showModal();
+  }
+}
+
+/* ---------- The turn loop ---------- */
+async function play() {
+  const mine = ++run;                                  // a restart makes older loops stop
+  for (const d of ['end', 'secret', 'intro', 'rules']) if ($(d).open) $(d).close();
+  startSound(); waiting = null; selected = null; $('log').innerHTML = ''; $('load').hidden = true; setAngle(-90);
+  game = createGame(); st = game.state(); minds = [null, new Mind(1), new Mind(2), new Mind(3)];
+  while (true) {
+    for (const e of game.takeEvents()) {
+      for (const m of minds) m?.observe(eventFor(m.id, e));   // each computer sees only its own version
+      await show(eventFor(0, e));
+      if (mine !== run) return;
+    }
+    if (st.winner !== null) return;
+    let action;
+    if (st.cur === 0) {
+      say(st.players[0].danger ? 'Your turn. You are in Danger Mode.' : 'Your turn.');
+      action = await new Promise(r => { waiting = r; render(); });
+      waiting = null;
+    } else {
+      await sleep(900);
+      if (mine !== run) return;
+      action = decide(st.cur, st, minds[st.cur]);
+    }
+    if (mine !== run) return;
+    if (game.act(st.cur, action) && st.cur) game.act(st.cur, {type: 'shootOther'});   // safety net
+    render();
+  }
+}
+function choose(a) {
+  if (!waiting || game.check(0, a)) return;
+  const w = waiting; waiting = null; selected = null; w(a);
+}
+
+/* ---------- Clicks ---------- */
+$('stage').addEventListener('click', ev => {
+  const b = ev.target.closest('button'); if (!b || b.disabled) return;
+  const d = b.dataset;
+  if (d.info) { selected = 'info:' + d.info; render(); }
+  else if (d.item) { selected = selected === d.item ? null : d.item; render(); }
+  else if (d.act === 'steal') { selected = 'steal'; render(); }
+  else if (d.act) choose({type: d.act});
+  else if (d.steal) choose({type: 'steal', from: +d.from, item: d.steal});
+  else if (d.target) choose({type: 'use', item: selected, target: +d.target});
+  else if (d.pos) choose({type: 'use', item: selected, pos: d.pos === 'input' ? Math.floor(+$('pos').value) : +d.pos});
+  else if (d.use) choose({type: 'use', item: selected});
+});
+$('bPlay').onclick = play;
+$('bRestart').onclick = play;
+$('bRules').onclick = $('bRules2').onclick = () => $('rules').showModal();
+$('bCloseRules').onclick = () => $('rules').close();
+$('bSound').onclick = () => { soundOn = !soundOn; startSound(); $('bSound').textContent = soundOn ? 'Sound on' : 'Sound off'; $('bSound').setAttribute('aria-pressed', soundOn); };
+$('bSpeed').onclick = () => { speed = speed === 1 ? 2 : speed === 2 ? 3 : 1; $('bSpeed').textContent = `Speed ${speed}x`; };
+$('intro').addEventListener('cancel', e => e.preventDefault());
+$('itemRules').innerHTML = Object.values(ITEMS).map(i => `<dt>${i.name}</dt><dd>${i.text}</dd>`).join('');
+
+// Draw a full table behind the title card.
+st = {cur: 0, dir: 1, winner: null, double: false, stole: false, shielded: [], players: [0, 1, 2, 3].map(id => ({id, hp: 6, items: [], skip: false, alive: true, danger: false}))};
+game = {check: () => 'Not started'};
+setAngle(-90); render(); $('intro').showModal();
+}
+</script>
+</body>
+</html>
