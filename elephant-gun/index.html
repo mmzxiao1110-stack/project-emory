@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>Elephant Gun</title>
-<meta name="claude:search" content="Elephant Gun is a turn-based browser game of luck, memory and betrayal for one person against three computer animals. Players share one gun with a hidden mix of live and blank shells, pay health to use cards, peek and shoot until one is left. Illustrated round table in a dark red parlour with a spinning gun. Party game, shell-counting game, bluffing table game.">
+<meta name="claude:search" content="Elephant Gun is a turn-based browser game of luck, memory and betrayal for one person against three computer animals. Players share one gun with a hidden mix of live and blank shells, use cards, pay health to peek, and shoot until one is left. Illustrated round table in a dark red parlour with a spinning gun. Party game, shell-counting game, bluffing table game.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bowlby+One&family=Figtree:wght@400;600;800&display=swap">
 <style>
@@ -58,7 +58,6 @@ main{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:16px;max-width:1
 #cap{font-weight:800;font-size:18px;margin-bottom:8px;min-height:1.45em}
 .row{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px}
 #hand button,.pick button{display:inline-flex;align-items:center;gap:6px;background:var(--ink);color:#2e0b14;border-color:var(--ink);padding:6px 10px}
-#hand small{font-weight:400;font-size:13px}
 #hand button svg,.pick button svg{width:26px;height:26px}
 #hand button[aria-pressed=true],.pick button[aria-pressed=true]{background:var(--gold);border-color:var(--gold)}
 .note{font-size:15px;color:var(--dim)}
@@ -75,7 +74,6 @@ dialog{background:var(--room);color:var(--ink);border:4px solid var(--gold);bord
 dialog::backdrop{background:#1c0508d9}
 dialog h2{font-size:32px;margin-bottom:12px}
 dialog .row{justify-content:center;margin:16px 0 0}
-.price{display:flex;flex-wrap:wrap;margin-bottom:8px;gap:8px;justify-content:center;align-items:center}.price button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#2e0b14}
 #dStart svg{width:100%;max-height:210px}
 #dStart h2{font-size:clamp(38px,10vw,52px)}
 .faces{display:flex;justify-content:center;gap:10px;margin:14px 0}
@@ -113,8 +111,6 @@ dialog .row{justify-content:center;margin:16px 0 0}
 <dialog id="dStart"><svg id="poster" viewBox="-130 -60 270 120" aria-hidden="true"></svg><h2>Elephant Gun</h2>
 <p>One gun, four players, and nobody knows the order of the shells. Count carefully, trust no one, and be the last one alive.</p>
 <div class="faces" id="faces"></div>
-<div class="price" role="group" aria-label="Card price"><span style="flex-basis:100%">Card price</span><button id="cinfo" data-c="info">Info cards 1 HP</button><button id="call" data-c="all">All 1 HP</button><button id="cfree" data-c="free">All free</button></div>
-<p class="note">Info cards are Flip, Eject and Add Live. Peek always costs 1 HP.</p>
 <div class="row"><button class="main" id="bPlay">Play</button><button id="bRules2">Read the rules</button></div></dialog>
 <dialog id="dLoad"><h2 id="lT"></h2><p class="big"><span class="l" id="lL"></span> and <span class="b" id="lB"></span></p><div class="shells" id="lS"></div><p id="lN"></p><p class="note">The order is random. These numbers will not be shown again.</p><div class="row"><button class="main" id="bMem">I have memorized it</button></div></dialog>
 <dialog id="dSee"><h2>Only you can see this</h2><div class="shells" id="eS"></div><p class="big" id="eT"></p><p id="eN"></p><div class="row"><button class="main" id="bSee">Hide it</button></div></dialog>
@@ -129,7 +125,7 @@ dialog .row{justify-content:center;margin:16px 0 0}
 <p>Four players sit around a table and take turns with one gun. The last player alive wins. You are Player 1 and go first.</p>
 <h3>Setup</h3><ul><li>Everyone starts with 6 HP, which is also the maximum, and 2 random cards.</li><li>HP and cards are always visible to everyone.</li></ul>
 <h3>The gun</h3><ul><li>Each load has 4 to 8 shells, with at least 1 live and 1 blank.</li><li>The numbers of live and blank shells are shown once, then hidden. Memorize them.</li><li>When the gun is empty it is reloaded at once, and every living player gets 2 more random cards. A turn in progress goes on.</li></ul>
-<h3>Your turn</h3><ul><li>Before shooting you may use as many of your cards as you want. Each is gone after one use. <span class="pr"></span></li><li><b>Peek, costs 1 HP.</b> Privately see any one shell in the gun. Others see that you peeked, but not where or what.</li><li>You need at least 2 HP to pay for something that costs 1 HP.</li><li><b>Shoot a random opponent.</b> The gun picks one. Live: they take 1 damage. Blank: they heal 1 HP. Your turn ends either way.</li><li><b>Shoot yourself.</b> Live: you take 1 damage and your turn ends. Blank: you heal 1 HP and your turn continues.</li></ul>
+<h3>Your turn</h3><ul><li>Before shooting you may use as many of your cards as you want. They are free, and each is gone after one use.</li><li><b>Peek, costs 1 HP.</b> Privately see any one shell in the gun. Others see that you peeked, but not where or what.</li><li>You need at least 2 HP to peek.</li><li><b>Shoot a random opponent.</b> The gun picks one. Live: they take 1 damage. Blank: they heal 1 HP. Your turn ends either way.</li><li><b>Shoot yourself.</b> Live: you take 1 damage and your turn ends. Blank: you heal 1 HP and your turn continues.</li></ul>
 <h3>Healing</h3><ul><li>Only blanks heal: 1 HP when you shoot yourself with one, or when someone else shoots you with one.</li><li>You can never go above 6 HP.</li></ul>
 <h3>Cards</h3><dl id="rItems"></dl>
 <h3>Elimination</h3><ul><li>At 0 HP you are out and your cards are removed. The turn order skips you.</li><li>Alliances and ganging up are allowed.</li></ul>
@@ -139,9 +135,6 @@ dialog .row{justify-content:center;margin:16px 0 0}
 /* RULES ENGINE. No page code in here, so the tests can run it in Node.
    The shell order lives in the private field #gun. Nothing outside the class can read it. */
 const MAX_HP = 6, PEEK_COST = 1, DEAL = 2;   // DEAL = cards dealt at the start and at each reload
-const INFO = ['flip','eject','addlive'];         // cards that give or change information about the shells
-let PRICE_MODE = 'info';                         // 'info': those cost 1 HP and the rest are free. 'all': every card 1 HP. 'free': all free
-const priceOf = k => PRICE_MODE === 'all' || PRICE_MODE === 'info' && INFO.includes(k) ? 1 : 0;
 const BACKFIRE = 2;                // damage you take when a Double shot is blank
 const ITEMS = {
   shield:   {name:'Shield',    text:'Choose an opponent. Your next shot at a random opponent this turn cannot hit them. If every opponent is shielded, all shields disappear.'},
@@ -207,7 +200,6 @@ class Game {
     if (x.a === 'peek') return me.hp <= PEEK_COST ? 'You need at least 2 HP for this.' : Number.isInteger(x.pos) && x.pos >= 0 && x.pos < this.#gun.length ? null : 'Choose a shell.';
     if (x.a !== 'item') return 'Unknown action.';
     if (!me.items.includes(x.item)) return 'You do not have that card.';
-    if (me.hp <= priceOf(x.item)) return 'You need at least 2 HP for this.';
     switch (x.item) {
       case 'shield':
         if (!isOpp) return 'Choose a living opponent.';
@@ -223,7 +215,7 @@ class Game {
     const no = this.why(id, x); if (no) throw new Error(no);
     const me = this.players[id];
     if (x.a === 'peek') { me.hp -= PEEK_COST; this.#emit('peek', {by:id}); this.#tell(id, 'see', {live:this.#gun[x.pos], pos:x.pos, how:'peek'}); }
-    else if (x.a === 'item') { me.items.splice(me.items.indexOf(x.item), 1); me.hp -= priceOf(x.item); this.#use(me, x); }
+    else if (x.a === 'item') { me.items.splice(me.items.indexOf(x.item), 1); this.#use(me, x); }
     else this.#shoot(me, x.a === 'self');
     return this.#flush();
   }
@@ -331,14 +323,11 @@ class Brain {
   }
 }
 
-/* T.thrift is how often a player saves cards for the final duel (0 = spends freely, 1 = always saves).
-   Test games showed that at 1 HP saving wins far more, and that free cards are worth using at once,
-   except Skip, which is best kept for the duel. */
 function decide(v, b) {
   const me = v.players[b.id], opps = v.players.filter(o => o.alive && o.id !== b.id), T = b.trait, duel = opps.length === 1;
   const use = (item, x) => ({a:'item', item, ...x}), mood = b.mood;
-  const has = k => me.items.includes(k) && me.hp > priceOf(k), num = k => me.items.filter(i => i === k).length;
-  const p = b.chance(), known = p < .02 || p > .98, dmg = v.damage, spend = k => has(k) && (duel || !priceOf(k) || mood >= T.thrift);
+  const has = k => me.items.includes(k), num = k => me.items.filter(i => i === k).length;
+  const p = b.chance(), known = p < .02 || p > .98, dmg = v.damage;
   const threat = o => o.hp + o.items.length * .3 + b.grudge[o.id] * T.spite;
   const ahead = d => { let i = b.id; do i = (i + d + 4) % 4; while (!v.players[i].alive); return v.players[i]; };
 
@@ -347,9 +336,9 @@ function decide(v, b) {
   const maker = p > .98 ? null : p < .02 && num('flip') ? 'flip' : num('addlive') ? 'addlive' : 'none';
   const plans = maker === 'none' ? [] : opps.filter(o => o.hp <= 2 && !v.shields.includes(o.id)).map(o => {
     const twice = o.hp === 2 && !v.boost ? 1 : 0, guard = opps.length - 1 - v.shields.length;
-    return {o, twice, guard, cost:twice * priceOf('double') + guard * priceOf('shield') + (maker ? priceOf(maker) : 0)};
-  }).filter(q => q.twice <= num('double') && q.guard <= num('shield') && q.cost < me.hp && (duel || q.cost <= 1))
-    .sort((x, y) => x.cost - y.cost || threat(y.o) - threat(x.o));
+    return {o, twice, guard};
+  }).filter(q => q.twice <= num('double') && q.guard <= num('shield'))
+    .sort((x, y) => threat(y.o) - threat(x.o));
   if (plans.length) {
     const q = plans[0];
     if (q.guard) return use('shield', {target:opps.find(o => o !== q.o && !v.shields.includes(o.id)).id});
@@ -358,32 +347,32 @@ function decide(v, b) {
   }
 
   /* 2. A sure blank: heal with it, or flip it to live when there is nothing to heal. */
-  if (p < .02 && !v.boost) return me.hp === MAX_HP && spend('flip') ? use('flip') : {a:'self'};
+  if (p < .02 && !v.boost) return me.hp === MAX_HP && has('flip') ? use('flip') : {a:'self'};
 
   /* 3. Information, when the shell is hard to guess. */
   if (!known && !v.boost && p > .3 && p < .7) {
     if (duel ? me.hp >= 3 : me.hp >= 5 && mood < T.curious) return {a:'peek', pos:0};
-    if (spend('eject') && me.hp >= 3 + priceOf('eject')) return use('eject');
+    if (has('eject') && me.hp >= 3) return use('eject');
   }
 
   /* 4. More damage. */
-  if (spend('addlive') && !v.boost && p < .7 && me.hp >= 2 + 2 * priceOf('addlive') && (has('double') || !priceOf('addlive'))) return use('addlive', {pos:0});
-  if (spend('double') && !v.boost && p >= .85 && me.hp >= 2 + 2 * priceOf('double')) return use('double');
+  if (has('addlive') && !v.boost && p < .7 && me.hp >= 2) return use('addlive', {pos:0});
+  if (has('double') && !v.boost && p >= .85 && me.hp >= 2) return use('double');
   // A blank would heal an opponent, so a doubtful shell is better aimed at yourself.
   if (!v.boost && (me.hp > dmg || p === 0) && p <= T.nerve) return {a:'self'};
 
   /* 5. Control who plays next, then shoot. */
-  if (duel && has('skip') && me.hp >= 2 + 2 * priceOf('skip') && opps.some(o => !o.skip)) return use('skip');
-  if (spend('reverse') && !duel && me.hp >= 2 + 3 * priceOf('reverse') && threat(ahead(v.dir)) > threat(ahead(-v.dir))) return use('reverse');
-  if (spend('shield') && !duel && p >= .6 && me.hp >= 2 + 3 * priceOf('shield') && v.shields.length < opps.length - 1)      // steer the shot to the weakest
+  if (duel && has('skip') && me.hp >= 2 && opps.some(o => !o.skip)) return use('skip');
+  if (has('reverse') && !duel && me.hp >= 2 && threat(ahead(v.dir)) > threat(ahead(-v.dir))) return use('reverse');
+  if (has('shield') && !duel && p >= .6 && me.hp >= 2 && v.shields.length < opps.length - 1)      // steer the shot to the weakest
     return use('shield', {target:opps.filter(o => !v.shields.includes(o.id)).sort((x, y) => y.hp - x.hp)[0].id});
   return {a:'shoot'};
 }
 const CAST = [
   {name:'You', line:'the fox'},
-  {name:'Mags Pilfer', line:'the magpie', trait:{forget:.03, curious:.5, nerve:.42, thrift:.85, spite:.4}, hurt:['Mind the feathers!','I saw that.'], win:['Shiny.','Finders keepers.']},
-  {name:'Auntie Ledger', line:'the elephant', trait:{forget:0, curious:.15, nerve:.45, thrift:1, spite:.8}, hurt:['I will remember that.','Noted, dear.'], win:['Just as I counted.','One less to track.']},
-  {name:'Colonel Bristle', line:'the boar', trait:{forget:.06, curious:.2, nerve:.5, thrift:.75, spite:1.2}, hurt:['A scratch!','Outrageous!'], win:['Tally-ho!','Direct hit!']},
+  {name:'Mags Pilfer', line:'the magpie', trait:{forget:.03, curious:.5, nerve:.42, spite:.4}, hurt:['Mind the feathers!','I saw that.'], win:['Shiny.','Finders keepers.']},
+  {name:'Auntie Ledger', line:'the elephant', trait:{forget:0, curious:.15, nerve:.45, spite:.8}, hurt:['I will remember that.','Noted, dear.'], win:['Just as I counted.','One less to track.']},
+  {name:'Colonel Bristle', line:'the boar', trait:{forget:.06, curious:.2, nerve:.5, spite:1.2}, hurt:['A scratch!','Outrageous!'], win:['Tally-ho!','Direct hit!']},
 ];
 </script>
 
@@ -597,14 +586,14 @@ function controls(focus) {
   cap('Your turn. ' + (S.damage > 1 ? 'Double is on: live deals 2 damage, blank deals 2 to you.' : 'Use cards if you want, then shoot.'));
   c.innerHTML = `<div class="row"><button class="fire" id="aShoot">Shoot a random opponent</button><button class="fire" id="aSelf">Shoot yourself</button>
     <button id="aPeek" ${peekNo ? 'disabled' : ''}>Peek at any shell, 1 HP</button></div>
-    <p class="note" id="price">${!hand.length ? 'You have no cards. You get 2 at the next reload.' : peekNo ? 'Your cards. You need at least 2 HP for anything that costs 1 HP.' : 'Your cards:'}</p>
-    <div class="row" id="hand">${hand.map(([k, n]) => `<button id="h-${k}" data-k="${k}" title="${ITEMS[k].text}" aria-pressed="${pick?.item === k}">${ICON[k]}${ITEMS[k].name}${n > 1 ? ' x' + n : ''}<small>${priceOf(k) ? '1 HP' : 'free'}</small></button>`).join('')}</div>
+    <p class="note" id="price">${!hand.length ? 'You have no cards. You get 2 at the next reload.' : 'Your cards, free to use:'}</p>
+    <div class="row" id="hand">${hand.map(([k, n]) => `<button id="h-${k}" data-k="${k}" title="${ITEMS[k].text}" aria-pressed="${pick?.item === k}">${ICON[k]}${ITEMS[k].name}${n > 1 ? ' x' + n : ''}</button>`).join('')}</div>
     <div id="detail" hidden></div>
     <details id="help" ${hand.length ? '' : 'hidden'} ${helpOpen ? 'open' : ''}><summary>What do my cards do?</summary>${hand.map(([k]) => `<p><b>${ITEMS[k].name}.</b> ${ITEMS[k].text}</p>`).join('')}</details>`;
   $('aShoot').onclick = quick(() => answer?.({a:'shoot'})); $('aSelf').onclick = quick(() => answer?.({a:'self'})); $('aPeek').onclick = quick(openPeek);
   $('help').ontoggle = () => { helpOpen = $('help').open; };
   c.querySelectorAll('#hand button').forEach(b => {
-    const k = b.dataset.k, choose = NEEDS_CHOICE.includes(k), no = choose ? me().hp <= priceOf(k) && 'You need at least 2 HP for this.' : game.why(0, {a:'item', item:k});
+    const k = b.dataset.k, choose = NEEDS_CHOICE.includes(k), no = choose ? null : game.why(0, {a:'item', item:k});
     if (no) { b.disabled = true; b.title = no; }
     b.onclick = k === 'addlive' ? quick(openLoader) : choose ? () => { pick = pick?.item === k ? null : {item:k}; controls(b.id); } : quick(() => answer?.({a:'item', item:k}));
   });
@@ -667,15 +656,7 @@ $('bClose').onclick = () => $('dRules').close();
 $('bSpeed').onclick = () => { speed = speed === 1 ? 2 : speed === 2 ? 4 : 1; $('bSpeed').textContent = `Speed ${speed}x`; };
 $('bSound').onclick = () => { sound = !sound; $('bSound').textContent = sound ? 'Sound on' : 'Sound off'; $('bSound').setAttribute('aria-pressed', sound); };
 $('bRestart').onclick = () => game.winner === null ? $('dSure').showModal() : $('bYes').onclick();
-const PRICES = {info:'Flip, Eject and Add Live cost 1 HP to use. The other cards are free.', all:'In this game every card costs 1 HP to use.', free:'In this game cards are free to use.'};
-const priceButtons = Object.keys(PRICES).map(m => $('c' + m));
-function setPrice(m) {
-  PRICE_MODE = m; for (const b of priceButtons) b.setAttribute('aria-pressed', b.dataset.c === m);
-  document.querySelector('.pr').textContent = PRICES[m];
-}
-for (const b of priceButtons) b.onclick = () => setPrice(b.dataset.c);
-setPrice('info');
-// Restart goes back to the start screen, where the card price can be changed.
+// Restart goes back to the start screen.
 $('bYes').onclick = () => { run++; answer = null; document.querySelectorAll('dialog[open]').forEach(d => d.close()); $('dStart').showModal(); }; $('bNo').onclick = () => $('dSure').close();
 $('bMem').onclick = () => $('dLoad').close(); $('bSee').onclick = () => $('dSee').close();
 $('bPlay').onclick = () => { wake(); begin(); }; $('dStart').addEventListener('cancel', e => e.preventDefault());
