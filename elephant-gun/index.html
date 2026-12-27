@@ -58,6 +58,7 @@ main{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:16px;max-width:1
 #cap{font-weight:800;font-size:18px;margin-bottom:8px;min-height:1.45em}
 .row{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px}
 #hand button,.pick button{display:inline-flex;align-items:center;gap:6px;background:var(--ink);color:#2e0b14;border-color:var(--ink);padding:6px 10px}
+#hand small{font-weight:400;font-size:13px}
 #hand button svg,.pick button svg{width:26px;height:26px}
 #hand button[aria-pressed=true],.pick button[aria-pressed=true]{background:var(--gold);border-color:var(--gold)}
 .note{font-size:15px;color:var(--dim)}
@@ -74,7 +75,7 @@ dialog{background:var(--room);color:var(--ink);border:4px solid var(--gold);bord
 dialog::backdrop{background:#1c0508d9}
 dialog h2{font-size:32px;margin-bottom:12px}
 dialog .row{justify-content:center;margin:16px 0 0}
-.price{display:flex;gap:8px;justify-content:center;align-items:center}.price button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#2e0b14}
+.price{display:flex;flex-wrap:wrap;margin-bottom:8px;gap:8px;justify-content:center;align-items:center}.price button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#2e0b14}
 #dStart svg{width:100%;max-height:210px}
 #dStart h2{font-size:clamp(38px,10vw,52px)}
 .faces{display:flex;justify-content:center;gap:10px;margin:14px 0}
@@ -84,6 +85,8 @@ dialog .row{justify-content:center;margin:16px 0 0}
 #rack{position:relative;height:96px;margin:18px auto 0;max-width:460px;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
 #rack div{position:absolute;bottom:0;text-align:center;transition:left .15s}#rack svg{width:88%;max-width:42px;height:auto;max-height:80px;display:block;margin:auto;pointer-events:none}
 #rack #live{z-index:2;transform:translateY(-12px);border-radius:8px}#rack #live.drag{transition:none;transform:translateY(-16px) scale(1.12)}#live:focus-visible{outline:3px solid var(--gold)}
+#pRack{display:flex;justify-content:center;max-width:460px;margin:18px auto 0}#pRack button{flex:1 1 0;max-width:60px;padding:4px 1px;background:none;border-color:transparent;display:grid;gap:4px;justify-items:center}
+#pRack button:hover{border-color:var(--gold)}#pRack div{width:100%}#pRack svg{width:88%;max-width:42px;display:block;margin:auto}
 .ends{display:flex;justify-content:space-between;max-width:460px;margin:8px auto 10px;padding-top:6px;border-top:4px solid var(--gold);color:var(--dim);font-size:15px}#putT{font-size:20px;min-height:2.4em}
 #dRules{width:min(760px,calc(100vw - 32px));text-align:left}
 #dRules h3{font-size:18px;color:var(--gold);margin:18px 0 6px}
@@ -110,10 +113,13 @@ dialog .row{justify-content:center;margin:16px 0 0}
 <dialog id="dStart"><svg id="poster" viewBox="-130 -60 270 120" aria-hidden="true"></svg><h2>Elephant Gun</h2>
 <p>One gun, four players, and nobody knows the order of the shells. Count carefully, trust no one, and be the last one alive.</p>
 <div class="faces" id="faces"></div>
-<div class="price" role="group" aria-label="Card price"><span>Card price</span><button id="c1" data-c="1">1 HP</button><button id="c0" data-c="0">Free</button></div>
+<div class="price" role="group" aria-label="Card price"><span style="flex-basis:100%">Card price</span><button id="cinfo" data-c="info">Info cards 1 HP</button><button id="call" data-c="all">All 1 HP</button><button id="cfree" data-c="free">All free</button></div>
+<p class="note">Info cards are Flip, Eject and Add Live. Peek always costs 1 HP.</p>
 <div class="row"><button class="main" id="bPlay">Play</button><button id="bRules2">Read the rules</button></div></dialog>
 <dialog id="dLoad"><h2 id="lT"></h2><p class="big"><span class="l" id="lL"></span> and <span class="b" id="lB"></span></p><div class="shells" id="lS"></div><p id="lN"></p><p class="note">The order is random. These numbers will not be shown again.</p><div class="row"><button class="main" id="bMem">I have memorized it</button></div></dialog>
 <dialog id="dSee"><h2>Only you can see this</h2><div class="shells" id="eS"></div><p class="big" id="eT"></p><p id="eN"></p><div class="row"><button class="main" id="bSee">Hide it</button></div></dialog>
+<dialog id="dPeek"><h2>Peek at a shell</h2><p>Tap any shell to see it for 1 HP. Others will see that you peeked, but not where or what.</p>
+<div id="pRack"></div><div class="ends"><span>Fired next</span><span>Fired last</span></div><div class="row"><button id="bNoPeek">Cancel</button></div></dialog>
 <dialog id="dPut"><h2>Place the live shell</h2><p>Drag the red shell to any spot. The others are the shells in the gun now, and what they are stays hidden.</p>
 <div id="rack"></div><div class="ends"><span>Fired next</span><span>Fired last</span></div><p id="putT" class="big" role="status"></p>
 <div class="row"><button class="main" id="bPut">Load it here</button><button id="bKeep">Cancel</button></div></dialog>
@@ -123,7 +129,7 @@ dialog .row{justify-content:center;margin:16px 0 0}
 <p>Four players sit around a table and take turns with one gun. The last player alive wins. You are Player 1 and go first.</p>
 <h3>Setup</h3><ul><li>Everyone starts with 6 HP, which is also the maximum, and 2 random cards.</li><li>HP and cards are always visible to everyone.</li></ul>
 <h3>The gun</h3><ul><li>Each load has 4 to 8 shells, with at least 1 live and 1 blank.</li><li>The numbers of live and blank shells are shown once, then hidden. Memorize them.</li><li>When the gun is empty it is reloaded at once, and every living player gets 2 more random cards. A turn in progress goes on.</li></ul>
-<h3>Your turn</h3><ul><li>Before shooting you may use as many of your cards as you want. Each is gone after one use. <span class="pr"></span></li><li><b>Peek, costs 1 HP.</b> Privately see the next shell. Others see that you peeked, but not the result.</li><li>You need at least 2 HP to pay for something that costs 1 HP.</li><li><b>Shoot a random opponent.</b> The gun picks one. Live: they take 1 damage. Blank: they heal 1 HP. Your turn ends either way.</li><li><b>Shoot yourself.</b> Live: you take 1 damage and your turn ends. Blank: you heal 1 HP and your turn continues.</li></ul>
+<h3>Your turn</h3><ul><li>Before shooting you may use as many of your cards as you want. Each is gone after one use. <span class="pr"></span></li><li><b>Peek, costs 1 HP.</b> Privately see any one shell in the gun. Others see that you peeked, but not where or what.</li><li>You need at least 2 HP to pay for something that costs 1 HP.</li><li><b>Shoot a random opponent.</b> The gun picks one. Live: they take 1 damage. Blank: they heal 1 HP. Your turn ends either way.</li><li><b>Shoot yourself.</b> Live: you take 1 damage and your turn ends. Blank: you heal 1 HP and your turn continues.</li></ul>
 <h3>Healing</h3><ul><li>Only blanks heal: 1 HP when you shoot yourself with one, or when someone else shoots you with one.</li><li>You can never go above 6 HP.</li></ul>
 <h3>Cards</h3><dl id="rItems"></dl>
 <h3>Elimination</h3><ul><li>At 0 HP you are out and your cards are removed. The turn order skips you.</li><li>Alliances and ganging up are allowed.</li></ul>
@@ -133,7 +139,9 @@ dialog .row{justify-content:center;margin:16px 0 0}
 /* RULES ENGINE. No page code in here, so the tests can run it in Node.
    The shell order lives in the private field #gun. Nothing outside the class can read it. */
 const MAX_HP = 6, PEEK_COST = 1, DEAL = 2;   // DEAL = cards dealt at the start and at each reload
-let CARD_COST = 1;                               // HP price of using a card: 1, or 0 for free cards. Chosen on the start screen
+const INFO = ['flip','eject','addlive'];         // cards that give or change information about the shells
+let PRICE_MODE = 'info';                         // 'info': those cost 1 HP and the rest are free. 'all': every card 1 HP. 'free': all free
+const priceOf = k => PRICE_MODE === 'all' || PRICE_MODE === 'info' && INFO.includes(k) ? 1 : 0;
 const BACKFIRE = 2;                // damage you take when a Double shot is blank
 const ITEMS = {
   shield:   {name:'Shield',    text:'Choose an opponent. Your next shot at a random opponent this turn cannot hit them. If every opponent is shielded, all shields disappear.'},
@@ -196,10 +204,10 @@ class Game {
     const me = this.players[id];
     const tgt = this.players[x.target], isOpp = tgt && tgt.alive && x.target !== id;
     if (x.a === 'shoot' || x.a === 'self') return null;
-    if (x.a === 'peek') return me.hp <= PEEK_COST ? `You need at least ${PEEK_COST + 1} HP for this.` : null;
+    if (x.a === 'peek') return me.hp <= PEEK_COST ? 'You need at least 2 HP for this.' : Number.isInteger(x.pos) && x.pos >= 0 && x.pos < this.#gun.length ? null : 'Choose a shell.';
     if (x.a !== 'item') return 'Unknown action.';
     if (!me.items.includes(x.item)) return 'You do not have that card.';
-    if (me.hp <= CARD_COST) return `You need at least ${CARD_COST + 1} HP for this.`;
+    if (me.hp <= priceOf(x.item)) return 'You need at least 2 HP for this.';
     switch (x.item) {
       case 'shield':
         if (!isOpp) return 'Choose a living opponent.';
@@ -214,8 +222,8 @@ class Game {
   act(id, x) {
     const no = this.why(id, x); if (no) throw new Error(no);
     const me = this.players[id];
-    if (x.a === 'peek') { me.hp -= PEEK_COST; this.#emit('peek', {by:id}); this.#tell(id, 'see', {live:this.#gun[0], how:'peek'}); }
-    else if (x.a === 'item') { me.items.splice(me.items.indexOf(x.item), 1); me.hp -= CARD_COST; this.#use(me, x); }
+    if (x.a === 'peek') { me.hp -= PEEK_COST; this.#emit('peek', {by:id}); this.#tell(id, 'see', {live:this.#gun[x.pos], pos:x.pos, how:'peek'}); }
+    else if (x.a === 'item') { me.items.splice(me.items.indexOf(x.item), 1); me.hp -= priceOf(x.item); this.#use(me, x); }
     else this.#shoot(me, x.a === 'self');
     return this.#flush();
   }
@@ -230,7 +238,7 @@ class Game {
       case 'reverse': this.dir *= -1; say(); break;
       case 'skip': { const t = this.skipTarget(); this.players[t].skip = true; say({target:t}); break; }
       case 'flip': this.#gun[0] = !this.#gun[0]; say(); break;
-      case 'eject': this.#tell(by, 'see', {live:this.#gun[0], how:'eject'}); this.#gun.shift(); say(); this.#refill(); break;
+      case 'eject': this.#tell(by, 'see', {live:this.#gun[0], pos:0, how:'eject'}); this.#gun.shift(); say(); this.#refill(); break;
       case 'addlive': {
         const pos = Math.min(x.pos, this.#gun.length);            // deeper than the gun means last
         this.#gun.splice(pos, 0, true);
@@ -280,7 +288,7 @@ const other = c => c === 'L' ? 'B' : 'L';
 class Brain {
   constructor(id, trait, rng = Math.random) {
     this.id = id; this.trait = trait; this.rng = rng;
-    this.w = new Map(); this.fog = 0; this.sure = null; this.mood = .5; this.grudge = [0,0,0,0];
+    this.w = new Map(); this.fog = 0; this.known = []; this.mood = .5; this.grudge = [0,0,0,0];
   }
   #map(fn) {                       // rebuild the list: fn(order) gives [[newOrder, share], ...]
     let m = new Map(), sum = 0;
@@ -289,16 +297,17 @@ class Brain {
     if (sum > 0) for (const [k, v] of m) m.set(k, v / sum);
     this.w = m;
   }
+  get sure() { return this.known[0] ?? null; }        // what I privately know about the next shell
   see(ev) {
     if (!hears(this.id, ev)) return;
     const c = ev.live ? 'L' : 'B';
     switch (ev.t) {
       case 'turn': this.mood = this.rng(); break;
-      case 'load': { const o = orders(ev.live, ev.blank); this.w = new Map(o.map(s => [s, 1 / o.length])); this.fog = 0; this.sure = null; break; }
-      case 'see': this.#map(s => s[0] === c ? [[s, 1]] : []); this.sure = ev.live; break;
-      case 'placed': this.#map(s => [[s.slice(0, ev.pos) + c + s.slice(ev.pos), 1]]); if (ev.pos === 0) this.sure = ev.live; break;
+      case 'load': { const o = orders(ev.live, ev.blank); this.w = new Map(o.map(s => [s, 1 / o.length])); this.fog = 0; this.known = []; break; }
+      case 'see': this.#map(s => s[ev.pos] === c ? [[s, 1]] : []); this.known[ev.pos] = ev.live; break;
+      case 'placed': this.#map(s => [[s.slice(0, ev.pos) + c + s.slice(ev.pos), 1]]); this.known = Object.assign([], {length:Math.max(this.known.length, ev.pos)}, this.known); this.known.splice(ev.pos, 0, ev.live); break;
       case 'fire':
-        this.#map(s => s[0] === c ? [[s.slice(1), 1]] : []); this.sure = null;
+        this.#map(s => s[0] === c ? [[s.slice(1), 1]] : []); this.known.shift();
         this.fog = Math.min(.6, this.fog + this.trait.forget);
         if (ev.target === this.id && !ev.self) this.grudge[ev.by] += ev.live ? 2 : 1;
         break;
@@ -306,12 +315,12 @@ class Brain {
     }
   }
   #seeItem(ev) {
-    if (ev.item === 'flip') { this.#map(s => [[other(s[0]) + s.slice(1), 1]]); if (this.sure !== null) this.sure = !this.sure; }
-    if (ev.item === 'eject') { this.#map(s => [[s.slice(1), 1]]); this.sure = null; }
+    if (ev.item === 'flip') { this.#map(s => [[other(s[0]) + s.slice(1), 1]]); if (this.sure !== null) this.known[0] = !this.known[0]; }
+    if (ev.item === 'eject') { this.#map(s => [[s.slice(1), 1]]); this.known.shift(); }
     // Someone else added a shell: any position is possible, and the front is a bit more likely.
     if (ev.item === 'addlive' && ev.by !== this.id) {
       this.#map(s => Array.from({length:s.length + 1}, (_, i) => [s.slice(0, i) + 'L' + s.slice(i), i ? 1 : 2]));
-      this.sure = null;
+      this.known = [];
     }
   }
   /* Chance that the next shell is live. A forgetful player drifts towards 50/50. */
@@ -327,9 +336,9 @@ class Brain {
    except Skip, which is best kept for the duel. */
 function decide(v, b) {
   const me = v.players[b.id], opps = v.players.filter(o => o.alive && o.id !== b.id), T = b.trait, duel = opps.length === 1;
-  const use = (item, x) => ({a:'item', item, ...x}), mood = b.mood, C = CARD_COST;
-  const has = k => me.items.includes(k) && me.hp > C, num = k => me.items.filter(i => i === k).length;
-  const p = b.chance(), known = p < .02 || p > .98, dmg = v.damage, spend = duel || C === 0 || mood >= T.thrift;
+  const use = (item, x) => ({a:'item', item, ...x}), mood = b.mood;
+  const has = k => me.items.includes(k) && me.hp > priceOf(k), num = k => me.items.filter(i => i === k).length;
+  const p = b.chance(), known = p < .02 || p > .98, dmg = v.damage, spend = k => has(k) && (duel || !priceOf(k) || mood >= T.thrift);
   const threat = o => o.hp + o.items.length * .3 + b.grudge[o.id] * T.spite;
   const ahead = d => { let i = b.id; do i = (i + d + 4) % 4; while (!v.players[i].alive); return v.players[i]; };
 
@@ -338,9 +347,9 @@ function decide(v, b) {
   const maker = p > .98 ? null : p < .02 && num('flip') ? 'flip' : num('addlive') ? 'addlive' : 'none';
   const plans = maker === 'none' ? [] : opps.filter(o => o.hp <= 2 && !v.shields.includes(o.id)).map(o => {
     const twice = o.hp === 2 && !v.boost ? 1 : 0, guard = opps.length - 1 - v.shields.length;
-    return {o, twice, guard, cards:twice + guard + (maker ? 1 : 0)};
-  }).filter(q => q.twice <= num('double') && q.guard <= num('shield') && q.cards * C < me.hp && (duel || q.cards * C <= 1))
-    .sort((x, y) => x.cards - y.cards || threat(y.o) - threat(x.o));
+    return {o, twice, guard, cost:twice * priceOf('double') + guard * priceOf('shield') + (maker ? priceOf(maker) : 0)};
+  }).filter(q => q.twice <= num('double') && q.guard <= num('shield') && q.cost < me.hp && (duel || q.cost <= 1))
+    .sort((x, y) => x.cost - y.cost || threat(y.o) - threat(x.o));
   if (plans.length) {
     const q = plans[0];
     if (q.guard) return use('shield', {target:opps.find(o => o !== q.o && !v.shields.includes(o.id)).id});
@@ -349,24 +358,24 @@ function decide(v, b) {
   }
 
   /* 2. A sure blank: heal with it, or flip it to live when there is nothing to heal. */
-  if (p < .02 && !v.boost) return me.hp === MAX_HP && spend && has('flip') ? use('flip') : {a:'self'};
+  if (p < .02 && !v.boost) return me.hp === MAX_HP && spend('flip') ? use('flip') : {a:'self'};
 
   /* 3. Information, when the shell is hard to guess. */
   if (!known && !v.boost && p > .3 && p < .7) {
-    if (duel ? me.hp >= 3 : me.hp >= 5 && mood < T.curious) return {a:'peek'};
-    if (spend && has('eject') && me.hp >= 3 + C) return use('eject');
+    if (duel ? me.hp >= 3 : me.hp >= 5 && mood < T.curious) return {a:'peek', pos:0};
+    if (spend('eject') && me.hp >= 3 + priceOf('eject')) return use('eject');
   }
 
   /* 4. More damage. */
-  if (spend && !v.boost && p < .7 && has('addlive') && me.hp >= 2 + 2 * C && (has('double') || C === 0)) return use('addlive', {pos:0});
-  if (spend && !v.boost && p >= .85 && has('double') && me.hp >= 2 + 2 * C) return use('double');
+  if (spend('addlive') && !v.boost && p < .7 && me.hp >= 2 + 2 * priceOf('addlive') && (has('double') || !priceOf('addlive'))) return use('addlive', {pos:0});
+  if (spend('double') && !v.boost && p >= .85 && me.hp >= 2 + 2 * priceOf('double')) return use('double');
   // A blank would heal an opponent, so a doubtful shell is better aimed at yourself.
   if (!v.boost && (me.hp > dmg || p === 0) && p <= T.nerve) return {a:'self'};
 
   /* 5. Control who plays next, then shoot. */
-  if (spend && has('skip') && (duel || C > 0) && me.hp >= 2 + 2 * C && opps.some(o => !o.skip)) return use('skip');
-  if (spend && has('reverse') && !duel && me.hp >= 2 + 3 * C && threat(ahead(v.dir)) > threat(ahead(-v.dir))) return use('reverse');
-  if (spend && has('shield') && !duel && p >= .6 && me.hp >= 2 + 3 * C && v.shields.length < opps.length - 1)      // steer the shot to the weakest
+  if (duel && has('skip') && me.hp >= 2 + 2 * priceOf('skip') && opps.some(o => !o.skip)) return use('skip');
+  if (spend('reverse') && !duel && me.hp >= 2 + 3 * priceOf('reverse') && threat(ahead(v.dir)) > threat(ahead(-v.dir))) return use('reverse');
+  if (spend('shield') && !duel && p >= .6 && me.hp >= 2 + 3 * priceOf('shield') && v.shields.length < opps.length - 1)      // steer the shot to the weakest
     return use('shield', {target:opps.filter(o => !v.shields.includes(o.id)).sort((x, y) => y.hp - x.hp)[0].id});
   return {a:'shoot'};
 }
@@ -515,10 +524,10 @@ async function play(ev) {
     }
     case 'turn': draw(); log(who === 0 ? 'Your turn' : `${nm(who)}'s turn`, 't'); cap(who === 0 ? 'Your turn.' : `${nm(who)} is thinking...`); await wait(500); break;
     case 'skipped': draw(); log(`${vb(who, 'lose', 'loses')} a turn.`); cap(`${vb(who, 'lose', 'loses')} a turn.`); await wait(1000); break;
-    case 'peek': draw(); log(`${vb(by, 'paid', 'paid')} 1 HP to peek at the next shell.`); cap(`${nm(by)} paid 1 HP to peek.`); if (by) await wait(1400); break;
+    case 'peek': draw(); log(`${vb(by, 'paid', 'paid')} 1 HP to peek at a shell.`); cap(`${nm(by)} paid 1 HP to peek.`); if (by) await wait(1400); break;
     case 'see':
       $('eS').innerHTML = shell(ev.live); $('eT').innerHTML = ev.live ? '<span class="l">Live</span>' : '<span class="b">Blank</span>';
-      $('eN').textContent = ev.how === 'peek' ? 'This is the next shell in the gun.' : 'This shell has been removed from the gun.';
+      $('eN').textContent = ev.how === 'peek' ? (ev.pos ? `This shell is number ${ev.pos + 1} in line.` : 'This is the next shell in the gun.') : 'This shell has been removed from the gun.';
       await show($('dSee')); break;
     case 'placed': break;
     case 'unshield': draw(); log('Everyone was shielded, so all shields disappeared.'); cap('Everyone was shielded, so all shields disappeared.'); await wait(1200); break;
@@ -583,19 +592,19 @@ let born = 0;                    // when the controls last came back after an ac
 function ask() { pick = null; born = performance.now(); return new Promise(ok => { answer = x => { if (game.why(0, x)) return; answer = null; ok(x); }; controls(); }); }
 const NEEDS_CHOICE = ['shield','addlive'];      // every other item is used the moment you tap it
 function controls(focus) {
-  const c = $('ctl'), peekNo = game.why(0, {a:'peek'}), hand = count(me().items), cardNo = CARD_COST > 0 && me().hp <= CARD_COST;
+  const c = $('ctl'), peekNo = game.why(0, {a:'peek', pos:0}), hand = count(me().items);
   const quick = f => () => { if (performance.now() - born > 250) f(); };   // a double tap must not use a second item
   cap('Your turn. ' + (S.damage > 1 ? 'Double is on: live deals 2 damage, blank deals 2 to you.' : 'Use cards if you want, then shoot.'));
   c.innerHTML = `<div class="row"><button class="fire" id="aShoot">Shoot a random opponent</button><button class="fire" id="aSelf">Shoot yourself</button>
-    <button id="aPeek" ${peekNo ? 'disabled' : ''}>Peek, costs 1 HP</button></div>
-    <p class="note" id="price">${!hand.length ? 'You have no cards. You get 2 at the next reload.' : cardNo ? 'You need at least 2 HP to use a card or peek.' : CARD_COST ? 'Your cards, 1 HP each to use:' : 'Your cards, free to use:'}</p>
-    <div class="row" id="hand">${hand.map(([k, n]) => `<button id="h-${k}" data-k="${k}" title="${ITEMS[k].text}" aria-pressed="${pick?.item === k}">${ICON[k]}${ITEMS[k].name}${n > 1 ? ' x' + n : ''}</button>`).join('')}</div>
+    <button id="aPeek" ${peekNo ? 'disabled' : ''}>Peek at any shell, 1 HP</button></div>
+    <p class="note" id="price">${!hand.length ? 'You have no cards. You get 2 at the next reload.' : peekNo ? 'Your cards. You need at least 2 HP for anything that costs 1 HP.' : 'Your cards:'}</p>
+    <div class="row" id="hand">${hand.map(([k, n]) => `<button id="h-${k}" data-k="${k}" title="${ITEMS[k].text}" aria-pressed="${pick?.item === k}">${ICON[k]}${ITEMS[k].name}${n > 1 ? ' x' + n : ''}<small>${priceOf(k) ? '1 HP' : 'free'}</small></button>`).join('')}</div>
     <div id="detail" hidden></div>
     <details id="help" ${hand.length ? '' : 'hidden'} ${helpOpen ? 'open' : ''}><summary>What do my cards do?</summary>${hand.map(([k]) => `<p><b>${ITEMS[k].name}.</b> ${ITEMS[k].text}</p>`).join('')}</details>`;
-  $('aShoot').onclick = quick(() => answer?.({a:'shoot'})); $('aSelf').onclick = quick(() => answer?.({a:'self'})); $('aPeek').onclick = quick(() => answer?.({a:'peek'}));
+  $('aShoot').onclick = quick(() => answer?.({a:'shoot'})); $('aSelf').onclick = quick(() => answer?.({a:'self'})); $('aPeek').onclick = quick(openPeek);
   $('help').ontoggle = () => { helpOpen = $('help').open; };
   c.querySelectorAll('#hand button').forEach(b => {
-    const k = b.dataset.k, choose = NEEDS_CHOICE.includes(k), no = choose ? cardNo && 'You need at least 2 HP for this.' : game.why(0, {a:'item', item:k});
+    const k = b.dataset.k, choose = NEEDS_CHOICE.includes(k), no = choose ? me().hp <= priceOf(k) && 'You need at least 2 HP for this.' : game.why(0, {a:'item', item:k});
     if (no) { b.disabled = true; b.title = no; }
     b.onclick = k === 'addlive' ? quick(openLoader) : choose ? () => { pick = pick?.item === k ? null : {item:k}; controls(b.id); } : quick(() => answer?.({a:'item', item:k}));
   });
@@ -612,6 +621,16 @@ function detail() {
   row(list);
   if (list.every(b => b.disabled)) { const p = document.createElement('p'); p.className = 'note'; p.textContent = list[0].title; box.append(p); }
 }
+
+/* ---------- Peek: tap any hidden shell ---------- */
+const nth = i => ['next', '2nd', '3rd'][i] ?? i + 1 + 'th';
+function openPeek() {
+  const n = game.shellsLeft();
+  $('pRack').innerHTML = Array.from({length:n}, (_, i) => `<button aria-label="Peek at the ${nth(i)} shell">${hiddenShell}<b>${i + 1}</b></button>`).join('');
+  [...$('pRack').children].forEach((b, i) => { b.onclick = () => { $('dPeek').close(); answer?.({a:'peek', pos:i}); }; });
+  $('dPeek').showModal();
+}
+$('bNoPeek').onclick = () => $('dPeek').close();
 
 /* ---------- Add Live: drag the live shell between the hidden ones ---------- */
 let slot = 0, slots = 1;                       // slot 0 is fired next. slots = shells in the gun + the new one
@@ -648,12 +667,14 @@ $('bClose').onclick = () => $('dRules').close();
 $('bSpeed').onclick = () => { speed = speed === 1 ? 2 : speed === 2 ? 4 : 1; $('bSpeed').textContent = `Speed ${speed}x`; };
 $('bSound').onclick = () => { sound = !sound; $('bSound').textContent = sound ? 'Sound on' : 'Sound off'; $('bSound').setAttribute('aria-pressed', sound); };
 $('bRestart').onclick = () => game.winner === null ? $('dSure').showModal() : $('bYes').onclick();
-function setPrice(c) {
-  CARD_COST = c; for (const b of [$('c0'), $('c1')]) b.setAttribute('aria-pressed', +b.dataset.c === c);
-  document.querySelector('.pr').textContent = c ? 'In this game each card costs 1 HP to use.' : 'In this game cards are free to use.';
+const PRICES = {info:'Flip, Eject and Add Live cost 1 HP to use. The other cards are free.', all:'In this game every card costs 1 HP to use.', free:'In this game cards are free to use.'};
+const priceButtons = Object.keys(PRICES).map(m => $('c' + m));
+function setPrice(m) {
+  PRICE_MODE = m; for (const b of priceButtons) b.setAttribute('aria-pressed', b.dataset.c === m);
+  document.querySelector('.pr').textContent = PRICES[m];
 }
-for (const b of [$('c0'), $('c1')]) b.onclick = () => setPrice(+b.dataset.c);
-setPrice(1);
+for (const b of priceButtons) b.onclick = () => setPrice(b.dataset.c);
+setPrice('info');
 // Restart goes back to the start screen, where the card price can be changed.
 $('bYes').onclick = () => { run++; answer = null; document.querySelectorAll('dialog[open]').forEach(d => d.close()); $('dStart').showModal(); }; $('bNo').onclick = () => $('dSure').close();
 $('bMem').onclick = () => $('dLoad').close(); $('bSee').onclick = () => $('dSee').close();
