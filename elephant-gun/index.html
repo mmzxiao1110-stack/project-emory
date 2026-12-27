@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>Elephant Gun</title>
-<meta name="claude:search" content="Elephant Gun is a turn-based browser game of luck, memory and betrayal for one person against three computer animals. Players share one gun with a hidden mix of live and blank shells, use cards, pay health to peek, and shoot until one is left. Illustrated round table in a dark red parlour with a spinning gun. Party game, shell-counting game, bluffing table game.">
+<meta name="claude:search" content="Elephant Gun is a turn-based browser game of luck, memory and betrayal for one person against three computer animals. Players share one gun with a hidden mix of live and blank shells, use cards, and shoot until one is left. Illustrated round table in a dark red parlour with a spinning gun. Party game, shell-counting game, bluffing table game.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bowlby+One&family=Figtree:wght@400;600;800&display=swap">
 <style>
@@ -121,7 +121,7 @@ dialog .row{justify-content:center;margin:16px 0 0}
 <p>Four players sit around a table and take turns with one gun. The last player alive wins. You are Player 1 and go first.</p>
 <h3>Setup</h3><ul><li>Everyone starts with 6 HP, which is also the maximum, and 2 random cards.</li><li>HP and cards are always visible to everyone.</li></ul>
 <h3>The gun</h3><ul><li>Each load has 4 to 8 shells, with at least 1 live and 1 blank.</li><li>The numbers of live and blank shells are shown once, then hidden. Memorize them.</li><li>When the gun is empty it is reloaded at once, and every living player gets 2 more random cards. A turn in progress goes on.</li></ul>
-<h3>Your turn</h3><ul><li>Before shooting you may use as many of your cards as you want. They are free, and each is gone after one use.</li><li><b>Peek, costs 1 HP.</b> Privately see one random shell in the gun, and its place in line. Others see that you peeked, but not where or what.</li><li>You need at least 2 HP to peek.</li><li><b>Shoot a random opponent.</b> The gun picks one. Live: they take 1 damage. Blank: they heal 1 HP. Your turn ends either way.</li><li><b>Shoot yourself.</b> Live: you take 1 damage and your turn ends. Blank: you heal 1 HP and your turn continues.</li></ul>
+<h3>Your turn</h3><ul><li>Before shooting you may use as many of your cards as you want. They are free, and each is gone after one use.</li><li><b>Shoot a random opponent.</b> The gun picks one. Live: they take 1 damage. Blank: they heal 1 HP. Your turn ends either way.</li><li><b>Shoot yourself.</b> Live: you take 1 damage and your turn ends. Blank: you heal 1 HP and your turn continues.</li></ul>
 <h3>Healing</h3><ul><li>Only blanks heal: 1 HP when you shoot yourself with one, or when someone else shoots you with one.</li><li>You can never go above 6 HP.</li></ul>
 <h3>Cards</h3><dl id="rItems"></dl>
 <h3>Elimination</h3><ul><li>At 0 HP you are out and your cards are removed. The turn order skips you.</li><li>Alliances and ganging up are allowed.</li></ul>
@@ -130,7 +130,7 @@ dialog .row{justify-content:center;margin:16px 0 0}
 <script id="engine">
 /* RULES ENGINE. No page code in here, so the tests can run it in Node.
    The shell order lives in the private field #gun. Nothing outside the class can read it. */
-const MAX_HP = 6, PEEK_COST = 1, DEAL = 2;   // DEAL = cards dealt at the start and at each reload
+const MAX_HP = 6, DEAL = 2;   // DEAL = cards dealt at the start and at each reload
 const BACKFIRE = 2;                // damage you take when a Double shot is blank
 const ITEMS = {
   shield:   {name:'Shield',    text:'Choose an opponent. Your next shot at a random opponent this turn cannot hit them. If every opponent is shielded, all shields disappear.'},
@@ -139,6 +139,7 @@ const ITEMS = {
   skip:     {name:'Skip',      text:'The next player loses their next turn. Each extra Skip affects the player after that.'},
   flip:     {name:'Flip',      text:'The next shell changes from live to blank, or from blank to live. Nobody is told which.'},
   eject:    {name:'Eject',     text:'Removes the next shell without firing it. Only you see what it was.'},
+  peek:     {name:'Peek',      text:'Shows you one random shell in the gun and its place in line. Others see that you peeked, but not where or what.'},
   addlive:  {name:'Add Live',  text:'Put 1 live shell anywhere in the gun. Everyone sees it was added, but only you know where.'},
 };
 const ITEM_KEYS = Object.keys(ITEMS);
@@ -193,7 +194,6 @@ class Game {
     const me = this.players[id];
     const tgt = this.players[x.target], isOpp = tgt && tgt.alive && x.target !== id;
     if (x.a === 'shoot' || x.a === 'self') return null;
-    if (x.a === 'peek') return me.hp <= PEEK_COST ? 'You need at least 2 HP for this.' : null;
     if (x.a !== 'item') return 'Unknown action.';
     if (!me.items.includes(x.item)) return 'You do not have that card.';
     switch (x.item) {
@@ -210,8 +210,7 @@ class Game {
   act(id, x) {
     const no = this.why(id, x); if (no) throw new Error(no);
     const me = this.players[id];
-    if (x.a === 'peek') { const pos = this.#int(this.#gun.length); me.hp -= PEEK_COST; this.#emit('peek', {by:id}); this.#tell(id, 'see', {live:this.#gun[pos], pos, how:'peek'}); }
-    else if (x.a === 'item') { me.items.splice(me.items.indexOf(x.item), 1); this.#use(me, x); }
+    if (x.a === 'item') { me.items.splice(me.items.indexOf(x.item), 1); this.#use(me, x); }
     else this.#shoot(me, x.a === 'self');
     return this.#flush();
   }
@@ -226,6 +225,7 @@ class Game {
       case 'reverse': this.dir *= -1; say(); break;
       case 'skip': { const t = this.skipTarget(); this.players[t].skip = true; say({target:t}); break; }
       case 'flip': this.#gun[0] = !this.#gun[0]; say(); break;
+      case 'peek': { const pos = this.#int(this.#gun.length); say(); this.#tell(by, 'see', {live:this.#gun[pos], pos, how:'peek'}); break; }
       case 'eject': this.#tell(by, 'see', {live:this.#gun[0], pos:0, how:'eject'}); this.#gun.shift(); say(); this.#refill(); break;
       case 'addlive': {
         const pos = Math.min(x.pos, this.#gun.length);            // deeper than the gun means last
@@ -276,7 +276,7 @@ const other = c => c === 'L' ? 'B' : 'L';
 class Brain {
   constructor(id, trait, rng = Math.random) {
     this.id = id; this.trait = trait; this.rng = rng;
-    this.w = new Map(); this.fog = 0; this.known = []; this.mood = .5; this.peeked = false; this.grudge = [0,0,0,0];
+    this.w = new Map(); this.fog = 0; this.known = []; this.grudge = [0,0,0,0];
   }
   #map(fn) {                       // rebuild the list: fn(order) gives [[newOrder, share], ...]
     let m = new Map(), sum = 0;
@@ -290,9 +290,8 @@ class Brain {
     if (!hears(this.id, ev)) return;
     const c = ev.live ? 'L' : 'B';
     switch (ev.t) {
-      case 'turn': this.mood = this.rng(); this.peeked = false; break;
       case 'load': { const o = orders(ev.live, ev.blank); this.w = new Map(o.map(s => [s, 1 / o.length])); this.fog = 0; this.known = []; break; }
-      case 'see': this.#map(s => s[ev.pos] === c ? [[s, 1]] : []); if (ev.how === 'peek') this.peeked = true; this.known[ev.pos] = ev.live; break;
+      case 'see': this.#map(s => s[ev.pos] === c ? [[s, 1]] : []); this.known[ev.pos] = ev.live; break;
       case 'placed': this.#map(s => [[s.slice(0, ev.pos) + c + s.slice(ev.pos), 1]]); this.known = Object.assign([], {length:Math.max(this.known.length, ev.pos)}, this.known); this.known.splice(ev.pos, 0, ev.live); break;
       case 'fire':
         this.#map(s => s[0] === c ? [[s.slice(1), 1]] : []); this.known.shift();
@@ -321,7 +320,7 @@ class Brain {
 
 function decide(v, b) {
   const me = v.players[b.id], opps = v.players.filter(o => o.alive && o.id !== b.id), T = b.trait, duel = opps.length === 1;
-  const use = (item, x) => ({a:'item', item, ...x}), mood = b.mood;
+  const use = (item, x) => ({a:'item', item, ...x});
   const has = k => me.items.includes(k), num = k => me.items.filter(i => i === k).length;
   const p = b.chance(), known = p < .02 || p > .98, dmg = v.damage;
   const threat = o => o.hp + o.items.length * .3 + b.grudge[o.id] * T.spite;
@@ -345,10 +344,9 @@ function decide(v, b) {
   /* 2. A sure blank: heal with it, or flip it to live when there is nothing to heal. */
   if (p < .02 && !v.boost) return me.hp === MAX_HP && has('flip') ? use('flip') : {a:'self'};
 
-  /* 3. Information, when the shell is hard to guess. */
+  /* 3. Information. Peek is free, so use it whenever the next shell is not certain. */
+  if (!known && has('peek')) return use('peek');
   if (!known && !v.boost && p > .3 && p < .7) {
-    // A peek shows a random shell, so it is only worth 1 HP with health to spare, once a turn.
-    if (!b.peeked && me.hp >= 5 && mood < T.curious) return {a:'peek'};
     if (has('eject') && me.hp >= 3) return use('eject');
   }
 
@@ -367,9 +365,9 @@ function decide(v, b) {
 }
 const CAST = [
   {name:'You', line:'the fox'},
-  {name:'Mags Pilfer', line:'the magpie', trait:{forget:.03, curious:.5, nerve:.42, spite:.4}, hurt:['Mind the feathers!','I saw that.'], win:['Shiny.','Finders keepers.']},
-  {name:'Auntie Ledger', line:'the elephant', trait:{forget:0, curious:.15, nerve:.45, spite:.8}, hurt:['I will remember that.','Noted, dear.'], win:['Just as I counted.','One less to track.']},
-  {name:'Colonel Bristle', line:'the boar', trait:{forget:.06, curious:.2, nerve:.5, spite:1.2}, hurt:['A scratch!','Outrageous!'], win:['Tally-ho!','Direct hit!']},
+  {name:'Mags Pilfer', line:'the magpie', trait:{forget:.03, nerve:.42, spite:.4}, hurt:['Mind the feathers!','I saw that.'], win:['Shiny.','Finders keepers.']},
+  {name:'Auntie Ledger', line:'the elephant', trait:{forget:0, nerve:.45, spite:.8}, hurt:['I will remember that.','Noted, dear.'], win:['Just as I counted.','One less to track.']},
+  {name:'Colonel Bristle', line:'the boar', trait:{forget:.06, nerve:.5, spite:1.2}, hurt:['A scratch!','Outrageous!'], win:['Tally-ho!','Direct hit!']},
 ];
 </script>
 
@@ -379,6 +377,7 @@ const $ = id => document.getElementById(id), calm = matchMedia('(prefers-reduced
 /* ---------- art ---------- */
 const svg24 = d => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
 const ICON = {
+  peek:svg24('<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z" fill="#fff"/><circle cx="12" cy="12" r="3.2" fill="#2f7f78"/>'),
   shield:svg24('<path d="M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6z" fill="#7fc4bb"/>'),
   double:svg24('<path d="M4 20l5-9-5-7M12 20l5-9-5-7" stroke="#c8321c" stroke-width="3.4"/>'),
   reverse:svg24('<path d="M4 9h13l-4-5M20 15H7l4 5"/>'),
@@ -510,7 +509,6 @@ async function play(ev) {
     }
     case 'turn': draw(); log(who === 0 ? 'Your turn' : `${nm(who)}'s turn`, 't'); cap(who === 0 ? 'Your turn.' : `${nm(who)} is thinking...`); await wait(500); break;
     case 'skipped': draw(); log(`${vb(who, 'lose', 'loses')} a turn.`); cap(`${vb(who, 'lose', 'loses')} a turn.`); await wait(1000); break;
-    case 'peek': draw(); log(`${vb(by, 'paid', 'paid')} 1 HP to peek at a random shell.`); cap(`${nm(by)} paid 1 HP to peek.`); if (by) await wait(1400); break;
     case 'see':
       $('eS').innerHTML = shell(ev.live); $('eT').innerHTML = ev.live ? '<span class="l">Live</span>' : '<span class="b">Blank</span>';
       $('eN').textContent = ev.how === 'peek' ? (ev.pos ? `This shell is number ${ev.pos + 1} in line.` : 'This is the next shell in the gun.') : 'This shell has been removed from the gun.';
@@ -521,7 +519,7 @@ async function play(ev) {
       const t = {
         shield:() => `${nm(by)} shielded ${obj(target)} from the next shot.`,
         double:() => `${nm(by)} used Double. Live: 2 damage. Blank: ${by ? 'they take' : 'you take'} 2 damage.`, reverse:() => `${nm(by)} reversed the turn order.`, skip:() => `${nm(by)} used Skip. ${vb(target, 'lose', 'loses')} the next turn.`,
-        flip:() => `${nm(by)} used Flip on the next shell.`, eject:() => `${nm(by)} ejected a shell. Only ${by ? 'they' : 'you'} saw it.`,
+        peek:() => `${nm(by)} used Peek and secretly saw a random shell.`, flip:() => `${nm(by)} used Flip on the next shell.`, eject:() => `${nm(by)} ejected a shell. Only ${by ? 'they' : 'you'} saw it.`,
         addlive:() => `${nm(by)} added a live shell somewhere in the gun.`}[item]();
       draw(); log(t); cap(t); tick(); if (by) await wait(1700); break;
     }
@@ -578,16 +576,15 @@ let born = 0;                    // when the controls last came back after an ac
 function ask() { pick = null; born = performance.now(); return new Promise(ok => { answer = x => { if (game.why(0, x)) return; answer = null; ok(x); }; controls(); }); }
 const NEEDS_CHOICE = ['shield','addlive'];      // every other item is used the moment you tap it
 function controls(focus) {
-  const c = $('ctl'), peekNo = game.why(0, {a:'peek'}), hand = count(me().items);
+  const c = $('ctl'), hand = count(me().items);
   const quick = f => () => { if (performance.now() - born > 250) f(); };   // a double tap must not use a second item
   cap('Your turn. ' + (S.damage > 1 ? 'Double is on: live deals 2 damage, blank deals 2 to you.' : 'Use cards if you want, then shoot.'));
-  c.innerHTML = `<div class="row"><button class="fire" id="aShoot">Shoot a random opponent</button><button class="fire" id="aSelf">Shoot yourself</button>
-    <button id="aPeek" ${peekNo ? 'disabled' : ''}>Peek at a random shell, 1 HP</button></div>
+  c.innerHTML = `<div class="row"><button class="fire" id="aShoot">Shoot a random opponent</button><button class="fire" id="aSelf">Shoot yourself</button></div>
     <p class="note" id="price">${!hand.length ? 'You have no cards. You get 2 at the next reload.' : 'Your cards, free to use:'}</p>
     <div class="row" id="hand">${hand.map(([k, n]) => `<button id="h-${k}" data-k="${k}" title="${ITEMS[k].text}" aria-pressed="${pick?.item === k}">${ICON[k]}${ITEMS[k].name}${n > 1 ? ' x' + n : ''}</button>`).join('')}</div>
     <div id="detail" hidden></div>
     <details id="help" ${hand.length ? '' : 'hidden'} ${helpOpen ? 'open' : ''}><summary>What do my cards do?</summary>${hand.map(([k]) => `<p><b>${ITEMS[k].name}.</b> ${ITEMS[k].text}</p>`).join('')}</details>`;
-  $('aShoot').onclick = quick(() => answer?.({a:'shoot'})); $('aSelf').onclick = quick(() => answer?.({a:'self'})); $('aPeek').onclick = quick(() => answer?.({a:'peek'}));
+  $('aShoot').onclick = quick(() => answer?.({a:'shoot'})); $('aSelf').onclick = quick(() => answer?.({a:'self'}));
   $('help').ontoggle = () => { helpOpen = $('help').open; };
   c.querySelectorAll('#hand button').forEach(b => {
     const k = b.dataset.k, choose = NEEDS_CHOICE.includes(k), no = choose ? null : game.why(0, {a:'item', item:k});
