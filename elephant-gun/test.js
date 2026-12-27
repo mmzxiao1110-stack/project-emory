@@ -12,7 +12,7 @@ function setup({hp = [6,6,6,6], gun = [L,B,L,B], cur = 0, seed = 1} = {}) {
   const g = new Game(seeded(seed)); g.start(); g._gun = [...gun]; g.cur = cur;
   g.players.forEach((p, i) => { p.hp = hp[i]; p.items = ITEM_KEYS.flatMap(k => [k, k, k, k]); p.alive = hp[i] > 0; }); return g;
 }
-const use = (item, x) => ({a:'item', item, ...x}), shoot = {a:'shoot'}, self = {a:'self'}, peek = {a:'peek', pos:0};
+const use = (item, x) => ({a:'item', item, ...x}), shoot = {a:'shoot'}, self = {a:'self'}, peek = {a:'peek'};
 const hps = g => g.players.map(p => p.hp).join(), has = (ev, t) => ev.some(e => e.t === t);
 const bad = (g, x) => { const before = JSON.stringify([g.view(), g._gun]); assert.throws(() => g.act(g.cur, x)); assert.equal(JSON.stringify([g.view(), g._gun]), before); };
 let n = 0; const test = (name, f) => { f(); n++; console.log('ok   ' + name); };
@@ -45,13 +45,13 @@ test('peek: costs 1 HP, result is private, needs 2 HP, self shot after it still 
   assert(ev.filter(e => e.to === undefined).every(e => !('live' in e))); assert.deepEqual(ev.filter(e => e.t === 'see').map(e => [e.to, e.live]), [[0,B]]);
   bad(g, peek); g.act(0, self); assert.equal(g.players[0].hp, 2); assert.equal(g.cur, 0);
 });
-test('peek: works on any slot, the slot stays private, and slots outside the gun are refused', () => {
-  for (let pos = 0; pos < 4; pos++) { const g = setup({gun:[L,B,B,L]}), ev = g.act(0, {a:'peek', pos}); assert.equal(g.players[0].hp, 5); assert.deepEqual(ev.filter(e => e.t === 'see').map(e => [e.to, e.pos, e.live]), [[0, pos, [L,B,B,L][pos]]]); assert(ev.filter(e => e.to === undefined).every(e => !('pos' in e) && !('live' in e))); }
-  for (const pos of [4, -1, .5, undefined]) bad(setup(), {a:'peek', pos});
+test('peek: shows a random shell, every slot equally often, the player cannot pick it, and the slot stays private', () => {
+  const N = 8000, n = [0,0,0,0]; for (let s = 0; s < N; s++) { const g = setup({gun:[L,B,B,L], seed:s}), ev = g.act(0, {a:'peek', pos:0}), [e, ...more] = ev.filter(e => e.t === 'see'); assert.equal(more.length, 0); assert.equal(e.to, 0); assert.equal(e.live, [L,B,B,L][e.pos]); n[e.pos]++; assert.equal(g.players[0].hp, 5); assert.equal(g._gun.join(), [L,B,B,L].join()); assert(ev.filter(e => e.to === undefined).every(e => !('pos' in e) && !('live' in e))); }
+  for (const c of n) assert(Math.abs(c / N - .25) < .025, n.join());
 });
 test('a computer player remembers secrets by slot while shells are fired, ejected, flipped and added', () => {
-  const g = setup({gun:[B,L,B,L]}), b = new Brain(0, CAST[2].trait, seeded(3)); b.see({t:'load', live:2, blank:2}); const go = (id, x) => g.act(id, x).forEach(e => b.see(e));
-  go(0, {a:'peek', pos:2}); assert.equal(b.sure, null); go(0, self); go(0, use('addlive', {pos:1})); go(0, shoot); assert.equal(b.sure, L); go(1, use('flip')); assert.equal(b.sure, B); go(1, use('eject')); assert.equal(b.sure, B); assert.equal(g._gun[0], B);
+  let g, sd = 0; do g = setup({gun:[B,L,B,L], seed:sd++}); while (g.act(0, peek).find(e => e.t === 'see').pos !== 2); g = setup({gun:[B,L,B,L], seed:sd - 1}); const b = new Brain(0, CAST[2].trait, seeded(3)); b.see({t:'load', live:2, blank:2}); const go = (id, x) => g.act(id, x).forEach(e => b.see(e));
+  go(0, peek); assert.equal(b.known[2], B); assert.equal(b.sure, null); go(0, self); go(0, use('addlive', {pos:1})); go(0, shoot); assert.equal(b.sure, L); go(1, use('flip')); assert.equal(b.sure, B); go(1, use('eject')); assert.equal(b.sure, B); assert.equal(g._gun[0], B);
 });
 test('cards: free at any HP, used up, only from your own hand', () => {
   for (const k of ITEM_KEYS) for (let id = 0; id < 4; id++) for (const h of [1, 6]) { const x = use(k, {target:(id + 1) % 4, pos:0}), hp = [6,6,6,6]; hp[id] = h;

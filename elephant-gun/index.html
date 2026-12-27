@@ -83,8 +83,6 @@ dialog .row{justify-content:center;margin:16px 0 0}
 #rack{position:relative;height:96px;margin:18px auto 0;max-width:460px;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
 #rack div{position:absolute;bottom:0;text-align:center;transition:left .15s}#rack svg{width:88%;max-width:42px;height:auto;max-height:80px;display:block;margin:auto;pointer-events:none}
 #rack #live{z-index:2;transform:translateY(-12px);border-radius:8px}#rack #live.drag{transition:none;transform:translateY(-16px) scale(1.12)}#live:focus-visible{outline:3px solid var(--gold)}
-#pRack{display:flex;justify-content:center;max-width:460px;margin:18px auto 0}#pRack button{flex:1 1 0;max-width:60px;padding:4px 1px;background:none;border-color:transparent;display:grid;gap:4px;justify-items:center}
-#pRack button:hover{border-color:var(--gold)}#pRack div{width:100%}#pRack svg{width:88%;max-width:42px;display:block;margin:auto}
 .ends{display:flex;justify-content:space-between;max-width:460px;margin:8px auto 10px;padding-top:6px;border-top:4px solid var(--gold);color:var(--dim);font-size:15px}#putT{font-size:20px;min-height:2.4em}
 #dRules{width:min(760px,calc(100vw - 32px));text-align:left}
 #dRules h3{font-size:18px;color:var(--gold);margin:18px 0 6px}
@@ -114,8 +112,6 @@ dialog .row{justify-content:center;margin:16px 0 0}
 <div class="row"><button class="main" id="bPlay">Play</button><button id="bRules2">Read the rules</button></div></dialog>
 <dialog id="dLoad"><h2 id="lT"></h2><p class="big"><span class="l" id="lL"></span> and <span class="b" id="lB"></span></p><div class="shells" id="lS"></div><p id="lN"></p><p class="note">The order is random. These numbers will not be shown again.</p><div class="row"><button class="main" id="bMem">I have memorized it</button></div></dialog>
 <dialog id="dSee"><h2>Only you can see this</h2><div class="shells" id="eS"></div><p class="big" id="eT"></p><p id="eN"></p><div class="row"><button class="main" id="bSee">Hide it</button></div></dialog>
-<dialog id="dPeek"><h2>Peek at a shell</h2><p>Tap any shell to see it for 1 HP. Others will see that you peeked, but not where or what.</p>
-<div id="pRack"></div><div class="ends"><span>Fired next</span><span>Fired last</span></div><div class="row"><button id="bNoPeek">Cancel</button></div></dialog>
 <dialog id="dPut"><h2>Place the live shell</h2><p>Drag the red shell to any spot. The others are the shells in the gun now, and what they are stays hidden.</p>
 <div id="rack"></div><div class="ends"><span>Fired next</span><span>Fired last</span></div><p id="putT" class="big" role="status"></p>
 <div class="row"><button class="main" id="bPut">Load it here</button><button id="bKeep">Cancel</button></div></dialog>
@@ -125,7 +121,7 @@ dialog .row{justify-content:center;margin:16px 0 0}
 <p>Four players sit around a table and take turns with one gun. The last player alive wins. You are Player 1 and go first.</p>
 <h3>Setup</h3><ul><li>Everyone starts with 6 HP, which is also the maximum, and 2 random cards.</li><li>HP and cards are always visible to everyone.</li></ul>
 <h3>The gun</h3><ul><li>Each load has 4 to 8 shells, with at least 1 live and 1 blank.</li><li>The numbers of live and blank shells are shown once, then hidden. Memorize them.</li><li>When the gun is empty it is reloaded at once, and every living player gets 2 more random cards. A turn in progress goes on.</li></ul>
-<h3>Your turn</h3><ul><li>Before shooting you may use as many of your cards as you want. They are free, and each is gone after one use.</li><li><b>Peek, costs 1 HP.</b> Privately see any one shell in the gun. Others see that you peeked, but not where or what.</li><li>You need at least 2 HP to peek.</li><li><b>Shoot a random opponent.</b> The gun picks one. Live: they take 1 damage. Blank: they heal 1 HP. Your turn ends either way.</li><li><b>Shoot yourself.</b> Live: you take 1 damage and your turn ends. Blank: you heal 1 HP and your turn continues.</li></ul>
+<h3>Your turn</h3><ul><li>Before shooting you may use as many of your cards as you want. They are free, and each is gone after one use.</li><li><b>Peek, costs 1 HP.</b> Privately see one random shell in the gun, and its place in line. Others see that you peeked, but not where or what.</li><li>You need at least 2 HP to peek.</li><li><b>Shoot a random opponent.</b> The gun picks one. Live: they take 1 damage. Blank: they heal 1 HP. Your turn ends either way.</li><li><b>Shoot yourself.</b> Live: you take 1 damage and your turn ends. Blank: you heal 1 HP and your turn continues.</li></ul>
 <h3>Healing</h3><ul><li>Only blanks heal: 1 HP when you shoot yourself with one, or when someone else shoots you with one.</li><li>You can never go above 6 HP.</li></ul>
 <h3>Cards</h3><dl id="rItems"></dl>
 <h3>Elimination</h3><ul><li>At 0 HP you are out and your cards are removed. The turn order skips you.</li><li>Alliances and ganging up are allowed.</li></ul>
@@ -197,7 +193,7 @@ class Game {
     const me = this.players[id];
     const tgt = this.players[x.target], isOpp = tgt && tgt.alive && x.target !== id;
     if (x.a === 'shoot' || x.a === 'self') return null;
-    if (x.a === 'peek') return me.hp <= PEEK_COST ? 'You need at least 2 HP for this.' : Number.isInteger(x.pos) && x.pos >= 0 && x.pos < this.#gun.length ? null : 'Choose a shell.';
+    if (x.a === 'peek') return me.hp <= PEEK_COST ? 'You need at least 2 HP for this.' : null;
     if (x.a !== 'item') return 'Unknown action.';
     if (!me.items.includes(x.item)) return 'You do not have that card.';
     switch (x.item) {
@@ -214,7 +210,7 @@ class Game {
   act(id, x) {
     const no = this.why(id, x); if (no) throw new Error(no);
     const me = this.players[id];
-    if (x.a === 'peek') { me.hp -= PEEK_COST; this.#emit('peek', {by:id}); this.#tell(id, 'see', {live:this.#gun[x.pos], pos:x.pos, how:'peek'}); }
+    if (x.a === 'peek') { const pos = this.#int(this.#gun.length); me.hp -= PEEK_COST; this.#emit('peek', {by:id}); this.#tell(id, 'see', {live:this.#gun[pos], pos, how:'peek'}); }
     else if (x.a === 'item') { me.items.splice(me.items.indexOf(x.item), 1); this.#use(me, x); }
     else this.#shoot(me, x.a === 'self');
     return this.#flush();
@@ -280,7 +276,7 @@ const other = c => c === 'L' ? 'B' : 'L';
 class Brain {
   constructor(id, trait, rng = Math.random) {
     this.id = id; this.trait = trait; this.rng = rng;
-    this.w = new Map(); this.fog = 0; this.known = []; this.mood = .5; this.grudge = [0,0,0,0];
+    this.w = new Map(); this.fog = 0; this.known = []; this.mood = .5; this.peeked = false; this.grudge = [0,0,0,0];
   }
   #map(fn) {                       // rebuild the list: fn(order) gives [[newOrder, share], ...]
     let m = new Map(), sum = 0;
@@ -294,9 +290,9 @@ class Brain {
     if (!hears(this.id, ev)) return;
     const c = ev.live ? 'L' : 'B';
     switch (ev.t) {
-      case 'turn': this.mood = this.rng(); break;
+      case 'turn': this.mood = this.rng(); this.peeked = false; break;
       case 'load': { const o = orders(ev.live, ev.blank); this.w = new Map(o.map(s => [s, 1 / o.length])); this.fog = 0; this.known = []; break; }
-      case 'see': this.#map(s => s[ev.pos] === c ? [[s, 1]] : []); this.known[ev.pos] = ev.live; break;
+      case 'see': this.#map(s => s[ev.pos] === c ? [[s, 1]] : []); if (ev.how === 'peek') this.peeked = true; this.known[ev.pos] = ev.live; break;
       case 'placed': this.#map(s => [[s.slice(0, ev.pos) + c + s.slice(ev.pos), 1]]); this.known = Object.assign([], {length:Math.max(this.known.length, ev.pos)}, this.known); this.known.splice(ev.pos, 0, ev.live); break;
       case 'fire':
         this.#map(s => s[0] === c ? [[s.slice(1), 1]] : []); this.known.shift();
@@ -351,7 +347,8 @@ function decide(v, b) {
 
   /* 3. Information, when the shell is hard to guess. */
   if (!known && !v.boost && p > .3 && p < .7) {
-    if (duel ? me.hp >= 3 : me.hp >= 5 && mood < T.curious) return {a:'peek', pos:0};
+    // A peek shows a random shell, so it is only worth 1 HP with health to spare, once a turn.
+    if (!b.peeked && me.hp >= 5 && mood < T.curious) return {a:'peek'};
     if (has('eject') && me.hp >= 3) return use('eject');
   }
 
@@ -513,7 +510,7 @@ async function play(ev) {
     }
     case 'turn': draw(); log(who === 0 ? 'Your turn' : `${nm(who)}'s turn`, 't'); cap(who === 0 ? 'Your turn.' : `${nm(who)} is thinking...`); await wait(500); break;
     case 'skipped': draw(); log(`${vb(who, 'lose', 'loses')} a turn.`); cap(`${vb(who, 'lose', 'loses')} a turn.`); await wait(1000); break;
-    case 'peek': draw(); log(`${vb(by, 'paid', 'paid')} 1 HP to peek at a shell.`); cap(`${nm(by)} paid 1 HP to peek.`); if (by) await wait(1400); break;
+    case 'peek': draw(); log(`${vb(by, 'paid', 'paid')} 1 HP to peek at a random shell.`); cap(`${nm(by)} paid 1 HP to peek.`); if (by) await wait(1400); break;
     case 'see':
       $('eS').innerHTML = shell(ev.live); $('eT').innerHTML = ev.live ? '<span class="l">Live</span>' : '<span class="b">Blank</span>';
       $('eN').textContent = ev.how === 'peek' ? (ev.pos ? `This shell is number ${ev.pos + 1} in line.` : 'This is the next shell in the gun.') : 'This shell has been removed from the gun.';
@@ -581,16 +578,16 @@ let born = 0;                    // when the controls last came back after an ac
 function ask() { pick = null; born = performance.now(); return new Promise(ok => { answer = x => { if (game.why(0, x)) return; answer = null; ok(x); }; controls(); }); }
 const NEEDS_CHOICE = ['shield','addlive'];      // every other item is used the moment you tap it
 function controls(focus) {
-  const c = $('ctl'), peekNo = game.why(0, {a:'peek', pos:0}), hand = count(me().items);
+  const c = $('ctl'), peekNo = game.why(0, {a:'peek'}), hand = count(me().items);
   const quick = f => () => { if (performance.now() - born > 250) f(); };   // a double tap must not use a second item
   cap('Your turn. ' + (S.damage > 1 ? 'Double is on: live deals 2 damage, blank deals 2 to you.' : 'Use cards if you want, then shoot.'));
   c.innerHTML = `<div class="row"><button class="fire" id="aShoot">Shoot a random opponent</button><button class="fire" id="aSelf">Shoot yourself</button>
-    <button id="aPeek" ${peekNo ? 'disabled' : ''}>Peek at any shell, 1 HP</button></div>
+    <button id="aPeek" ${peekNo ? 'disabled' : ''}>Peek at a random shell, 1 HP</button></div>
     <p class="note" id="price">${!hand.length ? 'You have no cards. You get 2 at the next reload.' : 'Your cards, free to use:'}</p>
     <div class="row" id="hand">${hand.map(([k, n]) => `<button id="h-${k}" data-k="${k}" title="${ITEMS[k].text}" aria-pressed="${pick?.item === k}">${ICON[k]}${ITEMS[k].name}${n > 1 ? ' x' + n : ''}</button>`).join('')}</div>
     <div id="detail" hidden></div>
     <details id="help" ${hand.length ? '' : 'hidden'} ${helpOpen ? 'open' : ''}><summary>What do my cards do?</summary>${hand.map(([k]) => `<p><b>${ITEMS[k].name}.</b> ${ITEMS[k].text}</p>`).join('')}</details>`;
-  $('aShoot').onclick = quick(() => answer?.({a:'shoot'})); $('aSelf').onclick = quick(() => answer?.({a:'self'})); $('aPeek').onclick = quick(openPeek);
+  $('aShoot').onclick = quick(() => answer?.({a:'shoot'})); $('aSelf').onclick = quick(() => answer?.({a:'self'})); $('aPeek').onclick = quick(() => answer?.({a:'peek'}));
   $('help').ontoggle = () => { helpOpen = $('help').open; };
   c.querySelectorAll('#hand button').forEach(b => {
     const k = b.dataset.k, choose = NEEDS_CHOICE.includes(k), no = choose ? null : game.why(0, {a:'item', item:k});
@@ -610,16 +607,6 @@ function detail() {
   row(list);
   if (list.every(b => b.disabled)) { const p = document.createElement('p'); p.className = 'note'; p.textContent = list[0].title; box.append(p); }
 }
-
-/* ---------- Peek: tap any hidden shell ---------- */
-const nth = i => ['next', '2nd', '3rd'][i] ?? i + 1 + 'th';
-function openPeek() {
-  const n = game.shellsLeft();
-  $('pRack').innerHTML = Array.from({length:n}, (_, i) => `<button aria-label="Peek at the ${nth(i)} shell">${hiddenShell}<b>${i + 1}</b></button>`).join('');
-  [...$('pRack').children].forEach((b, i) => { b.onclick = () => { $('dPeek').close(); answer?.({a:'peek', pos:i}); }; });
-  $('dPeek').showModal();
-}
-$('bNoPeek').onclick = () => $('dPeek').close();
 
 /* ---------- Add Live: drag the live shell between the hidden ones ---------- */
 let slot = 0, slots = 1;                       // slot 0 is fired next. slots = shells in the gun + the new one
