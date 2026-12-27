@@ -23,7 +23,7 @@ test('setup: 6 HP, 2 items each, Player 1 first; loads are 4 to 8 with both kind
     assert.equal(hps(g), '6,6,6,6'); assert(g.players.every(p => p.items.length === 2)); assert.equal(g.cur, 0);
     assert(g._gun.length >= 4 && g._gun.length <= 8 && live >= 1 && live < g._gun.length); assert.equal(l.live, live); assert.equal(l.blank, g._gun.length - live);
     sizes.add(g._gun.length); g.players.forEach(p => p.items.forEach(i => items.add(i))); }
-  assert.equal(sizes.size, 5); assert.equal(items.size, 6);
+  assert.equal(sizes.size, 5); assert.equal(items.size, 7);
 });
 test('turn order is 1, 2, 3, 4 and skips eliminated players', () => {
   const g = setup({gun:[B,B,B,B,B,B], hp:[6,6,0,6]}); const o = []; for (let i = 0; i < 4; i++) { o.push(g.cur); g.act(g.cur, shoot); } assert.deepEqual(o, [0,1,3,0]);
@@ -49,14 +49,16 @@ test('peek: costs 2 HP, result is private, needs 3 HP, self shot after it still 
 test('low HP changes nothing: normal damage, and blanks still heal you', () => {
   for (const h of [1,2,3]) { let g = setup({hp:[h,6,6,6]}); g.act(0, shoot); assert(hps(g).split(',').slice(1).includes('5')); g = setup({hp:[h,6,6,6], gun:[B,L]}); g.act(0, self); assert.equal(g.players[0].hp, h + 1); assert.equal(g.cur, 0); }
 });
-test('2x bet: free at first; live deals 2; blank costs 2 HP; one per shot; needs 3 HP', () => {
-  const x2 = {a:'boost'}; let g = setup({hp:[3,6,6,6]}); g.act(0, x2); assert.equal(g.players[0].hp, 3); bad(g, x2); g.act(0, shoot); assert.equal(g.players[0].hp, 3); assert(hps(g).split(',').slice(1).includes('4')); assert.equal(g.damage(), 1);
-  g = setup({gun:[B,L], hp:[6,5,0,0]}); g.act(0, x2); g.act(0, shoot); assert.equal(hps(g), '4,6,0,0'); assert.equal(g.cur, 1);
-  g = setup({gun:[B,L,B]}); g.act(0, x2); g.act(0, self); assert.equal(g.players[0].hp, 5); assert.equal(g.cur, 0); assert.equal(g.damage(), 1); g.act(0, x2); g.act(0, self); assert.equal(g.players[0].hp, 3); assert.equal(g.cur, 1);
-  for (const h of [1,2]) bad(setup({hp:[h,6,6,6]}), x2);
+test('Double: live deals 2; blank deals 2 to the shooter; one per shot; usable at any HP', () => {
+  const D = n => [Array(n).fill('double'),[],[],[]], x2 = use('double');
+  for (const h of [1,2,6]) { const g = setup({hp:[h,6,6,6], items:D(2)}); g.act(0, x2); bad(g, x2); g.act(0, shoot); assert.equal(g.players[0].hp, h); assert(hps(g).split(',').slice(1).includes('4')); assert.equal(g.damage(), 1); }
+  let g = setup({gun:[B,L], hp:[6,5,0,0], items:D(1)}); g.act(0, x2); g.act(0, shoot); assert.equal(hps(g), '4,6,0,0'); assert.equal(g.cur, 1);
+  g = setup({gun:[B,L,B], items:D(2)}); g.act(0, x2); g.act(0, self); assert.equal(g.players[0].hp, 5); assert.equal(g.cur, 0); assert.equal(g.damage(), 1); g.act(0, x2); g.act(0, self); assert.equal(g.players[0].hp, 3); assert.equal(g.cur, 1);
 });
-test('2x bet: HP in an open bet cannot be spent, so a lost bet never eliminates you', () => {
-  const x2 = {a:'boost'}; let g = setup({hp:[4,6,6,6]}); g.act(0, x2); bad(g, peek); g = setup({hp:[5,6,6,6], gun:[B,L]}); g.act(0, x2); g.act(0, peek); bad(g, peek); g.act(0, shoot); assert.equal(g.players[0].hp, 1); assert(g.players[0].alive);
+test('Double: a blank can knock out the shooter, by either shot, and can end the game', () => {
+  const it = [['double','flip'],[],[],[]];
+  for (const h of [1,2]) for (const x of [shoot, self]) { let g = setup({hp:[h,6,6,6], gun:[B,L], items:it}); g.act(0, use('double')); const ev = g.act(0, x); assert(!g.players[0].alive); assert.equal(g.players[0].hp, 0); assert.equal(g.players[0].items.length, 0); assert(has(ev, 'out')); assert.equal(g.cur, 1); assert.equal(g.winner, null);
+    g = setup({hp:[h,3,0,0], gun:[B,L], items:it}); g.act(0, use('double')); g.act(0, x); assert.equal(g.winner, 1); }
 });
 test('steal: costs 2 HP, any number of times, needs 3 HP, living opponents only', () => {
   const g = setup({hp:[5,6,6,6], items:[[],['skip','flip','flip'],[],[]]}), take = item => ({a:'steal', target:1, item});
@@ -122,7 +124,7 @@ test('5000 full computer games: always legal, always finish, beliefs always fit 
     }
     acts += k; most = Math.max(most, k); wins[g.winner]++;
   }
-  for (const i of [...ITEM_KEYS, 'peek','steal','boost','shoot','self']) assert(used[i] > 0, 'never used: ' + i);
+  for (const i of [...ITEM_KEYS, 'peek','steal','shoot','self']) assert(used[i] > 0, 'never used: ' + i);
   console.log(`     average ${(acts / 5000).toFixed(1)} actions, longest ${most}, wins by seat ${wins}\n     ${JSON.stringify(used)}`);
 });
 test('computer choices do not change when only the hidden order changes', () => {
