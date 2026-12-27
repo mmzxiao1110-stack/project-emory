@@ -682,6 +682,8 @@ async function show(e) {
   if (e.type === 'shot') {
     const mine = run, seat = () => T ? $('p' + T) : $('me');
     say(e.self ? `${verb(e.by, 'turn the gun on yourself', 'turns the gun on themselves')}.` : `${verb(e.by, 'spin', 'spins')} the gun.`);
+    // On a small screen, scroll up so the gun is visible for every shot.
+    if ($('foes').getBoundingClientRect().top < 0) $('stage').scrollIntoView({behavior: calm ? 'auto' : 'smooth'});
     await spin(T); if (mine !== run) return;
     seat().classList.add('aim'); say(`It points at ${whom(T)}.`);
     sfx.heart(); await sleep(750); if (mine !== run) return; sfx.heart(); await sleep(850); if (mine !== run) return;
