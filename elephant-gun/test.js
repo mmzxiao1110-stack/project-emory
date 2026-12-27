@@ -8,9 +8,9 @@ const {Game, Brain, decide, CAST, ITEM_KEYS, hears} = new Function(
   part('engine').replace(/#gun\b/g, '_gun') + part('ai') + 'return {Game,Brain,decide,CAST,ITEM_KEYS,hears}')();
 const seeded = s => () => { s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 2 ** 32; };
 const L = true, B = false;
-function setup({hp = [6,6,6,6], max = [6,6,6,6], items = [[],[],[],[]], gun = [L,B,L,B], cur = 0, seed = 1} = {}) {
+function setup({hp = [6,6,6,6], items = [[],[],[],[]], gun = [L,B,L,B], cur = 0, seed = 1} = {}) {
   const g = new Game(seeded(seed)); g.start(); g._gun = [...gun]; g.cur = cur;
-  g.players.forEach((p, i) => { p.hp = hp[i]; p.max = max[i]; p.items = [...items[i]]; p.alive = hp[i] > 0; }); return g;
+  g.players.forEach((p, i) => { p.hp = hp[i]; p.items = [...items[i]]; p.alive = hp[i] > 0; }); return g;
 }
 const use = (item, x) => ({a:'item', item, ...x}), shoot = {a:'shoot'}, self = {a:'self'}, peek = {a:'peek'};
 const hps = g => g.players.map(p => p.hp).join(), has = (ev, t) => ev.some(e => e.t === t);
@@ -23,17 +23,16 @@ test('setup: 6 HP, 2 items each, Player 1 first; loads are 4 to 8 with both kind
     assert.equal(hps(g), '6,6,6,6'); assert(g.players.every(p => p.items.length === 2)); assert.equal(g.cur, 0);
     assert(g._gun.length >= 4 && g._gun.length <= 8 && live >= 1 && live < g._gun.length); assert.equal(l.live, live); assert.equal(l.blank, g._gun.length - live);
     sizes.add(g._gun.length); g.players.forEach(p => p.items.forEach(i => items.add(i))); }
-  assert.equal(sizes.size, 5); assert.equal(items.size, 8);
+  assert.equal(sizes.size, 5); assert.equal(items.size, 6);
 });
 test('turn order is 1, 2, 3, 4 and skips eliminated players', () => {
   const g = setup({gun:[B,B,B,B,B,B], hp:[6,6,0,6]}); const o = []; for (let i = 0; i < 4; i++) { o.push(g.cur); g.act(g.cur, shoot); } assert.deepEqual(o, [0,1,3,0]);
 });
-test('random shot: live deals 1, blank heals the target 1 up to their max, never the shooter, both end the turn', () => {
+test('random shot: live deals 1, blank heals the target 1 up to 6, never the shooter, both end the turn', () => {
   const hit = new Set();
   for (let s = 0; s < 200; s++) { let g = setup({seed:s}); g.act(0, shoot); assert.equal(g.players[0].hp, 6); assert.equal(g.players.reduce((a, p) => a + p.hp, 0), 23); assert.equal(g.cur, 1); hit.add(g.players.findIndex(p => p.hp === 5));
     g = setup({seed:s, gun:[B,L]}); g.act(0, shoot); assert.equal(hps(g), '6,6,6,6'); assert.equal(g.cur, 1);
-    g = setup({seed:s, gun:[B,L], hp:[5,4,4,4]}); g.act(0, shoot); assert.equal(g.players[0].hp, 5); assert.equal(g.players.reduce((a, p) => a + p.hp, 0), 18);
-    g = setup({seed:s, gun:[B,L], hp:[5,4,4,4], max:[6,4,4,4]}); g.act(0, shoot); assert.equal(hps(g), '5,4,4,4'); }
+    g = setup({seed:s, gun:[B,L], hp:[5,4,4,4]}); g.act(0, shoot); assert.equal(g.players[0].hp, 5); assert.equal(g.players.reduce((a, p) => a + p.hp, 0), 18); }
   assert.deepEqual([...hit].sort(), [1,2,3]);
 });
 test('a blank from an opponent heals at any HP', () => { for (const h of [1,2,3,5]) { const g = setup({hp:[6,h,0,0], gun:[B,L]}); g.act(0, shoot); assert.equal(g.players[1].hp, h + 1); assert.equal(g.cur, 1); } });
@@ -50,23 +49,17 @@ test('peek: costs 2 HP, result is private, needs 3 HP, self shot after it still 
 test('low HP changes nothing: normal damage, and blanks still heal you', () => {
   for (const h of [1,2,3]) { let g = setup({hp:[h,6,6,6]}); g.act(0, shoot); assert(hps(g).split(',').slice(1).includes('5')); g = setup({hp:[h,6,6,6], gun:[B,L]}); g.act(0, self); assert.equal(g.players[0].hp, h + 1); assert.equal(g.cur, 0); }
 });
-test('2x damage: costs 1 HP, one per shot, used up by any shot, covers self shots, needs 2 HP', () => {
-  const x2 = {a:'boost'}; let g = setup(); g.act(0, x2); assert.equal(g.players[0].hp, 5); bad(g, x2); g.act(0, shoot); assert(hps(g).split(',').slice(1).includes('4')); assert.equal(g.damage(), 1);
-  g = setup({gun:[B,L,B]}); g.act(0, x2); g.act(0, self); assert.equal(g.damage(), 1); assert.equal(g.players[0].hp, 6); g.act(0, x2); g.act(0, self); assert.equal(g.players[0].hp, 3); assert.equal(g.cur, 1);
-  bad(setup({hp:[1,6,6,6]}), x2); g = setup({gun:[B,L]}); g.act(0, x2); g.act(0, shoot); assert.equal(g.damage(), 1);
+test('2x damage: costs 2 HP, one per shot, used up by any shot, covers self shots, needs 3 HP', () => {
+  const x2 = {a:'boost'}; let g = setup(); g.act(0, x2); assert.equal(g.players[0].hp, 4); bad(g, x2); g.act(0, shoot); assert(hps(g).split(',').slice(1).includes('4')); assert.equal(g.damage(), 1);
+  g = setup({gun:[B,L,B]}); g.act(0, x2); g.act(0, self); assert.equal(g.damage(), 1); assert.equal(g.players[0].hp, 5); g.act(0, x2); g.act(0, self); assert.equal(g.players[0].hp, 1); assert.equal(g.cur, 1);
+  for (const h of [1,2]) bad(setup({hp:[h,6,6,6]}), x2); g = setup({gun:[B,L]}); g.act(0, x2); g.act(0, shoot); assert.equal(g.damage(), 1);
 });
-test('steal for HP: costs 1 HP, any number of times, needs 2 HP; there is no free steal', () => {
-  const g = setup({hp:[3,6,6,6], items:[[],['skip','flip','flip'],[],[]]}), pay = item => ({a:'steal', target:1, item, pay:'hp'});
-  bad(g, {a:'steal', target:1, item:'skip'}); g.act(0, pay('skip')); assert.equal(g.players[0].hp, 2); assert.equal(g.players[0].max, 6); g.act(0, use('skip')); assert(g.players[1].skip);
-  g.act(0, pay('flip')); assert.equal(g.players[0].hp, 1); bad(g, pay('flip')); assert.deepEqual(g.players[1].items, ['flip']);
-  const h = setup({items:[['flip'],[],[],[]]}); bad(h, {...pay('flip'), target:0}); bad(h, pay('flip'));
+test('steal: costs 2 HP, any number of times, needs 3 HP, living opponents only', () => {
+  const g = setup({hp:[5,6,6,6], items:[[],['skip','flip','flip'],[],[]]}), take = item => ({a:'steal', target:1, item});
+  g.act(0, take('skip')); assert.equal(g.players[0].hp, 3); assert.deepEqual(g.players[0].items, ['skip']); g.act(0, use('skip')); assert(g.players[1].skip);
+  g.act(0, take('flip')); assert.equal(g.players[0].hp, 1); bad(g, take('flip')); assert.deepEqual(g.players[1].items, ['flip']);
+  bad(setup({hp:[2,6,6,6], items:[[],['flip'],[],[]]}), take('flip')); const h = setup({items:[['flip'],[],[],[]]}); bad(h, {...take('flip'), target:0}); bad(h, take('flip'));
 });
-test('steal for max HP: costs 1 max HP, any number of times, HP drops with it, never below 1', () => {
-  const g = setup({items:[[],Array(7).fill('flip'),[],[]]}), pay = {a:'steal', target:1, item:'flip', pay:'max'};
-  for (let m = 5; m >= 1; m--) { g.act(0, pay); assert.equal(g.players[0].max, m); assert.equal(g.players[0].hp, m); }
-  bad(g, pay); const h = setup({hp:[4,6,6,6], items:[[],['flip'],[],[]]}); h.act(0, pay); assert.equal(h.players[0].hp, 4); assert.equal(h.players[0].max, 5);
-});
-test('max HP limits healing', () => { const g = setup({hp:[3,3,0,0], max:[3,3,6,6], gun:[B,B,L]}); g.act(0, self); assert.equal(g.players[0].hp, 3); assert.equal(g.cur, 0); g.act(0, shoot); assert.equal(g.players[1].hp, 3); });
 test('Shield: all but one guarantees the target; shielding everyone removes all shields', () => {
   for (let s = 0; s < 50; s++) { const g = setup({seed:s, items:[['shield','shield','shield'],[],[],[]]}); bad(g, use('shield', {target:0})); g.act(0, use('shield', {target:1})); bad(g, use('shield', {target:1})); g.act(0, use('shield', {target:2})); g.act(0, shoot); assert.equal(hps(g), '6,6,6,5'); assert.equal(g.shields.length, 0); }
   const hit = new Set(); for (let s = 0; s < 100; s++) { const g = setup({seed:s, items:[['shield','shield','shield'],[],[],[]]}); let ev; for (const t of [1,2,3]) ev = g.act(0, use('shield', {target:t})); assert(has(ev, 'unshield')); assert.equal(g.shields.length, 0); g.act(0, shoot); hit.add(g.players.findIndex(p => p.hp === 5)); } assert.equal(hit.size, 3);
@@ -90,12 +83,9 @@ test('Flip: changes only the next shell and does not reveal it', () => {
 test('Eject: removes the next shell, only the user sees it', () => {
   const g = setup({gun:[L,B,L], items:[['eject'],[],[],[]]}), ev = g.act(0, use('eject')); assert.deepEqual(g._gun, [B,L]); assert(ev.filter(e => 'live' in e).every(e => e.to === 0)); assert.equal(g.cur, 0);
 });
-test('Reshuffle: same shells, new order', () => {
-  const seen = new Set(); for (let s = 0; s < 200; s++) { const g = setup({seed:s, gun:[L,L,B,B], items:[['shuffle'],[],[],[]]}); g.act(0, use('shuffle')); assert.equal(g._gun.filter(Boolean).length, 2); assert.equal(g._gun.length, 4); seen.add(g._gun.join()); } assert.equal(seen.size, 6);
-});
-test('Add Live and Add Blank: any position, and the position stays private', () => {
-  for (const [item, c] of [['addlive',L],['addblank',B]]) for (let pos = 0; pos < 4; pos++) { const g = setup({gun:[!c,!c,!c], items:[[item],[],[],[]]}), ev = g.act(0, use(item, {pos})); assert.equal(g._gun.indexOf(c), pos); assert.equal(g._gun.length, 4); assert(ev.filter(e => e.to === undefined).every(e => !('pos' in e))); }
-  const g = setup({gun:[B,B], items:[['addlive'],[],[],[]]}); g.act(0, use('addlive', {pos:999})); assert.deepEqual(g._gun, [B,B,L]);
+test('Add Blank: any position, and the position stays private', () => {
+  for (const [item, c] of [['addblank',B]]) for (let pos = 0; pos < 4; pos++) { const g = setup({gun:[!c,!c,!c], items:[[item],[],[],[]]}), ev = g.act(0, use(item, {pos})); assert.equal(g._gun.indexOf(c), pos); assert.equal(g._gun.length, 4); assert(ev.filter(e => e.to === undefined).every(e => !('pos' in e))); }
+  const g = setup({gun:[L,L], items:[['addblank'],[],[],[]]}); g.act(0, use('addblank', {pos:999})); assert.deepEqual(g._gun, [L,L,B]);
 });
 test('items are used up, and nobody can act out of turn or use items they lack', () => {
   const g = setup({items:[['flip'],['flip'],[],[]]}); assert.throws(() => g.act(1, shoot)); g.act(0, use('flip')); assert.equal(g.players[0].items.length, 0); bad(g, use('flip'));
@@ -122,13 +112,13 @@ test('5000 full computer games: always legal, always finish, beliefs always fit 
     while (g.winner === null) {
       const id = g.cur, x = decide(g.view(), br[id]), items = g.players.map(p => p.items.length);
       if (s < 1500) { const real = g._gun.map(l => l ? 'L' : 'B').join(''); for (const b of br) assert(b.w.has(real), `belief lost the real order in game ${s}`); }
-      assert.equal(g.why(id, x), null, JSON.stringify(x)); feed(g.act(id, x)); const key = x.item && x.a === 'item' ? x.item : x.a; used[key] = (used[key] || 0) + 1; if (x.pay) used[x.pay] = (used[x.pay] || 0) + 1;
-      assert(g.winner !== null || g._gun.length > 0); for (const p of g.players) { assert(p.hp >= 0 && p.hp <= p.max && p.max >= 1 && p.max <= 6); assert.equal(p.alive, p.hp > 0); if (!p.alive) assert.equal(p.items.length, 0); }
+      assert.equal(g.why(id, x), null, JSON.stringify(x)); feed(g.act(id, x)); const key = x.item && x.a === 'item' ? x.item : x.a; used[key] = (used[key] || 0) + 1;
+      assert(g.winner !== null || g._gun.length > 0); for (const p of g.players) { assert(p.hp >= 0 && p.hp <= 6); assert.equal(p.alive, p.hp > 0); if (!p.alive) assert.equal(p.items.length, 0); }
       assert(++k < 2000, 'game too long');
     }
     acts += k; most = Math.max(most, k); wins[g.winner]++;
   }
-  for (const i of [...ITEM_KEYS, 'peek','steal','hp','max','boost','shoot','self']) assert(used[i] > 0, 'never used: ' + i);
+  for (const i of [...ITEM_KEYS, 'peek','steal','boost','shoot','self']) assert(used[i] > 0, 'never used: ' + i);
   console.log(`     average ${(acts / 5000).toFixed(1)} actions, longest ${most}, wins by seat ${wins}\n     ${JSON.stringify(used)}`);
 });
 test('computer choices do not change when only the hidden order changes', () => {
