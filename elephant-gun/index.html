@@ -79,6 +79,10 @@ dialog .row{justify-content:center;margin:16px 0 0}
 .shells{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:12px 0}
 .shells svg{width:34px;height:64px}
 .big{font:400 26px/1.2 "Bowlby One",Impact,sans-serif}.big .l{color:#ff7a61}.big .b{color:var(--blank)}
+#rack{position:relative;height:96px;margin:18px auto 0;max-width:460px;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
+#rack div{position:absolute;bottom:0;text-align:center;transition:left .15s}#rack svg{width:88%;max-width:42px;height:auto;max-height:80px;display:block;margin:auto;pointer-events:none}
+#rack #live{z-index:2;transform:translateY(-12px);border-radius:8px}#rack #live.drag{transition:none;transform:translateY(-16px) scale(1.12)}#live:focus-visible{outline:3px solid var(--gold)}
+.ends{display:flex;justify-content:space-between;max-width:460px;margin:8px auto 10px;padding-top:6px;border-top:4px solid var(--gold);color:var(--dim);font-size:15px}#putT{font-size:20px;min-height:2.4em}
 #dRules{width:min(760px,calc(100vw - 32px));text-align:left}
 #dRules h3{font-size:18px;color:var(--gold);margin:18px 0 6px}
 #dRules ul{margin:0;padding-left:20px}#dRules li{margin-bottom:4px}
@@ -107,6 +111,9 @@ dialog .row{justify-content:center;margin:16px 0 0}
 <div class="row"><button class="main" id="bPlay">Play</button><button id="bRules2">Read the rules</button></div></dialog>
 <dialog id="dLoad"><h2 id="lT"></h2><p class="big"><span class="l" id="lL"></span> and <span class="b" id="lB"></span></p><div class="shells" id="lS"></div><p id="lN"></p><p class="note">The order is random. These numbers will not be shown again.</p><div class="row"><button class="main" id="bMem">I have memorized it</button></div></dialog>
 <dialog id="dSee"><h2>Only you can see this</h2><div class="shells" id="eS"></div><p class="big" id="eT"></p><p id="eN"></p><div class="row"><button class="main" id="bSee">Hide it</button></div></dialog>
+<dialog id="dPut"><h2>Place the live shell</h2><p>Drag the red shell to any spot. The others are the shells in the gun now, and what they are stays hidden.</p>
+<div id="rack"></div><div class="ends"><span>Fired next</span><span>Fired last</span></div><p id="putT" class="big" role="status"></p>
+<div class="row"><button class="main" id="bPut">Load it here</button><button id="bKeep">Cancel</button></div></dialog>
 <dialog id="dEnd"><div class="face" id="wF" style="width:120px;height:120px"></div><h2 id="wT"></h2><p id="wN"></p><div class="row"><button class="main" id="bAgain">Play again</button><button id="bLook">Look at the table</button></div></dialog>
 <dialog id="dSure"><h2>Restart the game?</h2><p>The current game will be lost.</p><div class="row"><button class="fire" id="bYes">Restart</button><button id="bNo">Keep playing</button></div></dialog>
 <dialog id="dRules"><h2>Rules</h2>
@@ -129,7 +136,7 @@ const ITEMS = {
   skip:     {name:'Skip',      text:'The next player loses their next turn. Each extra Skip affects the player after that.'},
   flip:     {name:'Flip',      text:'The next shell changes from live to blank, or from blank to live. Nobody is told which.'},
   eject:    {name:'Eject',     text:'Removes the next shell without firing it. Only you see what it was.'},
-  addblank: {name:'Add Blank', text:'Put a blank shell at any position in the gun. Everyone sees it was added, but only you know where.'},
+  addlive:  {name:'Add Live',  text:'Put 1 live shell anywhere in the gun. Everyone sees it was added, but only you know where.'},
 };
 const ITEM_KEYS = Object.keys(ITEMS);
 
@@ -150,6 +157,7 @@ class Game {
   #emit(t, data = {}) { this.#out.push({t, ...data, s:this.view()}); }          // everyone sees it
   #tell(to, t, data) { this.#out.push({t, ...data, to, s:this.view()}); }       // only player `to` sees it
   #flush() { const o = this.#out; this.#out = []; return o; }
+  shellsLeft() { return this.#gun.length; }     // how many shells, never which kind. Anyone could count this.
   living() { return this.players.filter(p => p.alive); }
   damage() { return this.boost ? 2 : 1; }
   /* Everything that is public. The shells are not part of it. */
@@ -197,7 +205,7 @@ class Game {
         if (!isOpp) return 'Choose a living opponent.';
         return this.shields.includes(x.target) ? 'They are already shielded.' : null;
       case 'skip': return this.skipTarget() === null ? 'Every opponent is already losing a turn.' : null;
-      case 'addblank': return Number.isInteger(x.pos) && x.pos >= 0 ? null : 'Choose a position.';
+      case 'addlive': return Number.isInteger(x.pos) && x.pos >= 0 ? null : 'Choose a position.';
     }
     return null;
   }
@@ -228,10 +236,10 @@ class Game {
       case 'skip': { const t = this.skipTarget(); this.players[t].skip = true; say({target:t}); break; }
       case 'flip': this.#gun[0] = !this.#gun[0]; say(); break;
       case 'eject': this.#tell(by, 'see', {live:this.#gun[0], how:'eject'}); this.#gun.shift(); say(); this.#refill(); break;
-      case 'addblank': {
+      case 'addlive': {
         const pos = Math.min(x.pos, this.#gun.length);            // deeper than the gun means last
-        this.#gun.splice(pos, 0, false);
-        say(); this.#tell(by, 'placed', {live:false, pos}); break;
+        this.#gun.splice(pos, 0, true);
+        say(); this.#tell(by, 'placed', {live:true, pos}); break;
       }
     }
   }
@@ -304,8 +312,8 @@ class Brain {
     if (ev.item === 'flip') { this.#map(s => [[other(s[0]) + s.slice(1), 1]]); if (this.sure !== null) this.sure = !this.sure; }
     if (ev.item === 'eject') { this.#map(s => [[s.slice(1), 1]]); this.sure = null; }
     // Someone else added a shell: any position is possible, and the front is a bit more likely.
-    if (ev.item === 'addblank' && ev.by !== this.id) {
-      this.#map(s => Array.from({length:s.length + 1}, (_, i) => [s.slice(0, i) + 'B' + s.slice(i), i ? 1 : 2]));
+    if (ev.item === 'addlive' && ev.by !== this.id) {
+      this.#map(s => Array.from({length:s.length + 1}, (_, i) => [s.slice(0, i) + 'L' + s.slice(i), i ? 1 : 2]));
       this.sure = null;
     }
   }
@@ -328,12 +336,13 @@ function decide(v, b) {
 
   // At most one steal per turn, and only with HP to spare.
   if (me.hp >= 5 && b.trades < 1 && b.mood < T.greed) {
-    const worth = {flip:5, shield:opps.length > 1 ? 5 : 0, skip:4, eject:3, reverse:1, addblank:hurt ? 5 : 2};
+    const worth = {addlive:7, flip:5, shield:opps.length > 1 ? 5 : 0, skip:4, eject:3, reverse:1};
     let best = null;
     for (const o of opps) for (const item of o.items) { const s = worth[item] + threat(o) * .2 + b.rng(); if (!best || s > best.s) best = {s, item, x:{a:'steal', target:o.id, item}}; }
     if (best && worth[best.item] >= 5) return best.x;
   }
   if (p < .02 && (hurt || !has('flip'))) return {a:'self'};
+  if (has('addlive') && p < .85 && (me.hp <= 3 || b.mood < .6)) return use('addlive', {pos:0});
   if (has('flip') && p <= .25) return use('flip');
   if (!known && p > .2 && p < .8 && me.hp >= 5 && b.mood < T.curious) return {a:'peek'};
 
@@ -354,7 +363,6 @@ function decide(v, b) {
   }
   // A blank would heal an opponent, so a likely blank is better aimed at yourself.
   if ((me.hp > dmg || p === 0) && p <= (me.hp <= 2 ? .2 : T.nerve)) return {a:'self'};
-  if (has('addblank') && hurt) return use('addblank', {pos:0});
   if (has('eject') && b.mood < .7) return use('eject');
   return finish();
 }
@@ -377,9 +385,10 @@ const ICON = {
   skip:svg24('<circle cx="12" cy="12" r="9" fill="#f4b63a"/><path d="M6 18L18 6"/>'),
   flip:svg24('<path d="M12 3v18" stroke-dasharray="2 3"/><path d="M9 6L3 18h6z" fill="#ef4b31"/><path d="M15 6l6 12h-6z" fill="#bcd3d6"/>'),
   eject:svg24('<path d="M12 3l8 10H4z" fill="#f4b63a"/><path d="M4 19h16"/>'),
-  addblank:svg24('<path d="M5 9c0-3 2-5 4-6 2 1 4 3 4 6v12H5z" fill="#bcd3d6"/><path d="M19 9v6M16 12h6"/>'),
+  addlive:svg24('<path d="M5 9c0-3 2-5 4-6 2 1 4 3 4 6v12H5z" fill="#ef4b31"/><path d="M19 9v6M16 12h6"/>'),
 };
 const shell = live => `<svg viewBox="0 0 34 64" role="img" aria-label="${live ? 'Live' : 'Blank'} shell"><path d="M5 22${live ? 'C5 10 12 3 17 1c5 2 12 9 12 21' : 'V12l4-5h16l4 5v10'}v26H5z" fill="${live ? '#ef4b31' : '#bcd3d6'}"/><path d="M22 ${live ? 6 : 8}c4 5 7 9 7 16v26h-7z" fill="#0003"/><path d="M3 44h28v17H3z" fill="#e0a93c"/><path d="M22 44h9v17h-9z" fill="#a8701f"/><path d="M1 57h32v6H1z" fill="#c98a2a"/><path d="M9 20v20" stroke="#fff8" stroke-width="3" stroke-linecap="round"/></svg>`;
+const hiddenShell = '<div><svg viewBox="0 0 34 64" aria-hidden="true"><path d="M5 22c0-9 5-16 12-19 7 3 12 10 12 19v26H5z" fill="#8a6a70"/><path d="M22 6c4 5 7 9 7 16v26h-7z" fill="#0003"/><path d="M3 44h28v17H3z" fill="#a98a52"/><path d="M1 57h32v6H1z" fill="#8f7240"/><path d="M12 22c0-8 10-7 10-1 0 5-5 4-5 9M17 36v.5" stroke="#fdebcf" stroke-width="3.500" stroke-linecap="round" fill="none"/></svg></div>';
 const eye = (x, y, r = 4) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#1c0a0d"/><circle cx="${x - 1.2}" cy="${y - 1.4}" r="${r / 3}" fill="#fff"/>`;
 const FACE = [
   `<path d="M14 100c2-20 16-26 36-26s34 6 36 26z" fill="#1d6a63"/><path d="M20 12l24 22-22 16zM80 12L56 34l22 16z" fill="#d9601f"/><path d="M25 21l13 13-12 8zM75 21L62 34l12 8z" fill="#3b1410"/><path d="M50 26c24 0 32 16 32 28L50 88 18 54c0-12 8-28 32-28z" fill="#ee7a2c"/><path d="M50 26c24 0 32 16 32 28L50 88z" fill="#0001"/><path d="M18 54c14-3 26 4 32 18 6-14 18-21 32-18L50 88z" fill="#fff0da"/>${eye(36, 50)}${eye(64, 50)}<ellipse cx="50" cy="82" rx="6" ry="5" fill="#1c0a0d"/>`,
@@ -518,7 +527,7 @@ async function play(ev) {
         shield:() => `${nm(by)} shielded ${obj(target)} from the next shot.`,
         reverse:() => `${nm(by)} reversed the turn order.`, skip:() => `${nm(by)} used Skip. ${vb(target, 'lose', 'loses')} the next turn.`,
         flip:() => `${nm(by)} used Flip on the next shell.`, eject:() => `${nm(by)} ejected a shell. Only ${by ? 'they' : 'you'} saw it.`,
-        addblank:() => `${nm(by)} added a blank shell somewhere in the gun.`}[item]();
+        addlive:() => `${nm(by)} added a live shell somewhere in the gun.`}[item]();
       draw(); log(t); cap(t); tick(); if (by) await wait(1700); break;
     }
     case 'aim':
@@ -569,7 +578,7 @@ async function begin() {
 /* ---------- the human's controls ---------- */
 let born = 0;                    // when the controls last came back after an action
 function ask() { pick = null; born = performance.now(); return new Promise(ok => { answer = x => { if (game.why(0, x)) return; answer = null; ok(x); }; controls(); }); }
-const NEEDS_CHOICE = ['shield','addblank'];      // every other item is used the moment you tap it
+const NEEDS_CHOICE = ['shield','addlive'];      // every other item is used the moment you tap it
 function controls(focus) {
   const c = $('ctl'), peekNo = game.why(0, {a:'peek'}), boostNo = game.why(0, {a:'boost'});
   const loot = S.players.some(p => p.id && p.items.length), list = count(me().items);
@@ -588,7 +597,7 @@ function controls(focus) {
   c.querySelectorAll('#hand button').forEach(b => {
     const k = b.dataset.k, choose = NEEDS_CHOICE.includes(k), no = choose ? null : game.why(0, {a:'item', item:k});
     if (no) { b.disabled = true; b.title = no; }
-    b.onclick = choose ? () => { pick = pick?.item === k ? null : {item:k}; controls(b.id); } : quick(() => answer?.({a:'item', item:k}));
+    b.onclick = k === 'addlive' ? quick(openLoader) : choose ? () => { pick = pick?.item === k ? null : {item:k}; controls(b.id); } : quick(() => answer?.({a:'item', item:k}));
   });
   if (pick) detail();
   if (focus) $(focus)?.focus();
@@ -604,16 +613,39 @@ function detail() {
     return;
   }
   box.innerHTML = `<p><b>${ITEMS[k].name}.</b> ${ITEMS[k].text}</p>`;
-  const living = S.players.filter(p => p.alive), use = x => ({a:'item', item:k, ...x});
-  let list;
-  if (k === 'shield') list = living.filter(p => p.id).map(p => btn(nm(p.id), use({target:p.id})));
-  else {
-    list = ['Next shell','2nd','3rd','4th','5th','6th','7th','8th'].map((t, i) => btn(t, use({pos:i}))); list.push(btn('Very last', use({pos:999})));
-    box.insertAdjacentHTML('beforeend', '<p class="note">If the gun holds fewer shells than the position you pick, the shell goes last.</p>');
-  }
+  const list = S.players.filter(p => p.alive && p.id).map(p => btn(nm(p.id), {a:'item', item:k, target:p.id}));
   row(list);
   if (list.every(b => b.disabled)) { const p = document.createElement('p'); p.className = 'note'; p.textContent = list[0].title; box.append(p); }
 }
+
+/* ---------- Add Live: drag the live shell between the hidden ones ---------- */
+let slot = 0, slots = 1;                       // slot 0 is fired next. slots = shells in the gun + the new one
+function openLoader() {
+  slots = game.shellsLeft() + 1; slot = 0; pick = null;
+  $('rack').innerHTML = hiddenShell.repeat(slots - 1) + `<div id="live" tabindex="0" role="slider" aria-label="Position of the live shell" aria-valuemin="1" aria-valuemax="${slots}">${shell(true)}</div>`;
+  $('dPut').showModal(); layShells(); $('live').focus();
+}
+function layShells(dragX) {                    // dragX: where the finger is, in shell widths. Leave out when not dragging.
+  const w = 100 / slots; let i = 0;
+  for (const el of $('rack').children) {
+    const at = el.id === 'live' ? dragX ?? slot : i < slot ? i++ : ++i;
+    el.style.width = w + '%'; el.style.left = at * w + '%';
+  }
+  $('live').classList.toggle('drag', dragX !== undefined);
+  const t = slot === 0 ? 'It will be fired next.' : slot === slots - 1 ? 'It will be fired last.' : `${slot} hidden shell${slot > 1 ? 's' : ''} will be fired before it.`;
+  $('putT').textContent = t; $('live').setAttribute('aria-valuenow', slot + 1); $('live').setAttribute('aria-valuetext', t);
+}
+function dragTo(e) {
+  const b = $('rack').getBoundingClientRect(), at = Math.max(0, Math.min(slots - 1, (e.clientX - b.left) / b.width * slots - .5));
+  if (Math.round(at) !== slot) { slot = Math.round(at); tick(); }
+  layShells(at);
+}
+$('rack').onpointerdown = e => { $('rack').setPointerCapture(e.pointerId); dragTo(e); };
+$('rack').onpointermove = e => { if ($('rack').hasPointerCapture(e.pointerId)) dragTo(e); };
+$('rack').onpointerup = $('rack').onpointercancel = () => layShells();
+$('rack').onkeydown = e => { const d = {ArrowLeft:-1, ArrowRight:1}[e.key]; if (d) { e.preventDefault(); slot = Math.max(0, Math.min(slots - 1, slot + d)); layShells(); } };
+$('bPut').onclick = () => { $('dPut').close(); answer?.({a:'item', item:'addlive', pos:slot}); };
+$('bKeep').onclick = () => $('dPut').close();
 
 /* ---------- buttons ---------- */
 $('bRules').onclick = $('bRules2').onclick = () => { $('dRules').showModal(); $('dRules').scrollTop = 0; };

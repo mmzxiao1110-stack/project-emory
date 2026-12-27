@@ -83,9 +83,9 @@ test('Flip: changes only the next shell and does not reveal it', () => {
 test('Eject: removes the next shell, only the user sees it', () => {
   const g = setup({gun:[L,B,L], items:[['eject'],[],[],[]]}), ev = g.act(0, use('eject')); assert.deepEqual(g._gun, [B,L]); assert(ev.filter(e => 'live' in e).every(e => e.to === 0)); assert.equal(g.cur, 0);
 });
-test('Add Blank: any position, and the position stays private', () => {
-  for (const [item, c] of [['addblank',B]]) for (let pos = 0; pos < 4; pos++) { const g = setup({gun:[!c,!c,!c], items:[[item],[],[],[]]}), ev = g.act(0, use(item, {pos})); assert.equal(g._gun.indexOf(c), pos); assert.equal(g._gun.length, 4); assert(ev.filter(e => e.to === undefined).every(e => !('pos' in e))); }
-  const g = setup({gun:[L,L], items:[['addblank'],[],[],[]]}); g.act(0, use('addblank', {pos:999})); assert.deepEqual(g._gun, [L,L,B]);
+test('Add Live: any position, and the position stays private', () => {
+  for (const [item, c] of [['addlive',L]]) for (let pos = 0; pos < 4; pos++) { const g = setup({gun:[!c,!c,!c], items:[[item],[],[],[]]}), ev = g.act(0, use(item, {pos})); assert.equal(g._gun.indexOf(c), pos); assert.equal(g._gun.length, 4); assert(ev.filter(e => e.to === undefined).every(e => !('pos' in e))); }
+  const g = setup({gun:[B,B], items:[['addlive'],[],[],[]]}); g.act(0, use('addlive', {pos:999})); assert.deepEqual(g._gun, [B,B,L]); assert.equal(g.shellsLeft(), 3);
 });
 test('items are used up, and nobody can act out of turn or use items they lack', () => {
   const g = setup({items:[['flip'],['flip'],[],[]]}); assert.throws(() => g.act(1, shoot)); g.act(0, use('flip')); assert.equal(g.players[0].items.length, 0); bad(g, use('flip'));
