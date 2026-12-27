@@ -49,10 +49,14 @@ test('peek: costs 2 HP, result is private, needs 3 HP, self shot after it still 
 test('low HP changes nothing: normal damage, and blanks still heal you', () => {
   for (const h of [1,2,3]) { let g = setup({hp:[h,6,6,6]}); g.act(0, shoot); assert(hps(g).split(',').slice(1).includes('5')); g = setup({hp:[h,6,6,6], gun:[B,L]}); g.act(0, self); assert.equal(g.players[0].hp, h + 1); assert.equal(g.cur, 0); }
 });
-test('2x damage: costs 2 HP, one per shot, used up by any shot, covers self shots, needs 3 HP', () => {
-  const x2 = {a:'boost'}; let g = setup(); g.act(0, x2); assert.equal(g.players[0].hp, 4); bad(g, x2); g.act(0, shoot); assert(hps(g).split(',').slice(1).includes('4')); assert.equal(g.damage(), 1);
-  g = setup({gun:[B,L,B]}); g.act(0, x2); g.act(0, self); assert.equal(g.damage(), 1); assert.equal(g.players[0].hp, 5); g.act(0, x2); g.act(0, self); assert.equal(g.players[0].hp, 1); assert.equal(g.cur, 1);
-  for (const h of [1,2]) bad(setup({hp:[h,6,6,6]}), x2); g = setup({gun:[B,L]}); g.act(0, x2); g.act(0, shoot); assert.equal(g.damage(), 1);
+test('2x bet: free at first; live deals 2; blank costs 2 HP; one per shot; needs 3 HP', () => {
+  const x2 = {a:'boost'}; let g = setup({hp:[3,6,6,6]}); g.act(0, x2); assert.equal(g.players[0].hp, 3); bad(g, x2); g.act(0, shoot); assert.equal(g.players[0].hp, 3); assert(hps(g).split(',').slice(1).includes('4')); assert.equal(g.damage(), 1);
+  g = setup({gun:[B,L], hp:[6,5,0,0]}); g.act(0, x2); g.act(0, shoot); assert.equal(hps(g), '4,6,0,0'); assert.equal(g.cur, 1);
+  g = setup({gun:[B,L,B]}); g.act(0, x2); g.act(0, self); assert.equal(g.players[0].hp, 5); assert.equal(g.cur, 0); assert.equal(g.damage(), 1); g.act(0, x2); g.act(0, self); assert.equal(g.players[0].hp, 3); assert.equal(g.cur, 1);
+  for (const h of [1,2]) bad(setup({hp:[h,6,6,6]}), x2);
+});
+test('2x bet: HP in an open bet cannot be spent, so a lost bet never eliminates you', () => {
+  const x2 = {a:'boost'}; let g = setup({hp:[4,6,6,6]}); g.act(0, x2); bad(g, peek); g = setup({hp:[5,6,6,6], gun:[B,L]}); g.act(0, x2); g.act(0, peek); bad(g, peek); g.act(0, shoot); assert.equal(g.players[0].hp, 1); assert(g.players[0].alive);
 });
 test('steal: costs 2 HP, any number of times, needs 3 HP, living opponents only', () => {
   const g = setup({hp:[5,6,6,6], items:[[],['skip','flip','flip'],[],[]]}), take = item => ({a:'steal', target:1, item});

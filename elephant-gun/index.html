@@ -120,7 +120,7 @@ dialog .row{justify-content:center;margin:16px 0 0}
 <p>Four players sit around a table and take turns with one gun. The last player alive wins. You are Player 1 and go first.</p>
 <h3>Setup</h3><ul><li>Everyone starts with 6 HP, which is also the maximum, and 2 random items.</li><li>HP and items are always visible to everyone.</li></ul>
 <h3>The gun</h3><ul><li>Each load has 4 to 8 shells, with at least 1 live and 1 blank.</li><li>The numbers of live and blank shells are shown once, then hidden. Memorize them.</li><li>When the gun is empty it is reloaded at once, and every living player gets 2 more items. A turn in progress goes on.</li></ul>
-<h3>Your turn</h3><ul><li>Before shooting you may use any number of items and make any of the trades below. Each trade costs 2 HP, so you need at least 3 HP.</li><li><b>Peek.</b> Privately see the next shell. Others see that you peeked, but not the result.</li><li><b>Steal.</b> Take any opponent's item. You can use it right away.</li><li><b>2x damage.</b> Your next shot this turn deals 2 damage. Once per shot. A blank uses it up, and it also counts if you shoot yourself.</li><li><b>Shoot a random opponent.</b> The gun picks one. Live: they take 1 damage. Blank: they heal 1 HP. Your turn ends either way.</li><li><b>Shoot yourself.</b> Live: you take 1 damage and your turn ends. Blank: you heal 1 HP and your turn continues.</li></ul>
+<h3>Your turn</h3><ul><li>Before shooting you may use any number of items and do any of the following.</li><li><b>Peek, costs 2 HP.</b> Privately see the next shell. Others see that you peeked, but not the result.</li><li><b>Steal, costs 2 HP.</b> Take any opponent's item. You can use it right away.</li><li><b>2x damage bet.</b> Costs nothing at first. If your next shot is live, it deals 2 damage. If it is blank, you lose 2 HP. It also counts if you shoot yourself. One bet per shot, and you cannot take it back.</li><li>You need at least 3 HP for a peek, a steal or a bet. HP that is part of an open bet cannot be spent.</li><li>The bet itself can never knock you out, but a live shell still can.</li><li><b>Shoot a random opponent.</b> The gun picks one. Live: they take 1 damage. Blank: they heal 1 HP. Your turn ends either way.</li><li><b>Shoot yourself.</b> Live: you take 1 damage and your turn ends. Blank: you heal 1 HP and your turn continues.</li></ul>
 <h3>Healing</h3><ul><li>Only blanks heal: 1 HP when you shoot yourself with one, or when someone else shoots you with one.</li><li>You can never go above 6 HP.</li></ul>
 <h3>Items, each used once</h3><dl id="rItems"></dl>
 <h3>Elimination</h3><ul><li>At 0 HP you are out and your items are removed. The turn order skips you.</li><li>Alliances and ganging up are allowed.</li></ul>
@@ -129,7 +129,7 @@ dialog .row{justify-content:center;margin:16px 0 0}
 <script id="engine">
 /* RULES ENGINE. No page code in here, so the tests can run it in Node.
    The shell order lives in the private field #gun. Nothing outside the class can read it. */
-const MAX_HP = 6, COST = 2;      // COST is the HP price of a peek, a steal or 2x damage
+const MAX_HP = 6, COST = 2;      // COST is the HP price of a peek, a steal, or a lost 2x bet
 const ITEMS = {
   shield:   {name:'Shield',    text:'Choose an opponent. Your next shot at a random opponent this turn cannot hit them. If every opponent is shielded, all shields disappear.'},
   reverse:  {name:'Reverse',   text:'Reverses the turn order.'},
@@ -190,9 +190,10 @@ class Game {
     const me = this.players[id];
     const tgt = this.players[x.target], isOpp = tgt && tgt.alive && x.target !== id;
     if (x.a === 'shoot' || x.a === 'self') return null;
-    const poor = me.hp <= COST ? 'You need at least 3 HP for this.' : null;
+    // An open 2x bet may still cost 2 HP, so that HP cannot be spent on anything else.
+    const poor = me.hp - (this.boost ? COST : 0) <= COST ? 'You do not have enough HP for this.' : null;
     if (x.a === 'peek') return poor;
-    if (x.a === 'boost') return this.boost ? 'Your next shot already deals 2x damage.' : poor;
+    if (x.a === 'boost') return this.boost ? 'You already made this bet.' : poor;
     if (x.a === 'steal') {
       if (poor) return poor;
       if (!isOpp) return 'Choose a living opponent.';
@@ -214,7 +215,7 @@ class Game {
     const no = this.why(id, x); if (no) throw new Error(no);
     const me = this.players[id];
     if (x.a === 'peek') { me.hp -= COST; this.#emit('peek', {by:id}); this.#tell(id, 'see', {live:this.#gun[0], how:'peek'}); }
-    else if (x.a === 'boost') { me.hp -= COST; this.boost = true; this.#emit('boost', {by:id}); }
+    else if (x.a === 'boost') { this.boost = true; this.#emit('boost', {by:id}); }
     else if (x.a === 'steal') {
       const from = this.players[x.target].items; from.splice(from.indexOf(x.item), 1);
       me.items.push(x.item);
@@ -248,12 +249,14 @@ class Game {
     const tgt = self ? me : pool[this.#int(pool.length)], dmg = this.damage();
     this.#emit('aim', {by:me.id, target:tgt.id, self});
     const live = this.#gun.shift();
+    const lost = this.boost && !live ? COST : 0;               // the 2x bet fails on a blank
     this.boost = false; if (!self) this.shields = [];
+    me.hp -= lost;
     let healed = false;
     if (live) tgt.hp = Math.max(0, tgt.hp - dmg);
     else if (tgt.hp < MAX_HP) { tgt.hp++; healed = true; }   // a blank heals whoever was shot
     if (tgt.hp === 0) { tgt.alive = false; tgt.items = []; tgt.skip = false; }
-    this.#emit('fire', {by:me.id, target:tgt.id, self, live, dmg:live ? dmg : 0, healed});
+    this.#emit('fire', {by:me.id, target:tgt.id, self, live, dmg:live ? dmg : 0, healed, lost});
     if (!tgt.alive) this.#emit('out', {who:tgt.id, by:me.id});
     if (this.living().length === 1) { this.winner = this.living()[0].id; this.#emit('win', {who:this.winner}); return; }
     this.#refill();
@@ -352,8 +355,8 @@ function decide(v, b) {
     return {a:'shoot'};
   };
   if (p >= .6) {
-    // 2x damage is expensive, so buy it to finish someone on 2 HP, or now and then at full HP.
-    if (!v.boost && p >= .8 && (me.hp >= 3 && opps.some(o => o.hp === 2 && !v.shields.includes(o.id)) || me.hp === 6 && b.mood < .3)) return {a:'boost'};
+    // The 2x bet wins 1 extra damage or loses 2 HP, so it needs a very likely live shell.
+    if (!v.boost && p >= .75 && me.hp >= 3) return {a:'boost'};
     if (has('shield') && v.shields.length < opps.length - 1) {
       const want = o => (o.hp <= dmg ? 20 : 0) + threat(o);
       const open = opps.filter(o => !v.shields.includes(o.id)).sort((x, y) => want(x) - want(y));
@@ -452,7 +455,7 @@ const count = a => ITEM_KEYS.map(k => [k, a.filter(x => x === k).length]).filter
 function draw() {
   S.players.forEach((p, i) => {
     const el = $('s' + i), tags = [];
-    if (S.boost && S.cur === i) tags.push('<b class="d">2x damage</b>');
+    if (S.boost && S.cur === i) tags.push('<b class="d">2x bet</b>');
     if (p.skip) tags.push('<b>Loses next turn</b>');
     if (S.shields.includes(i)) tags.push('<b>Shielded</b>');
     if (!p.alive) tags.push('<b>Out</b>');
@@ -520,7 +523,7 @@ async function play(ev) {
       const t = `${nm(by)} traded 2 HP to steal ${ITEMS[item].name} from ${obj(target)}.`;
       draw(); log(t); cap(t); tick(); if (by) await wait(1700); break;
     }
-    case 'boost': { const t = `${nm(by)} traded 2 HP for 2x damage on the next shot.`; draw(); log(t); cap(t); tick(); if (by) await wait(1700); break; }
+    case 'boost': { const t = `${nm(by)} bet 2 HP on the next shot. Live: 2 damage. Blank: ${by ? 'they lose' : 'you lose'} 2 HP.`; draw(); log(t); cap(t); tick(); if (by) await wait(1700); break; }
     case 'unshield': draw(); log('Everyone was shielded, so all shields disappeared.'); cap('Everyone was shielded, so all shields disappeared.'); await wait(1200); break;
     case 'use': {
       const t = {
@@ -536,7 +539,7 @@ async function play(ev) {
       await spin(target, ev.self); cap(ev.self ? 'The gun stops.' : `It points at ${obj(target)}.`); await wait(600); break;
     case 'fire': {
       const at = ev.self ? (by ? 'themself' : 'yourself') : obj(target), hp = ev.dmg + ' damage';
-      const t = `${nm(by)} shot ${at}: ` + (ev.live ? `LIVE, ${hp}.` : `blank.${ev.healed ? ` ${vb(target, 'heal', 'heals')} 1 HP.` : ''}`);
+      const t = `${nm(by)} shot ${at}: ` + (ev.live ? `LIVE, ${hp}.` : `blank.${ev.healed ? ` ${vb(target, 'heal', 'heals')} 1 HP.` : ''}${ev.lost ? ` ${vb(by, 'lose', 'loses')} the bet and 2 HP.` : ''}`);
       draw(); log(t); cap(t);
       if (ev.live) {
         boom(); word('BOOM');
@@ -583,10 +586,10 @@ function controls(focus) {
   const c = $('ctl'), peekNo = game.why(0, {a:'peek'}), boostNo = game.why(0, {a:'boost'});
   const loot = S.players.some(p => p.id && p.items.length), list = count(me().items);
   const quick = f => () => { if (performance.now() - born > 250) f(); };   // a double tap must not use a second item
-  cap('Your turn. ' + (S.damage > 1 ? 'Your next shot deals 2x damage.' : 'Use items, then shoot.'));
+  cap('Your turn. ' + (S.damage > 1 ? 'Bet is on: live deals 2 damage, blank costs you 2 HP.' : 'Use items, then shoot.'));
   c.innerHTML = `<div class="row"><button class="fire" id="aShoot">Shoot a random opponent</button><button class="fire" id="aSelf">Shoot yourself</button>
     <button id="aPeek" ${peekNo ? 'disabled' : ''}>Peek, costs 2 HP</button>
-    <button id="aBoost" ${boostNo ? 'disabled' : ''}>${S.boost ? '2x damage is on' : '2x damage, costs 2 HP'}</button>
+    <button id="aBoost" ${boostNo ? 'disabled' : ''}>${S.boost ? '2x bet is on' : '2x damage, lose 2 HP if blank'}</button>
 <button id="aSteal" aria-pressed="${!!pick?.steal}" ${loot && !peekNo ? '' : 'disabled'}>Steal, costs 2 HP</button></div>
     <div class="row" id="hand">${list.map(([k, n]) => `<button id="h-${k}" data-k="${k}" title="${ITEMS[k].text}" aria-pressed="${pick?.item === k}">${ICON[k]}${ITEMS[k].name}${n > 1 ? ' x' + n : ''}</button>`).join('') || '<p class="note">You have no items.</p>'}</div>
     <div id="detail" hidden></div>
